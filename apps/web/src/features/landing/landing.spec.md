@@ -24,7 +24,7 @@ One column of sections with `px-edge` side padding. All copy and card data live 
 4. **No account.** "No sign-up. No login. _Just start._" and "Try Mado".
 5. **FAQ.** A `MorphAccordion` from `@repo/ui`: one card that splits around the open question, one open at a time. The closed questions shrink a little, dim and blur, so the open one comes forward. Questions: free, where files live, more than one device, what you can save, clearing browser data, accounts.
 6. **Call to action.** The logo with "Mado" beside it, like the header, then "Start your library _today_.", and "Try Mado".
-7. **Footer** (two screens tall, the stage sticks). It closes the intro's window. A full-screen cluster of sources shrinks into a rounded window (up to 280px wide, 144px tall, 16px corners) while "Ma" and "do" slide in from the sides and meet around it. Then the links (Library and the three header links) and the copyright line fade in. The links show at once when they get keyboard focus. Reduced motion shows the finished footer on one screen.
+7. **Footer** (two screens tall, the stage sticks). It closes the intro's window. A full-screen cluster of sources shrinks into a rounded window (up to 280px wide, 144px tall, 16px corners) while "Ma" and "do" slide in from the sides and meet around it. Then the links (Library, the three header links, Privacy and Terms) and the copyright line fade in. The links show at once when they get keyboard focus. Reduced motion shows the finished footer on one screen.
 
 ### Off screen
 

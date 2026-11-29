@@ -149,6 +149,12 @@ function FooterLinks() {
           {item.label}
         </a>
       ))}
+      <Link to="/privacy" className={LINK_CLASS}>
+        Privacy
+      </Link>
+      <Link to="/terms" className={LINK_CLASS}>
+        Terms
+      </Link>
     </nav>
   );
 }
