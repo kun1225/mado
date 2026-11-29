@@ -1,11 +1,13 @@
 import { getStorageAccount } from './storage-account';
 
 const DATABASE_NAME = 'mado';
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 
 export const STORES = {
   collections: 'collections',
   sources: 'sources',
+  /** One `SyncState` under the key `state` (see `sync.spec.md`). */
+  sync: 'sync',
 } as const;
 
 export const SOURCES_COLLECTION_INDEX = 'collectionIds';
@@ -38,6 +40,10 @@ export function openDatabase(): Promise<IDBDatabase> {
         });
       } else if (upgrade && event.oldVersion < 3) {
         migrateSourcesToV3(upgrade.objectStore(STORES.sources));
+      }
+
+      if (!database.objectStoreNames.contains(STORES.sync)) {
+        database.createObjectStore(STORES.sync);
       }
     };
     request.onsuccess = () => resolve(request.result);

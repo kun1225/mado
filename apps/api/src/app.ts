@@ -8,20 +8,26 @@ import type { AuthInstance } from './auth/auth.type.js';
 import { createFeedbackRouter } from './feedback/feedback-route.js';
 import type { FeedbackStore } from './feedback/feedback.type.js';
 import { createSitesRouter } from './sites/site-preview-route.js';
+import type { SyncStore } from './sync/sync.type.js';
+import { createSyncRouter } from './sync/sync-route.js';
 
 // Matches the limit Express's JSON parser had, so big bodies stay rejected.
 const MAX_BODY_BYTES = 100 * 1024;
+// A push carries whole records, and one text source alone can hold 1 MB of text.
+const SYNC_MAX_BODY_BYTES = 4 * 1024 * 1024;
 
 // CORS and auth must trust the same origin, so both use the checked config.
 // The runtime decides the client IP: the Node socket locally, a header on Workers.
 export function createApp({
   auth,
   feedbackStore,
+  syncStore,
   webOrigin = 'http://localhost:3100',
   getClientIp = () => undefined,
 }: {
   auth?: AuthInstance;
   feedbackStore?: FeedbackStore;
+  syncStore?: SyncStore;
   webOrigin?: string;
   getClientIp?: AppGetClientIp;
 } = {}) {
@@ -32,12 +38,25 @@ export function createApp({
 
   app.get('/health', (c) => c.json({ status: 'ok' }));
 
-  app.use('/v1/*', bodyLimit({ maxSize: MAX_BODY_BYTES }));
+  const smallBody = bodyLimit({ maxSize: MAX_BODY_BYTES });
+  const syncBody = bodyLimit({ maxSize: SYNC_MAX_BODY_BYTES });
+  app.use('/v1/*', (c, next) =>
+    (c.req.path.startsWith('/api/v1/sync/') ? syncBody : smallBody)(c, next),
+  );
   app.route('/v1/sites', createSitesRouter({ appOrigin: webOrigin }));
   if (feedbackStore)
     app.route(
       '/v1/feedback',
       createFeedbackRouter({ feedbackStore, getClientIp }),
+    );
+  if (auth && syncStore)
+    app.route(
+      '/v1/sync',
+      createSyncRouter({
+        syncStore,
+        readUserId: async (c) =>
+          (await auth.api.getSession({ headers: c.req.raw.headers }))?.user.id,
+      }),
     );
 
   return app;

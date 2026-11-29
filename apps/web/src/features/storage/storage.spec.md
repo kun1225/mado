@@ -14,7 +14,7 @@ The local database under every feature. On the web, records go in IndexedDB and 
 - `readStorageUsage()` returns the bytes this site uses and the most it may use (`quota`, null if the browser gives none) from `navigator.storage.estimate()`, or null if the browser can't say. The numbers cover the whole site, not one account, and the browser rounds it. `formatBytes()` turns bytes into B, KB, MB, GB or TB (see `settings`).
 - Records are read and written only through `getLibraryStore()`, which returns a `LibraryStore` (`library-store.type.ts`): list, get, put and delete collections and sources, list the sources of one collection, and `addSource`, which fails if the id exists. On the web it is `indexedDbLibraryStore`. In the desktop app it is the bridge's `library`, so there is no IndexedDB there.
 - `withLibraryLock(task)` runs a read-then-write as one step. It uses the Web Locks API, so a second tab waits too, and falls back to a queue where that API is missing. Never call a locked function from inside another one.
-- Stores: `collections` and `sources`. `sources` has a multi-entry index on `collectionIds`.
+- Stores: `collections`, `sources` and `sync`. `sources` has a multi-entry index on `collectionIds`. `sync` holds one `SyncState` under the key `state` (see `sync.spec.md`).
 - If the browser has no IndexedDB or OPFS, the app shows a "storage unsupported" notice instead of breaking.
 
 ## Decisions
@@ -29,6 +29,8 @@ The local database under every feature. On the web, records go in IndexedDB and 
 - **2026-11 — `deletedAt` on collections added with no migration,** like `color`. No store or index changed, and old records read as `null`.
 - **2026-11 — `palette` on sources added with no migration.** It is optional and filled when the detail panel first shows a source. Tags made with the old fixed facets were not converted, because there were no users yet.
 - **2026-11 — `suggestedTags` on sources added with no migration.** It is optional, no store or index changed, and a missing value reads as `[]`. The desktop `SCHEMA_VERSION` stays 1 for the same reason.
+
+- **2026-11 — v4 adds the `sync` store.** It holds what sync knew at its last run, so it lives in the account's database next to the records. It is not a library record, so it skips `LibraryStore`, and the desktop app does not have it yet.
 
 ## Rules for changes
 

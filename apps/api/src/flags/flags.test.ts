@@ -7,6 +7,7 @@ describe('feature flags', () => {
     expect(readFlags({})).toEqual({
       authGoogle: true,
       authEmailPassword: false,
+      sync: false,
     });
   });
 
@@ -15,8 +16,9 @@ describe('feature flags', () => {
       readFlags({
         FLAG_AUTH_GOOGLE: 'false',
         FLAG_AUTH_EMAIL_PASSWORD: 'true',
+        FLAG_SYNC: 'true',
       }),
-    ).toEqual({ authGoogle: false, authEmailPassword: true });
+    ).toEqual({ authGoogle: false, authEmailPassword: true, sync: true });
   });
 
   it('rejects any other value so a typo cannot open a feature', () => {

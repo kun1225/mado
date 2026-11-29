@@ -16,6 +16,7 @@
 - Read `apps/web/ARCHITECTURE.md` first to see how the domains relate, then read the spec of the feature you change.
 - When you change behavior, a decision, or a dependency between domains, update the spec and `ARCHITECTURE.md` in the same commit. A wrong spec is worse than no spec.
 - When you add a spec, add a row to the table below.
+- Write new specs in the format under "Spec format". Move an old spec to it when you next change that feature. Leave `by` off old decisions, because nobody knows who made them.
 
 | Doc                                                                                                              | Purpose                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -38,3 +39,44 @@
 | [`apps/desktop/desktop.spec.md`](apps/desktop/desktop.spec.md)                                                   | The macOS Electron app: the library folder, files Finder and AI agents can edit, and the bridge               |
 | [`apps/web/src/features/projects/projects.spec.md`](apps/web/src/features/projects/projects.spec.md)             | (Planned) Brand projects: brief, picked sources, canvases                                                     |
 | [`apps/web/src/features/canvas/canvas.spec.md`](apps/web/src/features/canvas/canvas.spec.md)                     | (Planned) The infinite canvas in a project, and the canvas library choice                                     |
+| [`apps/web/src/features/sync/sync.spec.md`](apps/web/src/features/sync/sync.spec.md)                             | One library on every device: records sync now, files in R2 and the guest library move are planned             |
+
+### Spec format
+
+Split a spec into what is true today and what is planned. Acceptance criteria, seams and open questions belong to planned work. When the work ships, fold them into **Behavior** and the tests, and delete them from **Planned**.
+
+```markdown
+# <Feature>
+
+Who it is for and what problem it solves, in one or two sentences.
+
+**Depends on:** <domains>. **Used by:** <domains>.
+
+## Behavior
+
+- One bullet per thing a user can see or do today. Each bullet can become a test.
+
+## Decisions
+
+- **D1** <The decision.> <Why.> _(you, 2026-11-28)_
+- **D2** <The decision.> <Why.> _(AI, 2026-11-28)_
+
+## Known gaps
+
+- <What is missing or wrong today.>
+
+## Planned
+
+### <Step or feature>
+
+- Acceptance criteria
+  - [ ] <One observable result. Each one becomes a test.>
+- Seams: <the one or two entry points the tests call>
+- Out of scope: <what this step does not do>
+- Open
+  - [ ] <A question that blocks this step>
+```
+
+- Number decisions D1, D2 and so on, and never reuse a number. To replace a decision, add a new one and mark the old one "_Replaced by D7._"
+- `by` is `you` when the owner decided, and `AI` when an agent decided and the owner has not confirmed it yet. When the owner confirms, change it to `you`.
+- Delete **Planned** when nothing is planned.

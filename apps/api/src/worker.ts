@@ -1,6 +1,8 @@
 import { createAuth, readAuthConfig } from './auth/auth.js';
 import { createDatabase } from './database/database.js';
 import { createFeedbackStore } from './feedback/feedback-store.js';
+import { readFlags } from './flags/flags.js';
+import { createSyncStore } from './sync/sync-store.js';
 import { createApp } from './app.js';
 import type { WorkerContext, WorkerEnv } from './worker.type.js';
 
@@ -16,6 +18,7 @@ export default {
     const app = createApp({
       auth: createAuth({ database: db, config }),
       feedbackStore: createFeedbackStore(db, config.secret),
+      syncStore: readFlags().sync ? createSyncStore(db) : undefined,
       webOrigin: config.webOrigin,
       getClientIp: (c) => c.req.header('cf-connecting-ip'),
     });

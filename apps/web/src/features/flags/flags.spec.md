@@ -18,6 +18,7 @@ everyone and changes only when you rebuild the web app or restart the API.
 | ------------------- | ------- | ----------------------------------------------------- |
 | `authGoogle`        | off     | Google sign-in                                        |
 | `authEmailPassword` | off     | Email and password sign-up, sign-in, reset, verifying |
+| `sync`              | off     | Library sync with the server (see `sync.spec.md`)     |
 
 ## Adding a flag
 

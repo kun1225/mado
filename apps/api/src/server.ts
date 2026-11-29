@@ -4,6 +4,8 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { createAuth, readAuthConfig } from './auth/auth.js';
 import { createDatabase } from './database/database.js';
 import { createFeedbackStore } from './feedback/feedback-store.js';
+import { readFlags } from './flags/flags.js';
+import { createSyncStore } from './sync/sync-store.js';
 import { createApp } from './app.js';
 
 const config = readAuthConfig();
@@ -14,6 +16,7 @@ const port = Number(process.env.PORT ?? 4000);
 const app = createApp({
   auth,
   feedbackStore: createFeedbackStore(db, config.secret),
+  syncStore: readFlags().sync ? createSyncStore(db) : undefined,
   webOrigin: config.webOrigin,
   // No proxy trust: in production the Cloudflare Worker reads the client IP instead.
   getClientIp: (c) => getConnInfo(c).remote.address,

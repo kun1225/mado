@@ -56,6 +56,11 @@ graph LR
   desktop -->|query keys to refresh| sources
   desktop -->|query keys to refresh| collections
   settings -->|Library folder row, no quota| desktop
+  sync -->|records, the sync store| storage
+  sync -->|hardDeleteSources, query keys| sources
+  sync -->|query keys| collections
+  sync -->|is the flag on| flags
+  sync -->|skip on desktop| desktop
 ```
 
 | Domain        | Depends on                                                                                                   | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -74,6 +79,7 @@ graph LR
 | `landing`     | none                                                                                                         | The page at `/` shows a picture of the library built from static files in `public/landing`, so it reads no local data. It still lives under `(app)`, which adds the session check                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `legal`       | `landing`                                                                                                    | `/privacy` and `/terms` are static pages outside `(app)`, so they skip the session check. They read `LANDING_SITE_ORIGIN` for their canonical links                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `shortcuts`   | none                                                                                                         | Decides what a key press means (one pure function) and holds the list shown in Settings. The action dock (search), the source grid (select all, delete) and the settings dialog (`?`) listen through `useShortcuts`; it reads no data                                                                                                                                                                                                                                                                                                                                                          |
+| `sync`        | `storage`, `sources`, `collections`, `flags`, `desktop`                                                      | Reads and writes records through `getLibraryStore()` and keeps `SyncState` in the account's `sync` store; a pulled tombstone goes through `hardDeleteSources`, so files go too; refreshes the sources and collections queries; skips the desktop app, whose folder syncs later                                                                                                                                                                                                                                                                                                                 |
 
 **Known coupling:** `collections` and `sources` import each other, in both actions and hooks. It works because nesting rules (`collectBranchIds`) live in `sources`. If this grows, move the shared nesting helpers into `collections` or a small shared module.
 
@@ -83,14 +89,15 @@ The root document links to the static `public/manifest.webmanifest` and app icon
 
 ## Outside the app
 
-| Call                                   | Where                              | Why                                                                                 |
-| -------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
-| `GET /api/auth/get-session`            | `auth/auth-session.ts` (server fn) | Session check for every `(app)` page; skipped when every sign-in flag is off        |
-| `better-auth` client                   | `auth/auth-client.ts`              | Google sign-in, sign-out (and email forms when turned on)                           |
-| `POST /api/v1/sites/preview`, `/image` | `sources/source-media.ts`          | Site metadata, embed mode, OG image (the browser can't fetch these because of CORS) |
-| `POST /api/v1/feedback`                | `feedback/feedback-actions.ts`     | Saves a feedback message and email in Postgres, at most 5 per IP an hour            |
+| Call                                                 | Where                              | Why                                                                                                        |
+| ---------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `GET /api/auth/get-session`                          | `auth/auth-session.ts` (server fn) | Session check for every `(app)` page; skipped when every sign-in flag is off                               |
+| `better-auth` client                                 | `auth/auth-client.ts`              | Google sign-in, sign-out (and email forms when turned on)                                                  |
+| `POST /api/v1/sites/preview`, `/image`               | `sources/source-media.ts`          | Site metadata, embed mode, OG image (the browser can't fetch these because of CORS)                        |
+| `POST /api/v1/feedback`                              | `feedback/feedback-actions.ts`     | Saves a feedback message and email in Postgres, at most 5 per IP an hour                                   |
+| `GET /api/v1/sync/changes`, `POST /api/v1/sync/push` | `sync/sync-actions.ts`             | Pulls and pushes library records for the signed-in account (same origin, so the session cookie goes along) |
 
-The API lives in `apps/api`. Everything else stays on the device.
+The API lives in `apps/api`. Everything else stays on the device, unless sync is on.
 
 ## Key flows
 
@@ -189,6 +196,23 @@ right-click / long-press a CollectionCard
   → Rename / Change color / Delete → its dialog
   → useUpdateCollection → updateCollection (zod-checked)   or   the delete flow above
   → update the list and detail caches in place
+```
+
+### Sync on page load
+
+```text
+(app) route → useSyncOnLoad(authUser.id) → runSync      skipped: flag off, guest, or desktop
+  → readSyncState (IndexedDB store sync)
+  → pull: GET /sync/changes?since=cursor, every page
+      → skip versions this device already knows (its own pushes)
+      → withLibraryLock: put live records · then hardDeleteSources / deleteCollections for tombstones
+      → saveSyncState after each page
+  → push: listLocalRecords → hash each (sorted keys, SHA-256) → planPush against SyncState
+      → batches of ≤ 100 records and 2 MB → POST /sync/push   no lock held
+      → accepted: remember version and hash · rejected: write the server copy
+      → saveSyncState after each batch
+  → if records changed here, or the run failed: refresh sources + collections queries
+Every request sends x-mado-account (the local account). The API answers 409 when it is not the session user.
 ```
 
 ### Account switch

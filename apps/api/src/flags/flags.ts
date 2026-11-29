@@ -6,6 +6,7 @@ import type { ApiFlags } from './flags.type.js';
 const flagSchema = z.object({
   FLAG_AUTH_GOOGLE: z.enum(['true', 'false']).default('false'),
   FLAG_AUTH_EMAIL_PASSWORD: z.enum(['true', 'false']).default('false'),
+  FLAG_SYNC: z.enum(['true', 'false']).default('false'),
 });
 
 export function readFlags(env: NodeJS.ProcessEnv = process.env): ApiFlags {
@@ -20,5 +21,6 @@ export function readFlags(env: NodeJS.ProcessEnv = process.env): ApiFlags {
   return {
     authGoogle: values.data.FLAG_AUTH_GOOGLE === 'true',
     authEmailPassword: values.data.FLAG_AUTH_EMAIL_PASSWORD === 'true',
+    sync: values.data.FLAG_SYNC === 'true',
   };
 }

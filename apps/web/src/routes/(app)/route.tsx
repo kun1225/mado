@@ -7,6 +7,7 @@ import type { AuthSignedInGuardProps } from '#/features/auth/auth.type';
 import { authClient } from '#/features/auth/auth-client';
 import { loadPageSession } from '#/features/auth/auth-session';
 import { setStorageAccount } from '#/features/storage/storage-account';
+import { useSyncOnLoad } from '#/features/sync/sync-hooks';
 
 // One session check for every page under (app), so new pages get per-account storage for free.
 export const Route = createFileRoute('/(app)')({
@@ -18,6 +19,7 @@ function RouteComponent() {
   const { authUser } = Route.useRouteContext();
   // beforeLoad does not run in the browser after SSR, so set the account here too.
   if (authUser && typeof window !== 'undefined') setStorageAccount(authUser.id);
+  useSyncOnLoad(authUser?.id);
 
   return (
     <>

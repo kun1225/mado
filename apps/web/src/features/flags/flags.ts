@@ -5,6 +5,7 @@ import type { FlagDefinition, FlagName } from './flags.type';
 const FLAGS = {
   authGoogle: { env: 'VITE_FLAG_AUTH_GOOGLE', default: false },
   authEmailPassword: { env: 'VITE_FLAG_AUTH_EMAIL_PASSWORD', default: false },
+  sync: { env: 'VITE_FLAG_SYNC', default: false },
 } as const satisfies Record<FlagName, FlagDefinition>;
 
 // Callers only see this function, so the source can move from env to the API
