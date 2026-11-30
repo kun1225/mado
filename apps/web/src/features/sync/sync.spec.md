@@ -66,6 +66,7 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - **D13** A device skips a pulled record whose version it already knows. That record is the device's own push coming back, and writing it again would undo edits made since. A test caught this: without the skip, a device lost its own new edit on the next run. _(AI, 2026-11-28)_
 - **D14** The sync state is saved after every page and every batch, not once at the end. Otherwise a failed later batch drops the versions of the batches before it, and the next pull writes those versions over newer local edits. A lost push reply is not tracked any further. The next run gets a rejection with the server's copy, which is the same data. _(AI, 2026-11-28, from a Codex review)_
 - **D15** The client sends the local account id with every request, and the server refuses a mismatch. Another tab can sign in as someone else and swap the session cookie while a run is going. Without the check, one account's records could be saved under the other. _(AI, 2026-11-28, from a Codex review)_
+- **D16** Moving the guest library into the account keeps the guest copy, and a button starts the move instead of it happening on its own. A kept copy is a backup if the move goes wrong, and the guest library is still there after sign-out. _(you, 2026-11-30)_
 
 ## Known gaps
 
@@ -82,8 +83,7 @@ Each step gets acceptance criteria when it is picked up.
    - [ ] Does every device download every file (works offline, uses disk), or only the files it opens? AI suggests every file for v1.
    - [ ] When a record becomes a tombstone, does R2 delete its files right away, or after a number of days?
 4. **Run sync at the right times and show its status** in Settings, Account. Only one run at a time across tabs.
-5. **Move the guest library into the account**, offered once after the first sign-in.
-   - [ ] Is the guest copy deleted after the move, or kept?
+5. **Move the guest library into the account** with a button. The guest copy stays (D16).
 6. **Sync the desktop library folder.** `SyncState` lives in the folder, and a folder belongs to one account.
    - [ ] What happens when someone signs in with another account while a linked folder is open?
 

@@ -30,6 +30,7 @@ import type {
   SettingsTab,
 } from '#/features/settings/settings.type';
 import { useSettingsSearch } from '#/features/settings/settings-panel-hooks';
+import { shownSettingsSearch } from '#/features/settings/settings-search';
 import { visibleSettingsTabs } from '#/features/settings/settings-tabs';
 import { useShortcuts } from '#/features/shortcuts/shortcuts-hooks';
 
@@ -66,12 +67,16 @@ const SETTINGS_TAB_ITEMS: readonly {
 
 export function SettingsDialog({ authUser }: SettingsDialogProps) {
   const {
-    search,
+    search: urlSearch,
     open: openSettings,
     close,
     selectTab,
     setAuthMode,
   } = useSettingsSearch();
+  // Closing drops the params before the fade-out ends, so the panel keeps drawing the last open tab.
+  const [search, setSearch] = useState(urlSearch);
+  const shown = shownSettingsSearch(urlSearch, search);
+  if (shown !== search) setSearch(shown);
   useShortcuts({ 'show-shortcuts': () => openSettings('shortcuts') });
   const tabs = visibleSettingsTabs(authUser !== null);
   // A link can still name a hidden tab, so it falls back to General.
@@ -83,7 +88,7 @@ export function SettingsDialog({ authUser }: SettingsDialogProps) {
 
   return (
     <Dialog
-      open={search.tab !== null}
+      open={urlSearch.tab !== null}
       onOpenChange={(open) => !open && close()}
     >
       <DialogContent

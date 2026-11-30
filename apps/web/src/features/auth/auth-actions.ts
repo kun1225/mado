@@ -1,9 +1,15 @@
+import { z } from 'zod';
+
 import type { AuthFormInput, AuthFormMode, AuthFormResult } from './auth.type';
 import { authClient } from './auth-client';
 import { safeReturnTo } from './auth-session';
 
 const TOO_MANY_TRIES = 'Too many tries. Please wait a minute.';
 const GOOGLE_FAILED = 'Could not sign in with Google. Please try again.';
+const RENAME_FAILED = 'Could not save your name. Please try again.';
+// Same limit as the API, so the form says no before a round trip.
+export const AUTH_NAME_MAX_LENGTH = 100;
+const nameSchema = z.string().trim().min(1).max(AUTH_NAME_MAX_LENGTH);
 
 // Fixed copy only, because the URL error code comes from outside the app.
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
@@ -57,6 +63,17 @@ export async function resendVerificationEmail(
     message:
       'If this account needs verification, a new link is on its way. You can request another in one minute.',
   };
+}
+
+/** Resolves with the saved name. Rejects with a message the form can show. */
+export async function renameAccount(input: string): Promise<string> {
+  const parsed = nameSchema.safeParse(input);
+  if (!parsed.success)
+    throw new Error(`Name must be 1 to ${AUTH_NAME_MAX_LENGTH} characters.`);
+  const result = await authClient.updateUser({ name: parsed.data });
+  if (result.error)
+    throw new Error(rateLimitedOr(result.error.status, RENAME_FAILED));
+  return parsed.data;
 }
 
 // *** submitByMode ***

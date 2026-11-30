@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   hrefWithoutSettings,
   parseSettingsSearch,
+  shownSettingsSearch,
   withoutSettingsSearch,
 } from './settings-search';
 
@@ -106,5 +107,29 @@ describe('hrefWithoutSettings', () => {
     expect(hrefWithoutSettings('/library?settings=account&verified=true')).toBe(
       '/library',
     );
+  });
+});
+
+describe('shownSettingsSearch', () => {
+  const open = parseSettingsSearch({ settings: 'data' });
+  const closed = parseSettingsSearch({});
+
+  it('follows the URL while the panel is open', () => {
+    const account = parseSettingsSearch({
+      settings: 'account',
+      auth: 'forgot-password',
+    });
+    expect(shownSettingsSearch(account, open)).toBe(account);
+  });
+
+  // The panel fades out after the URL drops the params; without this it flashes General.
+  it('keeps the last open tab and form while the panel closes', () => {
+    expect(shownSettingsSearch(closed, open)).toBe(open);
+  });
+
+  it('keeps the same object when nothing changed, so it can be stored without a loop', () => {
+    expect(
+      shownSettingsSearch(parseSettingsSearch({ settings: 'data' }), open),
+    ).toBe(open);
   });
 });

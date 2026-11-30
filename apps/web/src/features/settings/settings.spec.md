@@ -9,7 +9,7 @@ One place for app settings. Today it holds general preferences (whether collecti
 ## Behavior
 
 - The settings button opens a dialog. It fills the screen on phones and is a centered card on larger screens.
-- The sidebar lists the tabs: **General**, **Account**, **Tags**, **Data**, **Shortcuts** and **Feedback**. The settings button opens General. Switching tabs replaces the URL, so Back closes the panel instead of stepping through tabs.
+- The sidebar lists the tabs: **General**, **Account**, **Tags**, **Data**, **Shortcuts** and **Feedback**. For a guest, the settings button next to the search bar is a gear and opens General. A signed-in user sees their Google picture there instead (or the first letter of their name), with their name as the tooltip, and it opens Account. Switching tabs replaces the URL, so Back closes the panel instead of stepping through tabs. While the panel fades out, it keeps showing the tab it was on, even though the URL has already dropped it.
 - On phones the tabs show icons only, so six tabs and Sign in/out fit in one row. The header names the open tab, and each tab keeps its label for screen readers.
 - The bottom of the sidebar shows **Sign out** when signed in, or **Sign in** for a guest. Sign in opens the Account tab, from any tab, and moves focus to the email field.
 - **General** is one plain list, with no section titles and no hints: **Theme**, **Collection look**, **Source names**, then the **Include sub-folder sources** switch. It spans the full panel width, so every control lines up at the right edge. **Tags** spans the full width too, for the same reason; the other tabs stay narrow because they hold forms. Every choice saves at once, with no Save button.
@@ -20,7 +20,7 @@ One place for app settings. Today it holds general preferences (whether collecti
 - A small script in `<head>` sets the theme before the page paints, so a saved Dark never flashes Light. Under System the app follows the device, also while it is open.
 - Images, videos and website embeds keep their own colors.
 - Dark mode uses the light mode background color (a soft white) for accents and focus rings, with dark text on accent fills.
-- **Account, signed in:** name and email.
+- **Account, signed in:** picture, a name field and email. If the picture fails to load, the first letter of the name shows instead. Editing the name shows a Save button; Enter also saves. "Name saved." shows after, and errors show under the field.
 - **Account, guest:** a short note that saves stay on this device, then "Sign in" and a **Continue with Google** button with the Google mark. Errors from Google show under the button. Sign in in the sidebar moves focus to this button.
 - **Every sign-in flag off, guest:** no Account tab and no Sign in button. A link with `?settings=account` opens General. A signed-in user still sees the Account tab and Sign out, so turning sign-in off never hides their account.
 - **Account, guest, with email turned back on:** the Google button, an "or use email" line, then the email form. The form switches between sign-in, sign-up, forgot password and reset password without leaving the panel. On a switch, the old form fades out and the new one fades in and rises a little. With reduced motion it switches at once.
@@ -67,6 +67,7 @@ Unknown values fall back to closed, or to the sign-in form.
 - **2026-11 — General is one plain list, no section titles or hints.** Picked from a prototype of four. Four settings don't need sections, and the labels explain themselves. Rejected: the old layout (Collections and Sources titles plus a hint under every row was too much noise), boxed groups "Appearance" and "Library" (borders add weight back), every setting as full-width stacked tabs, with the switch as "Its sources / + Sub-folders" (the most height, and the tab labels got awkward).
 - **2026-10 — Storage is a breakdown, not one bar against the quota.** The quota is tens of GB, so "used of quota" is a bar nobody can see. Where the bytes went is more useful, and it needs no quota.
 - **2026-10 — Backup is one compact row, with the rules folded away.** Both actions stay visible and the tab stays short. Export keeps the primary button, because it is the common one.
+- **2026-11 — A signed-in user's picture replaces the gear, and opens Account.** It shows who is signed in without opening settings, as most apps do. Guests keep the gear, since they have no picture. _(AI, from the owner's idea)_
 
 ## Known gaps
 

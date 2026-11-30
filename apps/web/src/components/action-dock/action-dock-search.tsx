@@ -7,7 +7,7 @@ import {
   TextIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useNavigate } from '@tanstack/react-router';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 
 import { Button } from '@repo/ui/button';
@@ -27,6 +27,7 @@ import {
   TooltipTrigger,
 } from '@repo/ui/tooltip';
 
+import { AccountAvatar } from '#/components/account-avatar';
 import { useCollections } from '#/features/collections/collection-hooks';
 import type { Collection } from '#/features/collections/collection-types';
 import type { SearchResults } from '#/features/search/search.type';
@@ -59,6 +60,7 @@ import { FLOATING_BAR } from './action-dock-surface';
 // A default like `data = []` makes React Compiler skip the whole component.
 const NO_COLLECTIONS: Collection[] = [];
 const NO_SOURCES: Source[] = [];
+const appRoute = getRouteApi('/(app)');
 
 export function ActionDockSearch({ onReveal }: { onReveal: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -356,25 +358,34 @@ function ActionDockSearchRecent({
 }
 
 // *** ActionDockSearchSettingsButton ***
+// A signed-in user sees their own picture, so they can tell at a glance which account is on.
 function ActionDockSearchSettingsButton() {
   const settings = useSettingsSearch();
+  const authUser = appRoute.useRouteContext({
+    select: (context) => context.authUser,
+  });
+  const label = authUser ? 'Account settings' : 'Settings';
   return (
     <TooltipProvider delay={200}>
       <Tooltip>
         <TooltipTrigger
-          aria-label="Settings"
+          aria-label={label}
           render={
             <Button
               variant="ghost"
               size="icon"
               className="rounded-full text-muted-fg hover:text-fg"
-              onClick={() => settings.open('general')}
+              onClick={() => settings.open(authUser ? 'account' : 'general')}
             />
           }
         >
-          <HugeiconsIcon icon={Settings01Icon} size={18} strokeWidth={1.5} />
+          {authUser ? (
+            <AccountAvatar user={authUser} />
+          ) : (
+            <HugeiconsIcon icon={Settings01Icon} size={18} strokeWidth={1.5} />
+          )}
         </TooltipTrigger>
-        <TooltipContent>Settings</TooltipContent>
+        <TooltipContent>{authUser ? authUser.name : label}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

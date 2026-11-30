@@ -29,6 +29,18 @@ export function parseSettingsSearch(
   };
 }
 
+/**
+ * What the panel draws: the URL while open, the last open state while it closes.
+ * Returns `previous` itself when nothing changed, so a caller can store it without a render loop.
+ */
+export function shownSettingsSearch(
+  current: SettingsSearch,
+  previous: SettingsSearch,
+): SettingsSearch {
+  if (current.tab === null) return previous;
+  return isSameSettingsSearch(current, previous) ? previous : current;
+}
+
 export function withoutSettingsSearch(
   search: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -43,6 +55,13 @@ export function hrefWithoutSettings(href: string): string {
     [...url.searchParams].filter(([key]) => !SETTINGS_SEARCH_KEYS.has(key)),
   ).toString();
   return `${url.pathname}${params ? `?${params}` : ''}${url.hash}`;
+}
+
+// *** isSameSettingsSearch ***
+function isSameSettingsSearch(a: SettingsSearch, b: SettingsSearch) {
+  return (Object.keys(a) as (keyof SettingsSearch)[]).every(
+    (key) => a[key] === b[key],
+  );
 }
 
 // *** settingsSearchSchema ***

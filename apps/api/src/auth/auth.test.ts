@@ -188,6 +188,29 @@ describe('authentication integration', () => {
     ).toBe(401);
   });
 
+  it('lets a signed-in user rename themselves, trimmed, within the length limit', async () => {
+    const cookie = await verifiedAccount('rename@example.com');
+    const readName = async () => {
+      const me = await app.request(`${origin}/api/me`, { headers: { cookie } });
+      return ((await me.json()) as { user: { name: string } }).user.name;
+    };
+
+    expect(
+      (await post('update-user', { name: '  Kun  ' }, cookie)).status,
+    ).toBe(200);
+    expect(await readName()).toBe('Kun');
+
+    expect((await post('update-user', { name: '   ' }, cookie)).status).toBe(
+      400,
+    );
+    expect(
+      (await post('update-user', { name: 'a'.repeat(101) }, cookie)).status,
+    ).toBe(400);
+    expect(await readName()).toBe('Kun');
+
+    expect((await post('update-user', { name: 'Someone' })).status).toBe(401);
+  });
+
   it('resets a password once and revokes old sessions', async () => {
     const email = 'reset@example.com';
     const cookie = await verifiedAccount(email);

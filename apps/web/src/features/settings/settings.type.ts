@@ -82,6 +82,10 @@ export type SettingsAccountTabProps = {
   onAuthModeChange: (mode: AuthFormMode) => void;
 };
 
+export type SettingsAccountNameProps = {
+  name: string;
+};
+
 export type SettingsFeedbackTabProps = {
   authUser: AuthUser | null;
 };

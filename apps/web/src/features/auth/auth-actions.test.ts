@@ -1,13 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { googleSignInErrorMessage, signInWithGoogle } from './auth-actions';
+import {
+  googleSignInErrorMessage,
+  renameAccount,
+  signInWithGoogle,
+} from './auth-actions';
 import { authClient } from './auth-client';
 
 vi.mock('./auth-client', () => ({
-  authClient: { signIn: { social: vi.fn() } },
+  authClient: { signIn: { social: vi.fn() }, updateUser: vi.fn() },
 }));
 
 const social = vi.mocked(authClient.signIn.social);
+const updateUser = vi.mocked(authClient.updateUser);
 
 describe('signInWithGoogle', () => {
   beforeEach(() => {
@@ -61,4 +66,47 @@ describe('googleSignInErrorMessage', () => {
   ])('shows fixed copy for %s', (code, message) =>
     expect(googleSignInErrorMessage(code)).toBe(message),
   );
+});
+
+describe('renameAccount', () => {
+  afterEach(() => updateUser.mockReset());
+
+  it('saves the trimmed name and returns it', async () => {
+    updateUser.mockResolvedValue({
+      data: { status: true },
+      error: null,
+    });
+    await expect(renameAccount('  Kun  ')).resolves.toBe('Kun');
+    expect(updateUser).toHaveBeenCalledWith({ name: 'Kun' });
+  });
+
+  it.each(['', '   ', 'a'.repeat(101)])(
+    'rejects %j without calling the API',
+    async (name) => {
+      await expect(renameAccount(name)).rejects.toThrow(
+        'Name must be 1 to 100 characters.',
+      );
+      expect(updateUser).not.toHaveBeenCalled();
+    },
+  );
+
+  it('shows a plain message when the API refuses', async () => {
+    updateUser.mockResolvedValue({
+      data: null,
+      error: { status: 500, message: 'db exploded' },
+    });
+    await expect(renameAccount('Kun')).rejects.toThrow(
+      'Could not save your name. Please try again.',
+    );
+  });
+
+  it('says so when the API rate limits', async () => {
+    updateUser.mockResolvedValue({
+      data: null,
+      error: { status: 429, message: '' },
+    });
+    await expect(renameAccount('Kun')).rejects.toThrow(
+      'Too many tries. Please wait a minute.',
+    );
+  });
 });

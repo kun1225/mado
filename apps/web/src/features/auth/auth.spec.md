@@ -18,6 +18,8 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - A 429 reply shows "Too many tries. Please wait a minute."
 - Sign-out clears the query cache and fully reloads to `/library`, which shows the guest library.
 - If the account changes in any other way (for example in another tab), the page fully reloads to `/library`.
+- The session is asked for once per page load. Opening settings, switching tabs or changing filters reuses it, so they never wait on the API.
+- A signed-in user can change their name in Settings, Account. It is trimmed, must be 1 to 100 characters, and the API checks the same rule. The new name shows at once, without a reload.
 
 ## Decisions
 
@@ -35,6 +37,8 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - **2026-10 — Google errors show fixed copy keyed by the error code.** The code arrives in the URL, so anyone can edit it.
 - **2026-10 — Google sign-in has its own flag, `authGoogle` (off by default, see `flags.spec.md`).** With it off, the API registers no Google provider and needs no Google credentials, so a hidden button is not the only gate. If every sign-in flag is off, settings hides the Account tab from guests and the app stays in guest mode.
 - **2026-11 — With every sign-in flag off, the server skips the session check** and everyone is a guest. No one can have a session then, so asking the API would only fail when it is offline. This lets the site launch before the API is online.
+- **2026-11 — The session is cached in React Query for the page's life.** The settings panel lives in the URL, so every open and tab click re-ran `beforeLoad`, and a slow `get-session` froze the panel. Sign-in and sign-out reload the page, and `SignedInGuard` catches a switch in another tab, so a page-long cache misses nothing. _(AI, 2026-11-30)_
+- **2026-11 — The API checks a renamed name in a Better Auth `user.update.before` hook.** Better Auth saves any name `update-user` sends, so the client check alone could be skipped. _(AI, 2026-11-30)_
 - **2026-10 — In development, the app runs as a guest by default** (`VITE_DEV_AUTH_BYPASS`), so it works without the auth API. Set it to `false` to test real login. It can never be on in production.
 
 ## Known gaps

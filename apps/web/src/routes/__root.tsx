@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
   HeadContent,
+  Link,
   Scripts,
 } from '@tanstack/react-router';
 
@@ -56,6 +57,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
     }),
     shellComponent: RootDocument,
+    notFoundComponent: NotFoundPage,
   },
 );
 
@@ -76,6 +78,21 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  );
+}
+
+// *** NotFoundPage ***
+function NotFoundPage() {
+  return (
+    <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-edge text-center">
+      <h1 className="t-h-5">Page not found</h1>
+      <Link
+        to="/library"
+        className="t-b-3 text-muted-fg underline underline-offset-4 hover:text-fg"
+      >
+        Go to your library
+      </Link>
+    </main>
   );
 }
 

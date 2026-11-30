@@ -11,7 +11,8 @@ import { useSyncOnLoad } from '#/features/sync/sync-hooks';
 
 // One session check for every page under (app), so new pages get per-account storage for free.
 export const Route = createFileRoute('/(app)')({
-  beforeLoad: ({ location }) => loadPageSession(location.href),
+  beforeLoad: ({ location, context }) =>
+    loadPageSession(location.href, context.queryClient),
   component: RouteComponent,
 });
 

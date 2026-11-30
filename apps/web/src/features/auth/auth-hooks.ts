@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from '@tanstack/react-router';
 
-import type { AuthGoogleSignInState } from './auth.type';
-import { signInWithGoogle } from './auth-actions';
+import type { AuthGoogleSignInState, AuthUser } from './auth.type';
+import { renameAccount, signInWithGoogle } from './auth-actions';
 import { authClient } from './auth-client';
+import { authSessionQueryKey } from './auth-session';
 
 const SIGN_OUT_ERROR = 'Could not sign out. Please try again.';
 const CONNECT_ERROR = 'Could not connect. Please try again.';
@@ -71,4 +73,21 @@ export function useGoogleSignIn(): AuthGoogleSignInState {
   }
 
   return { start, pending, error };
+}
+
+// The page reads the user from the cached session, so a new name goes there and the route reads it again.
+export function useRenameAccount() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    // The default pauses offline and saves later without a word; an error is clearer.
+    networkMode: 'always',
+    mutationFn: renameAccount,
+    onSuccess: async (name) => {
+      queryClient.setQueryData<AuthUser | null>(authSessionQueryKey, (user) =>
+        user ? { ...user, name } : user,
+      );
+      await router.invalidate();
+    },
+  });
 }

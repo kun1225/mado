@@ -1,5 +1,6 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { betterAuth } from 'better-auth';
+import { APIError } from 'better-auth/api';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 
@@ -15,6 +16,8 @@ const EMAIL_ONLY_PATHS = [
   '/send-verification-email',
   '/verify-email',
 ];
+const USER_NAME_MAX_LENGTH = 100;
+const userNameSchema = z.string().trim().min(1).max(USER_NAME_MAX_LENGTH);
 
 export function createAuth({ database, config, mailer }: AuthDependencies) {
   const transport =
@@ -89,6 +92,12 @@ export function createAuth({ database, config, mailer }: AuthDependencies) {
         requireLocalEmailVerified: true,
       },
     },
+    // Better Auth saves any name a user sends, so the settings rename is checked here.
+    databaseHooks: {
+      user: {
+        update: { before: async (data) => ({ data: checkUserName(data) }) },
+      },
+    },
     session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
     rateLimit: {
       enabled: true,
@@ -110,6 +119,17 @@ export function createAuth({ database, config, mailer }: AuthDependencies) {
       ipAddress: { ipAddressHeaders: ['x-mado-client-ip'] },
     },
   });
+}
+
+// *** checkUserName ***
+function checkUserName<T extends { name?: unknown }>(data: T): T {
+  if (data.name === undefined) return data;
+  const name = userNameSchema.safeParse(data.name);
+  if (!name.success)
+    throw new APIError('BAD_REQUEST', {
+      message: `Name must be 1 to ${USER_NAME_MAX_LENGTH} characters.`,
+    });
+  return { ...data, name: name.data };
 }
 
 // *** sendAuthEmail ***

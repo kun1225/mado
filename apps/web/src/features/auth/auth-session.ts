@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import {
@@ -12,9 +13,23 @@ import {
   setStorageAccount,
 } from '#/features/storage/storage-account';
 
+export const authSessionQueryKey = ['auth-session'] as const;
+
 // Guests are not sent to sign-in, because they use this device's local data.
-export async function loadPageSession(returnTo: string) {
-  const user = await getAuthSession();
+// The session is cached for the page's life: opening settings is a navigation, and
+// asking the API each time froze the panel. Sign-in and sign-out reload the page,
+// and SignedInGuard catches a switch made in another tab.
+export async function loadPageSession(
+  returnTo: string,
+  queryClient: QueryClient,
+) {
+  const user = await queryClient.ensureQueryData({
+    queryKey: authSessionQueryKey,
+    queryFn: () => getAuthSession(),
+    staleTime: Infinity,
+    // No component observes this query, so the default would drop it after five minutes.
+    gcTime: Infinity,
+  });
 
   if (typeof window !== 'undefined') {
     const previousAccount = getStorageAccount();
@@ -75,6 +90,7 @@ const authUserSchema = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string(),
+  image: z.string().nullish(),
 });
 
 // *** safeReturnTo ***

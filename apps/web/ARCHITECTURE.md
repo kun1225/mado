@@ -91,8 +91,8 @@ The root document links to the static `public/manifest.webmanifest` and app icon
 
 | Call                                                 | Where                              | Why                                                                                                        |
 | ---------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `GET /api/auth/get-session`                          | `auth/auth-session.ts` (server fn) | Session check for every `(app)` page; skipped when every sign-in flag is off                               |
-| `better-auth` client                                 | `auth/auth-client.ts`              | Google sign-in, sign-out (and email forms when turned on)                                                  |
+| `GET /api/auth/get-session`                          | `auth/auth-session.ts` (server fn) | Session check, once per `(app)` page load; skipped when every sign-in flag is off                          |
+| `better-auth` client                                 | `auth/auth-client.ts`              | Google sign-in, sign-out, renaming the account (and email forms when turned on)                            |
 | `POST /api/v1/sites/preview`, `/image`               | `sources/source-media.ts`          | Site metadata, embed mode, OG image (the browser can't fetch these because of CORS)                        |
 | `POST /api/v1/feedback`                              | `feedback/feedback-actions.ts`     | Saves a feedback message and email in Postgres, at most 5 per IP an hour                                   |
 | `GET /api/v1/sync/changes`, `POST /api/v1/sync/push` | `sync/sync-actions.ts`             | Pulls and pushes library records for the signed-in account (same origin, so the session cookie goes along) |
@@ -219,7 +219,7 @@ Every request sends x-mado-account (the local account). The API answers 409 when
 
 ```text
 every (app) page: beforeLoad → loadPageSession
-  → server: get-session
+  → React Query cache (once per page load) → server: get-session
   → client: if the account changed → full reload (stops cross-account writes)
             else setStorageAccount(user.id)
   → openDatabase() and getMediaDirectory() now use that account's database and folder
