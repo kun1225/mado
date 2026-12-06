@@ -12,6 +12,7 @@ import {
   sourceKeys,
   useCompressSource,
 } from '#/features/sources/hooks/source-hooks';
+import { requestPersistentStorage } from '#/features/storage/persistent-storage';
 
 import type { ImportProgress, ImportResult } from './import.type';
 import { importLibrary, isQuotaError } from './import-actions';
@@ -43,6 +44,7 @@ export function useImportLibrary() {
     mutationFn: (files: File[]) => importLibrary(files, setProgress),
     onSuccess: (result) => {
       result.newSources.forEach((source) => compress(source));
+      if (result.newSources.length > 0) void requestPersistentStorage();
       toast.success(toImportMessage(result));
     },
     onError: (error) => {

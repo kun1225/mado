@@ -14,6 +14,7 @@ import { toast } from '@repo/ui/sonner';
 
 import { collectionKeys } from '#/features/collections/collection-hooks';
 import { useShowFolderSources } from '#/features/collections/collection-preference-hooks';
+import { requestPersistentStorage } from '#/features/storage/persistent-storage';
 
 import {
   addFontFaces,
@@ -141,6 +142,7 @@ export function useCreateSources() {
     // Shrink files after they show up, so the upload feels instant.
     onSuccess: ({ sources, error }) => {
       sources.forEach((source) => compress(source));
+      if (sources.length > 0) void requestPersistentStorage();
       if (error) toast.error(toCreateErrorMessage(error));
     },
     onError: (error) => toast.error(toCreateErrorMessage(error)),
@@ -162,7 +164,10 @@ export function useCreateWebsiteSource() {
     mutationKey: CREATE_WEBSITE_MUTATION_KEY,
     mutationFn: (input: SiteSourceInput) => createWebsiteSource(input),
     // A post can come back as a video, so shrink it too.
-    onSuccess: (source) => compress(source),
+    onSuccess: (source) => {
+      compress(source);
+      void requestPersistentStorage();
+    },
     onError: (error) => toast.error(toCreateErrorMessage(error)),
     onSettled: () => invalidateAfterSourceChange(queryClient),
   });

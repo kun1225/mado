@@ -16,6 +16,7 @@ The local database under every feature. On the web, records go in IndexedDB and 
 - `withLibraryLock(task)` runs a read-then-write as one step. It uses the Web Locks API, so a second tab waits too, and falls back to a queue where that API is missing. Never call a locked function from inside another one.
 - Stores: `collections`, `sources` and `sync`. `sources` has a multi-entry index on `collectionIds`. `sync` holds one `SyncState` under the key `state` (see `sync.spec.md`).
 - If the browser has no IndexedDB or OPFS, the app shows a "storage unsupported" notice instead of breaking.
+- After sources are added (drop, paste, a website, or an import), `requestPersistentStorage()` asks the browser to keep the site's data when the disk runs low (`navigator.storage.persist()`). It asks at most once per browser, remembered in `localStorage` under `mado:persistent-storage-asked`, and not at all when the data is already kept. Chrome and Edge answer without a popup; Firefox shows one. It never throws. It does not stop a user who clears site data.
 
 ## Decisions
 
@@ -29,6 +30,8 @@ The local database under every feature. On the web, records go in IndexedDB and 
 - **2026-11 — `deletedAt` on collections added with no migration,** like `color`. No store or index changed, and old records read as `null`.
 - **2026-11 — `palette` on sources added with no migration.** It is optional and filled when the detail panel first shows a source. Tags made with the old fixed facets were not converted, because there were no users yet.
 - **2026-11 — `suggestedTags` on sources added with no migration.** It is optional, no store or index changed, and a missing value reads as `[]`. The desktop `SCHEMA_VERSION` stays 1 for the same reason.
+
+- **2026-12 — Ask for persistent storage once, after the first save** _(AI)_. A free library lives only in this browser, so the browser must not delete it by itself. Asking on page load would show Firefox's popup before the user has anything to keep, and asking on every save would show it again after a dismissed popup.
 
 - **2026-11 — v4 adds the `sync` store.** It holds what sync knew at its last run, so it lives in the account's database next to the records. It is not a library record, so it skips `LibraryStore`, and the desktop app does not have it yet.
 
