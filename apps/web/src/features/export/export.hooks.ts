@@ -1,12 +1,15 @@
-import { useSyncExternalStore } from 'react';
 import { useIsMutating, useMutation } from '@tanstack/react-query';
 
 import { toast } from '@repo/ui/sonner';
+
+import { createProgressStore } from '#/hooks/use-progress-store';
 
 import { exportLibrary } from './export.actions';
 import type { ExportProgress, ExportResult } from './export.type';
 import { toExportName } from './export-layout';
 import { openExportTarget } from './export-target';
+
+const { useProgress, setProgress } = createProgressStore<ExportProgress>();
 
 const EXPORT_MUTATION_KEY = ['export-library'] as const;
 
@@ -19,11 +22,7 @@ const EXPORT_ERROR_MESSAGES = {
 
 /** Callbacks live on the mutation, so the toast still shows after the settings close. */
 export function useExportLibrary() {
-  const progress = useSyncExternalStore(
-    subscribeToProgress,
-    () => currentProgress,
-    () => null,
-  );
+  const progress = useProgress();
   // Reopening the settings mid-export still shows it as busy.
   const exporting = useIsMutating({ mutationKey: EXPORT_MUTATION_KEY }) > 0;
 
@@ -48,24 +47,6 @@ export function useExportLibrary() {
   });
 
   return { startExport: () => mutate(), exporting, progress };
-}
-
-// Outside React, so a Data tab opened again mid-export still shows the bar.
-let currentProgress: ExportProgress | null = null;
-const progressListeners = new Set<() => void>();
-
-// *** subscribeToProgress ***
-function subscribeToProgress(listener: () => void) {
-  progressListeners.add(listener);
-  return () => {
-    progressListeners.delete(listener);
-  };
-}
-
-// *** setProgress ***
-function setProgress(progress: ExportProgress | null) {
-  currentProgress = progress;
-  progressListeners.forEach((listener) => listener());
 }
 
 // *** toExportMessage ***

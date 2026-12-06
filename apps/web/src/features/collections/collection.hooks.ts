@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
@@ -31,7 +32,13 @@ const isBrowser = typeof indexedDB !== 'undefined';
 export function useCollections() {
   const { showFolderSources } = useShowFolderSources();
 
-  return useQuery({
+  return useQuery(collectionListQuery(showFolderSources));
+}
+
+// *** collectionListQuery ***
+// One cache entry for every list, so a child list never fetches on its own.
+function collectionListQuery(showFolderSources: boolean) {
+  return queryOptions({
     queryKey: [...collectionKeys.lists, showFolderSources],
     queryFn: () => fetchAllCollections({ includeFolders: showFolderSources }),
     // Flipping the setting must not swap the page for a skeleton.
@@ -44,11 +51,7 @@ export function useChildCollections(parentId: string | null) {
   const { showFolderSources } = useShowFolderSources();
 
   return useQuery({
-    queryKey: [...collectionKeys.lists, showFolderSources],
-    queryFn: () => fetchAllCollections({ includeFolders: showFolderSources }),
-    // Flipping the setting must not swap the page for a skeleton.
-    placeholderData: keepPreviousData,
-    enabled: isBrowser,
+    ...collectionListQuery(showFolderSources),
     select: (collections) =>
       collections.filter(
         (collection) => (collection.parentId ?? null) === parentId,

@@ -17,7 +17,6 @@ let deleteSources: typeof import('./source.actions').deleteSources;
 let fetchAllSources: typeof import('./source.actions').fetchAllSources;
 let fetchDeletedSources: typeof import('./source.actions').fetchDeletedSources;
 let fetchSourcesByCollection: typeof import('./source.actions').fetchSourcesByCollection;
-let hardDeleteSource: typeof import('./source.actions').hardDeleteSource;
 let hardDeleteSources: typeof import('./source.actions').hardDeleteSources;
 let restoreSources: typeof import('./source.actions').restoreSources;
 let replaceSourceFile: typeof import('./source.actions').replaceSourceFile;
@@ -26,7 +25,7 @@ let changeTagGroup: typeof import('./source.actions').changeTagGroup;
 let saveSourcePalette: typeof import('./source.actions').saveSourcePalette;
 let updateSourceSchema: typeof import('./source.type').updateSourceSchema;
 let deleteMediaFile: typeof import('./source-media').deleteMediaFile;
-let openDatabase: typeof import('../storage/database').openDatabase;
+let openDatabase: typeof import('#/features/storage/database').openDatabase;
 let newSourceSchema: typeof import('./source.type').newSourceSchema;
 let sourceKindSchema: typeof import('./source.type').sourceKindSchema;
 let createSources: typeof import('./source.actions').createSources;
@@ -117,7 +116,6 @@ beforeEach(async () => {
     fetchAllSources,
     fetchDeletedSources,
     fetchSourcesByCollection,
-    hardDeleteSource,
     hardDeleteSources,
     changeTagGroup,
     saveSourcePalette,
@@ -135,7 +133,7 @@ beforeEach(async () => {
     readMediaFile,
     writeMediaFile,
   } = await import('./source-media'));
-  ({ openDatabase } = await import('../storage/database'));
+  ({ openDatabase } = await import('#/features/storage/database'));
   ({ newSourceSchema, sourceKindSchema, updateSourceSchema } =
     await import('./source.type'));
 });
@@ -614,44 +612,6 @@ describe('deleteSource', () => {
   });
 });
 
-describe('hardDeleteSource', () => {
-  it('removes the record and its media file for good', async () => {
-    await seedSources([
-      buildSource({ id: 'a', deletedAt: '2026-01-04T00:00:00.000Z' }),
-      buildSource({ id: 'b', deletedAt: '2026-01-04T00:00:00.000Z' }),
-    ]);
-
-    const hardDeleted = await hardDeleteSource('a');
-
-    expect(hardDeleted.id).toBe('a');
-    expect(deleteMediaFile).toHaveBeenCalledWith('a');
-    await expect(fetchDeletedSources()).resolves.toHaveLength(1);
-  });
-
-  it('removes a website without a screenshot', async () => {
-    await seedSources([
-      buildSource({
-        id: 'site',
-        kind: 'website',
-        storageKey: null,
-        deletedAt: '2026-01-04T00:00:00.000Z',
-      }),
-    ]);
-
-    await hardDeleteSource('site');
-
-    expect(deleteMediaFile).not.toHaveBeenCalled();
-    await expect(fetchDeletedSources()).resolves.toEqual([]);
-  });
-
-  it('throws when the source does not exist', async () => {
-    await expect(hardDeleteSource('missing-id')).rejects.toThrow(
-      'Source not found: missing-id',
-    );
-    expect(deleteMediaFile).not.toHaveBeenCalled();
-  });
-});
-
 describe('deleteSources', () => {
   it('soft deletes every source it is given', async () => {
     await seedSources([
@@ -679,6 +639,22 @@ describe('deleteSources', () => {
 });
 
 describe('hardDeleteSources', () => {
+  it('removes a website without a screenshot', async () => {
+    await seedSources([
+      buildSource({
+        id: 'site',
+        kind: 'website',
+        storageKey: null,
+        deletedAt: '2026-01-04T00:00:00.000Z',
+      }),
+    ]);
+
+    await hardDeleteSources(['site']);
+
+    expect(deleteMediaFile).not.toHaveBeenCalled();
+    await expect(fetchDeletedSources()).resolves.toEqual([]);
+  });
+
   it('removes every record and its media file', async () => {
     await seedSources([
       buildSource({ id: 'a', deletedAt: '2026-01-04T00:00:00.000Z' }),

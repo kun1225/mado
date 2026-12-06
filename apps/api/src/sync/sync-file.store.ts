@@ -30,12 +30,7 @@ export function createSyncFileStore(database: SyncDatabase): SyncFileStore {
       const rows = await database
         .select({ key: storedFile.storageKey })
         .from(storedFile)
-        .where(
-          and(
-            eq(storedFile.userId, userId),
-            inArray(storedFile.storageKey, keys),
-          ),
-        );
+        .where(ownedKeys(userId, keys));
       return rows.map((row) => row.key);
     },
 
@@ -70,12 +65,9 @@ async function checkLimits(
     .select({ key: storedFile.storageKey, sizeBytes: storedFile.sizeBytes })
     .from(storedFile)
     .where(
-      and(
-        eq(storedFile.userId, userId),
-        inArray(
-          storedFile.storageKey,
-          files.map((file) => file.key),
-        ),
+      ownedKeys(
+        userId,
+        files.map((file) => file.key),
       ),
     );
   const oldSizes = new Map(existing.map((row) => [row.key, row.sizeBytes]));
@@ -159,24 +151,13 @@ export async function trackFileUse(
     await tx
       .update(storedFile)
       .set({ unusedAt: new Date() })
-      .where(
-        and(
-          eq(storedFile.userId, userId),
-          inArray(storedFile.storageKey, dropped),
-        ),
-      );
+      .where(ownedKeys(userId, dropped));
   }
   if (used.length > 0) {
     await tx
       .update(storedFile)
       .set({ unusedAt: null })
-      .where(
-        and(
-          eq(storedFile.userId, userId),
-          inArray(storedFile.storageKey, used),
-          isNotNull(storedFile.unusedAt),
-        ),
-      );
+      .where(and(ownedKeys(userId, used), isNotNull(storedFile.unusedAt)));
   }
 }
 
@@ -194,4 +175,12 @@ function toFileKeys(data: SyncRecordData | null): string[] {
       })
     : [];
   return [...main, ...faceKeys];
+}
+
+// *** ownedKeys ***
+function ownedKeys(userId: string, keys: string[]) {
+  return and(
+    eq(storedFile.userId, userId),
+    inArray(storedFile.storageKey, keys),
+  );
 }

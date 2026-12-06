@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { AuthUser } from '#/features/auth/auth.type';
-import { collectionKeys } from '#/features/collections/collection.hooks';
-import { sourceKeys } from '#/features/sources/source.hooks';
+import { invalidateAfterSourceChange } from '#/features/sources/source.hooks';
 
 import { runSync } from './sync.actions';
 
@@ -14,10 +13,7 @@ export function useSyncOnLoad(user: AuthUser | null | undefined) {
 
   useEffect(() => {
     if (!userId) return;
-    const refresh = () => {
-      void queryClient.invalidateQueries({ queryKey: sourceKeys.all });
-      void queryClient.invalidateQueries({ queryKey: collectionKeys.all });
-    };
+    const refresh = () => void invalidateAfterSourceChange(queryClient);
     runSync()
       .then((changedLocally) => {
         if (changedLocally) refresh();

@@ -3,8 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { toast } from '@repo/ui/sonner';
 
-import { collectionKeys } from '#/features/collections/collection.hooks';
-import { sourceKeys } from '#/features/sources/source.hooks';
+import { invalidateAfterSourceChange } from '#/features/sources/source.hooks';
 
 import { getDesktopBridge } from './desktop-bridge';
 import type {
@@ -81,8 +80,7 @@ export function useLibraryChanges() {
 
     return bridge.onLibraryChange(() => {
       // A record can change a collection's count and previews, so both lists refresh.
-      void queryClient.invalidateQueries({ queryKey: sourceKeys.all });
-      void queryClient.invalidateQueries({ queryKey: collectionKeys.all });
+      void invalidateAfterSourceChange(queryClient);
     });
   }, [bridge, queryClient]);
 }

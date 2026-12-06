@@ -34,7 +34,6 @@ import {
   fetchAllSources,
   fetchDeletedSources,
   fetchSourcesByCollection,
-  hardDeleteSource,
   hardDeleteSources,
   replaceSourceFile,
   restoreSources,
@@ -101,7 +100,7 @@ export function useSources(collectionId: string) {
 }
 
 // A source also shows in every parent folder, so refresh all source lists and counts.
-function invalidateAfterSourceChange(queryClient: QueryClient) {
+export function invalidateAfterSourceChange(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: sourceKeys.all }),
     queryClient.invalidateQueries({ queryKey: collectionKeys.all }),
@@ -418,16 +417,6 @@ export function useRestoreSources() {
   return useMutation({
     mutationFn: restoreSources,
     onSuccess: () => invalidateAfterSourceChange(queryClient),
-  });
-}
-
-export function useHardDeleteSource() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: hardDeleteSource,
-    // Refresh even on failure: a failed file delete still removes the record.
-    onSettled: () => invalidateAfterSourceChange(queryClient),
   });
 }
 

@@ -6,6 +6,10 @@ import { getSitePreview } from './site-preview.js';
 import { fetchSiteImage, isRejectedUrlError } from './site-safe-fetch.js';
 
 const MAX_URL_LENGTH = 2048;
+const INVALID_URL = {
+  error: 'invalid-url',
+  message: 'Enter a valid http(s) URL',
+} as const;
 
 const urlBodySchema = z.object({
   url: z
@@ -29,10 +33,7 @@ export function createSitesRouter({ appOrigin }: { appOrigin: string }) {
   router.post('/preview', async (c) => {
     const body = urlBodySchema.safeParse(await readJsonBody(c));
     if (!body.success) {
-      return c.json(
-        { error: 'invalid-url', message: 'Enter a valid http(s) URL' },
-        400,
-      );
+      return c.json(INVALID_URL, 400);
     }
 
     try {
@@ -55,10 +56,7 @@ export function createSitesRouter({ appOrigin }: { appOrigin: string }) {
   router.post('/image', async (c) => {
     const body = urlBodySchema.safeParse(await readJsonBody(c));
     if (!body.success) {
-      return c.json(
-        { error: 'invalid-url', message: 'Enter a valid http(s) URL' },
-        400,
-      );
+      return c.json(INVALID_URL, 400);
     }
 
     try {

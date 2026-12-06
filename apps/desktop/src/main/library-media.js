@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, open, rename, unlink } from 'node:fs/promises';
+import { mkdir, open, rename } from 'node:fs/promises';
 import { join } from 'node:path';
+
+import { removeIfExists } from './library-files.js';
 
 /**
  * The media files of one library, in `mediaRoot`. A file is written in chunks
@@ -17,7 +19,7 @@ export async function createLibraryMedia(mediaRoot) {
     appendChunk: (writeId, bytes) => track(appendChunk(writes, writeId, bytes)),
     finishWrite: (writeId) => track(finishWrite(writes, writeId)),
     abortWrite: (writeId) => track(abortWrite(writes, writeId)),
-    remove: (key) => track(removeFile(toPath(mediaRoot, key))),
+    remove: (key) => track(removeIfExists(toPath(mediaRoot, key))),
     resolvePath: (key) => toPath(mediaRoot, key),
     close: () => closeMedia(writes, running),
   };
@@ -72,7 +74,7 @@ async function abortWrite(writes, writeId) {
 
   writes.delete(writeId);
   await write.handle.close();
-  await removeFile(write.tempPath);
+  await removeIfExists(write.tempPath);
 }
 
 // *** getWrite ***
@@ -90,13 +92,4 @@ function toPath(mediaRoot, key) {
     throw new Error(`Invalid media key: ${key}`);
   }
   return join(mediaRoot, name);
-}
-
-// *** removeFile ***
-async function removeFile(path) {
-  try {
-    await unlink(path);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
 }

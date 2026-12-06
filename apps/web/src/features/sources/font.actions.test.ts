@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Source } from './source.type';
 
 let createSources: typeof import('./source.actions').createSources;
-let hardDeleteSource: typeof import('./source.actions').hardDeleteSource;
+let hardDeleteSources: typeof import('./source.actions').hardDeleteSources;
 let replaceSourceFile: typeof import('./source.actions').replaceSourceFile;
 let addFontFaces: typeof import('./font.actions').addFontFaces;
 let removeFontFace: typeof import('./font.actions').removeFontFace;
@@ -53,7 +53,7 @@ beforeEach(async () => {
   indexedDB = new IDBFactory();
   vi.stubGlobal('FontFace', FakeFontFace);
 
-  ({ createSources, hardDeleteSource, replaceSourceFile } =
+  ({ createSources, hardDeleteSources, replaceSourceFile } =
     await import('./source.actions'));
   ({ addFontFaces, removeFontFace, updateFontSample, updateFontCover } =
     await import('./font.actions'));
@@ -172,7 +172,7 @@ describe('addFontFaces', () => {
     const adding = addFontFaces(inter.id, [
       new File(['font'], 'Inter-Light.woff2'),
     ]);
-    await hardDeleteSource(inter.id);
+    await hardDeleteSources([inter.id]);
 
     await expect(adding).rejects.toThrow('Source not found');
     const written = vi.mocked(writeMediaFile).mock.calls.at(-1)?.[0];
@@ -269,7 +269,7 @@ describe('fonts and the other source actions', () => {
   it('deletes every style file on a hard delete', async () => {
     const inter = await createInter();
 
-    await hardDeleteSource(inter.id);
+    await hardDeleteSources([inter.id]);
 
     expect(vi.mocked(deleteMediaFile).mock.calls.map(([key]) => key)).toEqual(
       inter.font?.faces.map(({ storageKey }) => storageKey),

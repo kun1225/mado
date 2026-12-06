@@ -755,26 +755,6 @@ export async function deleteSource(id: string): Promise<Source> {
   });
 }
 
-/** The record and the file are both gone for good, so ask the user first. */
-export async function hardDeleteSource(id: string): Promise<Source> {
-  return withLibraryLock(async () => {
-    const store = getLibraryStore();
-    const existing = await store.getSource(id);
-
-    if (!existing) throw new Error(`Source not found: ${id}`);
-
-    await store.deleteSources([id]);
-
-    // Delete the record first. A leftover file only wastes space, but a record
-    // with no file shows a card that never loads.
-    await Promise.all(
-      toStorageKeys(existing).map((key) => deleteMediaFile(key)),
-    );
-
-    return existing;
-  });
-}
-
 /**
  * A source only in this collection goes to the trash. A source also in another
  * collection just leaves this one.
