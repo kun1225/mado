@@ -43,7 +43,3 @@ export type AuthDependencies = {
     }) => Promise<unknown>;
   };
 };
-
-export type AuthVariables = {
-  auth: NonNullable<Awaited<ReturnType<AuthInstance['api']['getSession']>>>;
-};

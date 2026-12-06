@@ -7,7 +7,7 @@ import { count, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { feedback } from './feedback.model.js';
-import { createFeedbackStore } from './feedback-store.js';
+import { createFeedbackStore } from './feedback.store.js';
 
 const SECRET = 'test-only-secret-with-at-least-32-characters';
 const LIMIT = { windowMs: 60 * 60 * 1000, max: 5 };

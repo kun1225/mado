@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { user } from '../auth/auth.model.js';
 import { libraryRecord } from './sync.model.js';
 import type { SyncChange } from './sync.type.js';
-import { createSyncStore } from './sync-store.js';
+import { createSyncStore } from './sync.store.js';
 
 const ALICE = 'alice';
 const BOB = 'bob';

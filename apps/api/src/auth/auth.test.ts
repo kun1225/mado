@@ -101,6 +101,18 @@ async function post(
   });
 }
 
+// better-auth answers 200 with a null body when the cookie has no live session.
+async function sessionUser(cookie?: string) {
+  const res = await app.request(`${origin}/api/auth/get-session`, {
+    headers: cookie ? { cookie } : {},
+  });
+  expect(res.status).toBe(200);
+  return (
+    ((await res.json()) as { user: Record<string, unknown> } | null)?.user ??
+    null
+  );
+}
+
 function emailLink(email: string) {
   const message = [...emails].reverse().find((entry) => entry.to === email);
   if (!message) throw new Error('Expected an auth email');
@@ -149,7 +161,7 @@ describe('authentication integration', () => {
     );
     expect(stored.rows[0]?.password).not.toBe(password);
     expect((await post('sign-in/email', { email, password })).status).toBe(403);
-    expect((await app.request(`${origin}/api/me`)).status).toBe(401);
+    expect(await sessionUser()).toBeNull();
     const link = emailLink(email);
     const verification = await app.request(
       `${origin}${link.pathname}${link.search}`,
@@ -171,28 +183,21 @@ describe('authentication integration', () => {
     expect(sessionCookie).toContain('HttpOnly');
     expect(sessionCookie).toContain('SameSite=Lax');
     const cookie = sessionCookie!.split(';')[0]!;
-    const me = await app.request(`${origin}/api/me`, { headers: { cookie } });
-    expect(me.status).toBe(200);
-    expect(await me.json()).toEqual({
-      user: {
-        id: expect.any(String),
-        name: 'Test User',
-        email,
-        emailVerified: true,
-        image: null,
-      },
+    expect(await sessionUser(cookie)).toMatchObject({
+      id: expect.any(String),
+      name: 'Test User',
+      email,
+      emailVerified: true,
+      image: null,
     });
     expect((await post('sign-out', {}, cookie)).status).toBe(200);
-    expect(
-      (await app.request(`${origin}/api/me`, { headers: { cookie } })).status,
-    ).toBe(401);
+    expect(await sessionUser(cookie)).toBeNull();
   });
 
   it('lets a signed-in user rename themselves, trimmed, within the length limit', async () => {
     const cookie = await verifiedAccount('rename@example.com');
     const readName = async () => {
-      const me = await app.request(`${origin}/api/me`, { headers: { cookie } });
-      return ((await me.json()) as { user: { name: string } }).user.name;
+      return (await sessionUser(cookie))?.name;
     };
 
     expect(
@@ -254,9 +259,7 @@ describe('authentication integration', () => {
     expect((await post('reset-password', { token, newPassword })).status).toBe(
       400,
     );
-    expect(
-      (await app.request(`${origin}/api/me`, { headers: { cookie } })).status,
-    ).toBe(401);
+    expect(await sessionUser(cookie)).toBeNull();
     expect((await post('sign-in/email', { email, password })).status).toBe(401);
     expect(
       (await post('sign-in/email', { email, password: newPassword })).status,
@@ -267,9 +270,7 @@ describe('authentication integration', () => {
     const email = 'expired@example.com';
     const cookie = await verifiedAccount(email);
     await postgres.exec(`UPDATE session SET expires_at = '2000-01-01'`);
-    expect(
-      (await app.request(`${origin}/api/me`, { headers: { cookie } })).status,
-    ).toBe(401);
+    expect(await sessionUser(cookie)).toBeNull();
     await post('request-password-reset', {
       email,
       redirectTo: `${config.webOrigin}/library?settings=account&auth=reset-password`,

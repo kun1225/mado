@@ -1,5 +1,5 @@
 import type { SyncDatabase, SyncFiles } from './sync.type.js';
-import { createSyncFileStore } from './sync-file-store.js';
+import { createSyncFileStore } from './sync-file.store.js';
 import { createR2Bucket, readR2Config, toObjectKey } from './sync-r2.js';
 
 const UNUSED_DAYS = 30;

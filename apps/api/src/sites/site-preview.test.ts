@@ -3,16 +3,18 @@ import type { AddressInfo } from 'node:net';
 import { brotliCompressSync, deflateSync, gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { getFramePolicy } from './site-frame-policy.js';
+import {
+  getProviderEmbed,
+  getSitePreview,
+  readHtmlMetadata,
+} from './site-preview.js';
 import {
   fetchSiteImage,
   isPrivateAddress,
   safeFetch,
   SafeFetchError,
-  getFramePolicy,
-  getProviderEmbed,
-  getSitePreview,
-  readHtmlMetadata,
-} from './site-preview.js';
+} from './site-safe-fetch.js';
 import type { SitePreviewFetchedPage } from './site-preview.type.js';
 
 const APP = 'https://mado.app';

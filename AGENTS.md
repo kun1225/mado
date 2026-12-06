@@ -1,3 +1,103 @@
+# Mado
+
+Mado is a design inspiration library. Read this file first, then `apps/web/ARCHITECTURE.md`, then the spec of the feature you change.
+
+## Repo Map
+
+```text
+apps/web            The product: TanStack Start + React. Runs in the browser and inside the desktop app.
+apps/api            Hono API on Cloudflare Workers: auth, site previews, feedback, sync.
+apps/desktop        Electron app for macOS. Loads the web app and keeps the library in a folder.
+apps/motion         Remotion. Renders the link preview image (apps/web/public/og.png).
+packages/ui         Shared UI primitives: buttons, dialogs, menus. No app or domain logic.
+packages/*-config   Shared ESLint and TypeScript config.
+docs/               roadmap.md, prd.md, brand/. docs/plans/ holds plans that are not shipped; docs/plans/done/ keeps shipped ones as history.
+```
+
+## Where Code Goes
+
+### Web (`apps/web/src`)
+
+```text
+routes/                       Route files only: load data and compose features
+  <page>/-components/         Page layout that mixes several domains, used by this route only
+features/<domain>/            Everything one domain owns
+  <topic>.actions.ts          Domain logic: validate with zod, read and write records. No React.
+  <topic>.hooks.ts            React Query hooks: query keys, mutations, cache refresh, toasts
+  <topic>.type.ts             Types, and the zod schemas they come from
+  <topic>.ts                  Pure logic and helpers
+  <domain>.spec.md            Behavior and decisions
+  components/                 React UI of this domain
+components/                   UI with no domain that two or more places use
+hooks/                        React hooks with no domain, named use-<name>.ts
+```
+
+A domain may import another domain. Keep the arrows in the domain map in `apps/web/ARCHITECTURE.md` true.
+
+### API (`apps/api/src`)
+
+```text
+app.ts                Mounts every router, CORS and body limits
+app-deps.ts           Builds the database-backed parts, once, for server.ts and worker.ts
+server.ts             Node entry for local dev
+worker.ts             Cloudflare Worker entry and the hourly cron
+json-body.ts          Request helpers every route shares
+database/             The connection, and schema.ts, which re-exports every model for drizzle-kit
+<feature>/
+  <topic>.route.ts    HTTP only: read the request, check it with zod, call a store or logic, reply
+  <topic>.store.ts    Database reads and writes
+  <topic>.model.ts    Drizzle tables
+  <topic>.type.ts     Types
+  <topic>.ts          Pure logic and outside services
+```
+
+### Desktop (`apps/desktop/src/main`)
+
+Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers the web app through `preload.cjs`, and `library-*.js` reads and writes the library folder. See `apps/desktop/desktop.spec.md`.
+
+### Which folder?
+
+| You are adding                                | Put it in                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------------- |
+| A page                                        | `apps/web/src/routes/`                                                        |
+| UI for one domain                             | `apps/web/src/features/<domain>/components/`                                  |
+| Page layout that mixes domains, for one route | `apps/web/src/routes/<page>/-components/`                                     |
+| UI with no domain, used in two or more places | `apps/web/src/components/`                                                    |
+| A primitive such as a button or a dialog      | `packages/ui/src/`                                                            |
+| Code that reads or writes library records     | `apps/web/src/features/<domain>/<topic>.actions.ts`                           |
+| A query or a mutation for React               | `apps/web/src/features/<domain>/<topic>.hooks.ts`                             |
+| A React hook with no domain                   | `apps/web/src/hooks/use-<name>.ts`                                            |
+| An API endpoint                               | `apps/api/src/<feature>/<topic>.route.ts`, mounted in `app.ts`                |
+| A database table                              | `apps/api/src/<feature>/<topic>.model.ts`, exported from `database/schema.ts` |
+
+## File Names
+
+- Use kebab-case.
+- A dot names the file's role, and a dash is part of the name: `<topic>.<role>.ts`. The roles are `actions`, `hooks`, `route`, `store`, `model`, `type`, `test` and `spec`.
+- A file with no role holds pure logic or helpers: `site-safe-fetch.ts`.
+- `<topic>` is what the file is about, usually the domain's noun. When a domain has two files with one role, the topic tells them apart: `sync.store.ts` and `sync-file.store.ts`.
+- A test sits next to its file and adds `.test`: `source.actions.test.ts`.
+- React components use `.tsx` and no role.
+
+## Adding a Feature
+
+1. Read `apps/web/ARCHITECTURE.md` and the specs of the domains you touch.
+2. Create `apps/web/src/features/<domain>/` with `<domain>.spec.md` in the format below, and add a row to the spec table.
+3. Add `<topic>.type.ts`, `<topic>.actions.ts` with its test, `<topic>.hooks.ts`, and the UI in `components/`.
+4. Add or change a route in `routes/`. A route only composes.
+5. If the feature needs the server, add `apps/api/src/<feature>/` with a route, a store and a model, mount it in `app.ts`, export the model from `database/schema.ts`, then run `pnpm --filter api db:generate`.
+6. Update the domain map in `apps/web/ARCHITECTURE.md` when the feature depends on another domain.
+7. Run the checks below.
+
+## Checks
+
+```sh
+pnpm check-types
+pnpm lint
+pnpm --filter web test
+pnpm --filter api test
+```
+
 ## Code Organization
 
 - Keep the primary exported function near the top of its implementation file so the developer can see the prmiary function when they get into the file.

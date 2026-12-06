@@ -2,11 +2,8 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 
 import { readJsonBody } from '../json-body.js';
-import {
-  fetchSiteImage,
-  getSitePreview,
-  isRejectedUrlError,
-} from './site-preview.js';
+import { getSitePreview } from './site-preview.js';
+import { fetchSiteImage, isRejectedUrlError } from './site-safe-fetch.js';
 
 const MAX_URL_LENGTH = 2048;
 

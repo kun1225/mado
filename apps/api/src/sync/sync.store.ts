@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 
 import { libraryRecord } from './sync.model.js';
-import { trackFileUse } from './sync-file-store.js';
+import { trackFileUse } from './sync-file.store.js';
 import type {
   SyncAnchor,
   SyncChange,

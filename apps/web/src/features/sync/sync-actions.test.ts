@@ -90,7 +90,7 @@ function buildCollection(id: string): Collection {
   };
 }
 
-// The same rules as apps/api/src/sync/sync-store.ts, kept in memory, plus an
+// The same rules as apps/api/src/sync/sync.store.ts, kept in memory, plus an
 // in-memory R2. A signed upload URL carries its size, like the real one.
 function createFakeServer({ pageSize = 2 } = {}) {
   let version = 0;

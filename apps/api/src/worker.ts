@@ -1,10 +1,8 @@
-import { createAuth, readAuthConfig } from './auth/auth.js';
+import { readAuthConfig } from './auth/auth.js';
 import { createDatabase } from './database/database.js';
-import { createFeedbackStore } from './feedback/feedback-store.js';
-import { readFlags } from './flags/flags.js';
 import { cleanUpUnusedFiles, createSyncFilesOrLog } from './sync/sync-files.js';
-import { createSyncStore } from './sync/sync-store.js';
 import { createApp } from './app.js';
+import { createAppDeps } from './app-deps.js';
 import type { WorkerContext, WorkerEnv } from './worker.type.js';
 
 export default {
@@ -16,13 +14,8 @@ export default {
       DATABASE_URL: env.HYPERDRIVE.connectionString,
     });
     const { db, pool } = createDatabase(config.databaseUrl);
-    const syncOn = readFlags().sync;
     const app = createApp({
-      auth: createAuth({ database: db, config }),
-      feedbackStore: createFeedbackStore(db, config.secret),
-      syncStore: syncOn ? createSyncStore(db) : undefined,
-      syncFiles: syncOn ? createSyncFilesOrLog(db) : undefined,
-      webOrigin: config.webOrigin,
+      ...createAppDeps(db, config, createSyncFilesOrLog),
       getClientIp: (c) => c.req.header('cf-connecting-ip'),
     });
 

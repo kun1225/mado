@@ -1,8 +1,7 @@
 # Authentication
 
 Mado uses Hono + Better Auth + PostgreSQL + Drizzle. Auth routes live in
-`apps/api/src/auth/auth.route.ts`; custom handlers live in `auth.controller.ts`;
-Drizzle tables live in `auth.model.ts`. Better Auth handles its own built-in
+`apps/api/src/auth/auth.route.ts`; Drizzle tables live in `auth.model.ts`. Better Auth handles its own built-in
 Google sign-in, session, and (when turned on) email and password endpoints.
 
 Google is the only sign-in for now. Each sign-in method has a feature flag (see
@@ -20,7 +19,7 @@ Google is the only sign-in for now. Each sign-in method has a feature flag (see
 API (`apps/api/src`):
 
 - `auth/auth.ts` — Better Auth setup and env config (`createAuth`, `readAuthConfig`)
-- `auth/auth.route.ts` + `auth.controller.ts` — Hono routes and handlers
+- `auth/auth.route.ts` — mounts Better Auth and sets the client IP header
 - `auth/auth.model.ts` — Drizzle tables; `database/schema.ts` collects all tables
 
 Web (`apps/web/src`):
@@ -77,7 +76,6 @@ when signed in.
 - `/api/auth/*`: Better Auth endpoints. They get the raw request, with the client IP header set by the API.
   Google returns to `/api/auth/callback/google`. Errors with no page to return
   to go to `/library?settings=account&error=…`.
-- `/api/me`: a protected example endpoint that returns public user fields.
 - `/api/health` and existing site preview endpoints: remain public.
 
 Passwords need 12–128 characters. Verification links expire after one hour;

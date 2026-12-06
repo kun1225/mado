@@ -5,11 +5,11 @@ import { cors } from 'hono/cors';
 import type { AppGetClientIp } from './app.type.js';
 import { createAuthRouter } from './auth/auth.route.js';
 import type { AuthInstance } from './auth/auth.type.js';
-import { createFeedbackRouter } from './feedback/feedback-route.js';
+import { createFeedbackRouter } from './feedback/feedback.route.js';
 import type { FeedbackStore } from './feedback/feedback.type.js';
-import { createSitesRouter } from './sites/site-preview-route.js';
+import { createSitesRouter } from './sites/site-preview.route.js';
 import type { SyncFiles, SyncStore } from './sync/sync.type.js';
-import { createSyncRouter } from './sync/sync-route.js';
+import { createSyncRouter } from './sync/sync.route.js';
 
 // Matches the limit Express's JSON parser had, so big bodies stay rejected.
 const MAX_BODY_BYTES = 100 * 1024;
