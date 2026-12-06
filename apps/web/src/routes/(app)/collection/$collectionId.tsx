@@ -23,16 +23,13 @@ import {
   useCreateCollection,
   useDeleteCollection,
   useUpdateCollection,
-} from '#/features/collections/collection-hooks';
-import { MAX_COLLECTION_NAME_LENGTH } from '#/features/collections/collection-types';
-import {
-  usePendingSites,
-  useSources,
-} from '#/features/sources/hooks/source-hooks';
+} from '#/features/collections/collection.hooks';
+import { MAX_COLLECTION_NAME_LENGTH } from '#/features/collections/collection.type';
+import { usePendingSites, useSources } from '#/features/sources/source.hooks';
 import {
   useSourceDetail,
   useSourceTagFilter,
-} from '#/features/sources/hooks/source-interaction-hooks';
+} from '#/features/sources/source-interaction.hooks';
 import { filterSourcesByTags } from '#/features/sources/source-tags';
 
 import { CollectionMenu } from './-components/collection-menu';

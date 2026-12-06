@@ -17,11 +17,11 @@ import {
 import {
   useDeleteCollection,
   useUpdateCollection,
-} from '#/features/collections/collection-hooks';
+} from '#/features/collections/collection.hooks';
 import type {
   Collection,
   UpdateCollectionInput,
-} from '#/features/collections/collection-types';
+} from '#/features/collections/collection.type';
 
 import { CollectionColorDialog } from './collection-color-dialog';
 import { CollectionDeleteDialog } from './collection-delete-dialog';

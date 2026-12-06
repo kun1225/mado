@@ -15,15 +15,15 @@ import { TagFilter, TagFilterEmpty } from '#/components/tag-filter';
 import {
   useChildCollections,
   useCreateCollection,
-} from '#/features/collections/collection-hooks';
+} from '#/features/collections/collection.hooks';
 import {
   useAllSources,
   usePendingSites,
-} from '#/features/sources/hooks/source-hooks';
+} from '#/features/sources/source.hooks';
 import {
   useSourceDetail,
   useSourceTagFilter,
-} from '#/features/sources/hooks/source-interaction-hooks';
+} from '#/features/sources/source-interaction.hooks';
 import { filterSourcesByTags } from '#/features/sources/source-tags';
 
 export function LibraryView() {

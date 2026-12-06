@@ -1,5 +1,11 @@
 import { Button } from '@repo/ui/button';
 
+import {
+  useDesktopBridge,
+  useLibraryChanges,
+  useLibraryFolder,
+  useLibraryProblems,
+} from '#/features/desktop/desktop.hooks';
 import type {
   DesktopFolderPromptProps,
   DesktopLibraryGateProps,
@@ -8,12 +14,6 @@ import type {
   DesktopFolderBlockedReason,
   DesktopFolderStatus,
 } from '#/features/desktop/desktop-bridge.type';
-import {
-  useDesktopBridge,
-  useLibraryChanges,
-  useLibraryFolder,
-  useLibraryProblems,
-} from '#/features/desktop/desktop-hooks';
 
 /** On the web it shows the page. In the desktop app, the page waits until the library folder is ready. */
 export function DesktopLibraryGate({ children }: DesktopLibraryGateProps) {

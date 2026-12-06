@@ -11,12 +11,12 @@ import {
   MorphDropdownMenuTrigger,
 } from '@repo/ui/morph-dropdown-menu';
 
+import type { Source } from '#/features/sources/source.type';
 import {
   countTags,
   groupTagCounts,
   parseTag,
 } from '#/features/sources/source-tags';
-import type { Source } from '#/features/sources/source-types';
 
 import { SourceDetailChip } from './source-detail/source-detail-chip';
 import { TagName, useTagText } from './tag-name';

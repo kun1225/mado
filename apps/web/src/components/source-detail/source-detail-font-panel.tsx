@@ -25,6 +25,7 @@ import {
 } from '@repo/ui/morph-dropdown-menu';
 import { toast } from '@repo/ui/sonner';
 
+import { useFontFaces } from '#/features/sources/font.hooks';
 import {
   DEFAULT_FONT_SAMPLE,
   fontSampleSchema,
@@ -36,14 +37,13 @@ import type {
   FontSourceContent,
   FontSourceFace,
 } from '#/features/sources/font-source.type';
-import { useFontFaces } from '#/features/sources/hooks/font-hooks';
 import {
   useRemoveFontFace,
   useUpdateFontCover,
   useUpdateFontSample,
-} from '#/features/sources/hooks/source-hooks';
+} from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
 import { downloadFontFace } from '#/features/sources/source-media';
-import type { Source } from '#/features/sources/source-types';
 
 import type { SourceDetailFontSample } from './source-detail-font.type';
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { COLLECTION_COLORS } from '#/features/collections/collection-types';
+import { COLLECTION_COLORS } from '#/features/collections/collection.type';
 
 export const EXPORT_MANIFEST_NAME = 'library.json';
 

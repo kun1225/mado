@@ -28,23 +28,23 @@ import {
 } from '@repo/ui/tooltip';
 
 import { AccountAvatar } from '#/components/account-avatar';
-import { useCollections } from '#/features/collections/collection-hooks';
-import type { Collection } from '#/features/collections/collection-types';
-import type { SearchResults } from '#/features/search/search.type';
+import { useCollections } from '#/features/collections/collection.hooks';
+import type { Collection } from '#/features/collections/collection.type';
 import {
   createSearchIndex,
   searchLibrary,
-} from '#/features/search/search-action';
-import { useRecentSearches } from '#/features/search/search-hooks';
-import { useSettingsSearch } from '#/features/settings/settings-panel-hooks';
-import { useShortcuts } from '#/features/shortcuts/shortcuts-hooks';
+} from '#/features/search/search.actions';
+import { useRecentSearches } from '#/features/search/search.hooks';
+import type { SearchResults } from '#/features/search/search.type';
+import { useSettingsSearch } from '#/features/settings/settings-panel.hooks';
+import { useShortcuts } from '#/features/shortcuts/shortcuts.hooks';
 import {
   useAllSources,
   useMediaObjectUrl,
-} from '#/features/sources/hooks/source-hooks';
-import { SOURCE_SEARCH_KEY } from '#/features/sources/hooks/source-interaction-hooks';
-import type { Source } from '#/features/sources/source-types';
-import { isVideoMimeType } from '#/features/sources/source-types';
+} from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
+import { isVideoMimeType } from '#/features/sources/source.type';
+import { SOURCE_SEARCH_KEY } from '#/features/sources/source-interaction.hooks';
 
 import {
   ActionDockSearchCollectionRow,

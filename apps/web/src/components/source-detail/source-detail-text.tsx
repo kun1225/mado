@@ -13,8 +13,8 @@ import {
 } from '@repo/ui/alert-dialog';
 import { Button } from '@repo/ui/button';
 
-import { useUpdateSourceText } from '#/features/sources/hooks/source-hooks';
-import type { Source } from '#/features/sources/source-types';
+import { useUpdateSourceText } from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
 import { textBodySchema } from '#/features/sources/text-source';
 import type { TextSourceContent } from '#/features/sources/text-source.type';
 

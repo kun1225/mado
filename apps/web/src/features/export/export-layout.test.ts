@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Collection } from '#/features/collections/collection-types';
-import type { Source } from '#/features/sources/source-types';
+import type { Collection } from '#/features/collections/collection.type';
+import type { Source } from '#/features/sources/source.type';
 
 import { buildExportLayout, toExportName } from './export-layout';
 import { exportManifestSchema } from './export-manifest';

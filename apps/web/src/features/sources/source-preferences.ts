@@ -1,6 +1,6 @@
 import { createLocalPreference } from '#/hooks/use-local-preference';
 
-import { SOURCE_CAPTION_POSITIONS } from './source-types';
+import { SOURCE_CAPTION_POSITIONS } from './source.type';
 
 export function useSourceCaption() {
   const [sourceCaption, setSourceCaption] =

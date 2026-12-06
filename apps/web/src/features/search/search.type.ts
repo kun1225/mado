@@ -1,7 +1,7 @@
 import type Fuse from 'fuse.js';
 
-import type { Collection } from '#/features/collections/collection-types';
-import type { Source } from '#/features/sources/source-types';
+import type { Collection } from '#/features/collections/collection.type';
+import type { Source } from '#/features/sources/source.type';
 
 export type SearchIndex = {
   collections: Fuse<Collection>;

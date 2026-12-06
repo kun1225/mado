@@ -7,7 +7,7 @@ import type { AuthSignedInGuardProps } from '#/features/auth/auth.type';
 import { authClient } from '#/features/auth/auth-client';
 import { loadPageSession } from '#/features/auth/auth-session';
 import { setStorageAccount } from '#/features/storage/storage-account';
-import { useSyncOnLoad } from '#/features/sync/sync-hooks';
+import { useSyncOnLoad } from '#/features/sync/sync.hooks';
 
 // One session check for every page under (app), so new pages get per-account storage for free.
 export const Route = createFileRoute('/(app)')({

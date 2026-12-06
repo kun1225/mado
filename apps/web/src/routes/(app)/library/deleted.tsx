@@ -6,8 +6,8 @@ import {
   useDeletedSources,
   useHardDeleteSources,
   useRestoreSources,
-} from '#/features/sources/hooks/source-hooks';
-import type { Source } from '#/features/sources/source-types';
+} from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
 
 import { LibraryDeleteDialog } from './-components/library-delete-dialog';
 

@@ -19,18 +19,15 @@ import {
   MorphDropdownMenuTrigger,
 } from '@repo/ui/morph-dropdown-menu';
 
-import { useCollections } from '#/features/collections/collection-hooks';
-import type { Collection } from '#/features/collections/collection-types';
-import { useUpdateSource } from '#/features/sources/hooks/source-hooks';
+import { useCollections } from '#/features/collections/collection.hooks';
+import type { Collection } from '#/features/collections/collection.type';
+import { useUpdateSource } from '#/features/sources/source.hooks';
+import type { Source, UpdateSourceInput } from '#/features/sources/source.type';
+import { canEmbedSite, isVideoMimeType } from '#/features/sources/source.type';
 import {
   useReplaceSourceDropzone,
   useSourceField,
-} from '#/features/sources/hooks/source-interaction-hooks';
-import type {
-  Source,
-  UpdateSourceInput,
-} from '#/features/sources/source-types';
-import { canEmbedSite, isVideoMimeType } from '#/features/sources/source-types';
+} from '#/features/sources/source-interaction.hooks';
 
 import { SourceDetailChip } from './source-detail-chip';
 import { SourceDetailPalette } from './source-detail-palette';

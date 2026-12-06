@@ -16,7 +16,7 @@ import { Separator } from '@repo/ui/separator';
 
 import { ActionDock } from '#/components/action-dock';
 import { StorageUnsupportedNotice } from '#/components/storage-unsupported-notice';
-import { useIsSourceStorageSupported } from '#/features/sources/hooks/source-hooks';
+import { useIsSourceStorageSupported } from '#/features/sources/source.hooks';
 
 export const Route = createFileRoute('/(app)/library')({
   // Each library lives on its own device, so Google would only ever see an empty one.

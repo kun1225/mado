@@ -5,8 +5,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from '@repo/ui/cn';
 
 import { MAX_FONT_MB } from '#/features/sources/font-source';
-import { useSourceDropzone } from '#/features/sources/hooks/source-interaction-hooks';
-import { MAX_FILE_MB } from '#/features/sources/source-types';
+import { MAX_FILE_MB } from '#/features/sources/source.type';
+import { useSourceDropzone } from '#/features/sources/source-interaction.hooks';
 
 export function SourceDropZone({
   collectionId,

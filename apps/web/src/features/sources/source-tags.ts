@@ -1,3 +1,4 @@
+import type { Source } from './source.type';
 import type {
   SourceTagChange,
   SourceTagCount,
@@ -5,7 +6,6 @@ import type {
   SourceTagParts,
   SourceTagRename,
 } from './source-tags.type';
-import type { Source } from './source-types';
 
 export const MAX_TAG_LENGTH = 40;
 

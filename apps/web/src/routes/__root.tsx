@@ -9,7 +9,7 @@ import {
 import { Toaster } from '@repo/ui/sonner';
 
 import { SETTINGS_THEME_SCRIPT } from '#/features/settings/settings-theme';
-import { useSettingsTheme } from '#/features/settings/settings-theme-hooks';
+import { useSettingsTheme } from '#/features/settings/settings-theme.hooks';
 
 import appCss from '../styles.css?url';
 

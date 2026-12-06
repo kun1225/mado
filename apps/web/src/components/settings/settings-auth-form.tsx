@@ -5,13 +5,13 @@ import type { FormEvent } from 'react';
 import { Button } from '@repo/ui/button';
 import { Input } from '@repo/ui/input';
 
-import type { AuthFormMode, AuthFormResult } from '#/features/auth/auth.type';
 import {
   googleSignInErrorMessage,
   resendVerificationEmail,
   submitAuthForm,
-} from '#/features/auth/auth-actions';
-import { useGoogleSignIn } from '#/features/auth/auth-hooks';
+} from '#/features/auth/auth.actions';
+import { useGoogleSignIn } from '#/features/auth/auth.hooks';
+import type { AuthFormMode, AuthFormResult } from '#/features/auth/auth.type';
 import { isFlagOn } from '#/features/flags/flags';
 import type {
   SettingsAuthFieldProps,

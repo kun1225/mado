@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
 } from '@repo/ui/alert-dialog';
 
-import type { Source } from '#/features/sources/source-types';
+import type { Source } from '#/features/sources/source.type';
 
 export function LibraryDeleteDialog({
   sources,

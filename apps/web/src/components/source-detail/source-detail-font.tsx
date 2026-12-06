@@ -3,10 +3,10 @@ import type { CSSProperties } from 'react';
 
 import { cn } from '@repo/ui/cn';
 
+import { useFontFaces } from '#/features/sources/font.hooks';
 import { toCoverFace, toFontFaceStyle } from '#/features/sources/font-source';
 import type { FontSourceContent } from '#/features/sources/font-source.type';
-import { useFontFaces } from '#/features/sources/hooks/font-hooks';
-import type { Source } from '#/features/sources/source-types';
+import type { Source } from '#/features/sources/source.type';
 
 import { SourceFontFooter } from '../source-font-footer';
 

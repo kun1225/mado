@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@repo/ui/button';
 import { cn } from '@repo/ui/cn';
 
+import { useFontFaces } from '#/features/sources/font.hooks';
 import {
   DEFAULT_FONT_SAMPLE,
   FONT_CARD_RATIO,
@@ -12,14 +13,13 @@ import {
   toFontFaceStyle,
 } from '#/features/sources/font-source';
 import type { FontSourceContent } from '#/features/sources/font-source.type';
-import { useFontFaces } from '#/features/sources/hooks/font-hooks';
-import { useMediaObjectUrl } from '#/features/sources/hooks/source-hooks';
-import type { ToggleSelectOptions } from '#/features/sources/hooks/source-interaction-hooks';
+import { useMediaObjectUrl } from '#/features/sources/source.hooks';
 import type {
   Source,
   SourceCaptionPosition,
-} from '#/features/sources/source-types';
-import { isVideoMimeType } from '#/features/sources/source-types';
+} from '#/features/sources/source.type';
+import { isVideoMimeType } from '#/features/sources/source.type';
+import type { ToggleSelectOptions } from '#/features/sources/source-interaction.hooks';
 import { toTextCardTitle } from '#/features/sources/text-source';
 import type { TextSourceContent } from '#/features/sources/text-source.type';
 import { useInView } from '#/hooks/use-in-view';

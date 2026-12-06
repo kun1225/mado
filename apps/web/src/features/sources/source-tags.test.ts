@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Source } from './source.type';
 import {
   countTags,
   filterSourcesByTags,
@@ -12,7 +13,6 @@ import {
   planTagRenames,
   searchTags,
 } from './source-tags';
-import type { Source } from './source-types';
 
 function withTags(id: string, tags: string[]): Source {
   return { id, tags } as Source;

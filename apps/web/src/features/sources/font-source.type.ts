@@ -1,4 +1,4 @@
-import type { Source } from './source-types';
+import type { Source } from './source.type';
 
 export type FontSourceStyle = 'normal' | 'italic';
 

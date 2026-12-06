@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react';
 
 import { cn } from '@repo/ui/cn';
 
-import type { CollectionColor } from '#/features/collections/collection-types';
-import type { Source } from '#/features/sources/source-types';
+import type { CollectionColor } from '#/features/collections/collection.type';
+import type { Source } from '#/features/sources/source.type';
 
 import { SourcePreviewMedia } from './collection-card-pocket';
 

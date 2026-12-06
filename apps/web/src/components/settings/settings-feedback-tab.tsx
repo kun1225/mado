@@ -4,8 +4,8 @@ import type { FormEvent, KeyboardEvent } from 'react';
 import { Button } from '@repo/ui/button';
 import { Input } from '@repo/ui/input';
 
-import { FEEDBACK_MAX_LENGTH } from '#/features/feedback/feedback-actions';
-import { useSendFeedback } from '#/features/feedback/feedback-hooks';
+import { FEEDBACK_MAX_LENGTH } from '#/features/feedback/feedback.actions';
+import { useSendFeedback } from '#/features/feedback/feedback.hooks';
 import type { SettingsFeedbackTabProps } from '#/features/settings/settings.type';
 
 const MESSAGE_ID = 'settings-feedback-message';

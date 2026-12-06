@@ -1,10 +1,10 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Collection } from '#/features/collections/collection-types';
-import type { Source } from '#/features/sources/source-types';
+import type { Collection } from '#/features/collections/collection.type';
+import type { Source } from '#/features/sources/source.type';
 
-let importLibrary: typeof import('./import-actions').importLibrary;
+let importLibrary: typeof import('./import.actions').importLibrary;
 let buildExportLayout: typeof import('../export/export-layout').buildExportLayout;
 let openDatabase: typeof import('../storage/database').openDatabase;
 
@@ -216,7 +216,7 @@ beforeEach(async () => {
   indexedDB = new IDBFactory();
   storedFiles.clear();
 
-  ({ importLibrary } = await import('./import-actions'));
+  ({ importLibrary } = await import('./import.actions'));
   ({ buildExportLayout } = await import('../export/export-layout'));
   ({ openDatabase } = await import('../storage/database'));
 });

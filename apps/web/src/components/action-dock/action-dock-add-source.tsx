@@ -20,13 +20,13 @@ import { Dialog, DialogContent, DialogTitle } from '@repo/ui/dialog';
 import { Input } from '@repo/ui/input';
 import { eases, springs } from '@repo/ui/motion';
 
-import { useCollections } from '#/features/collections/collection-hooks';
+import { useCollections } from '#/features/collections/collection.hooks';
 import {
   useCreateSources,
   useCreateWebsiteSource,
   useIsCreatingSources,
-} from '#/features/sources/hooks/source-hooks';
-import { usePasteSource } from '#/features/sources/hooks/source-interaction-hooks';
+} from '#/features/sources/source.hooks';
+import { usePasteSource } from '#/features/sources/source-interaction.hooks';
 import {
   ACCEPTED_FILE_TYPES,
   FONT_INPUT_ACCEPT,

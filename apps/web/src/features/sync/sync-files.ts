@@ -1,5 +1,5 @@
+import type { Source } from '#/features/sources/source.type';
 import { readMediaFile, writeMediaFile } from '#/features/sources/source-media';
-import type { Source } from '#/features/sources/source-types';
 import { getLibraryStore } from '#/features/storage/library-store';
 
 import type {

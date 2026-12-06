@@ -8,11 +8,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { toast } from '@repo/ui/sonner';
 
 import { TagName, useTagText } from '#/components/tag-name';
-import { useUpdateSource } from '#/features/sources/hooks/source-hooks';
-import type {
-  Source,
-  UpdateSourceInput,
-} from '#/features/sources/source-types';
+import { useUpdateSource } from '#/features/sources/source.hooks';
+import type { Source, UpdateSourceInput } from '#/features/sources/source.type';
 
 import { SourceDetailTagField } from './source-detail-tag-field';
 

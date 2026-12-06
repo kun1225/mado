@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Collection } from '../../../apps/web/src/features/collections/collection-types';
+import type { Collection } from '../../../apps/web/src/features/collections/collection.type';
 import type { ExportManifest } from '../../../apps/web/src/features/export/export.type';
 import { buildImportPlan } from '../../../apps/web/src/features/import/import-plan';
-import { collectBranchIds } from '../../../apps/web/src/features/sources/source-actions';
+import { collectBranchIds } from '../../../apps/web/src/features/sources/source.actions';
 
 // Why these bounds: a loop needs 2 collections, and 3 and 4 add longer loops and
 // loops with a tail. The count guard below fails if the enumeration silently shrinks.

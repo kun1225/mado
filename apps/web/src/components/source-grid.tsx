@@ -1,19 +1,19 @@
 import { cn } from '@repo/ui/cn';
 
-import { useCollections } from '#/features/collections/collection-hooks';
-import { useShortcuts } from '#/features/shortcuts/shortcuts-hooks';
+import { useCollections } from '#/features/collections/collection.hooks';
+import { useShortcuts } from '#/features/shortcuts/shortcuts.hooks';
+import type { SitePendingSource } from '#/features/sources/site-source.type';
 import {
   useCompressingSourceIds,
   useDeleteSource,
   useDeleteSources,
-} from '#/features/sources/hooks/source-hooks';
+} from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
 import {
   useSourceDetail,
   useSourceSelection,
-} from '#/features/sources/hooks/source-interaction-hooks';
-import type { SitePendingSource } from '#/features/sources/site-source.type';
+} from '#/features/sources/source-interaction.hooks';
 import { useSourceCaption } from '#/features/sources/source-preferences';
-import type { Source } from '#/features/sources/source-types';
 
 import { ActionDockSelection } from './action-dock/action-dock-selection';
 import { SourceDetailDialog } from './source-detail/source-detail-dialog';

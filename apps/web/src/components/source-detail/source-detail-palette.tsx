@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 
 import { toast } from '@repo/ui/sonner';
 
-import { useSaveSourcePalette } from '#/features/sources/hooks/source-hooks';
+import { useSaveSourcePalette } from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
 import { readMediaFile } from '#/features/sources/source-media';
 import { computePalette } from '#/features/sources/source-palette';
-import type { Source } from '#/features/sources/source-types';
 
 /** The main colors of the source's media. A click copies the hex, the value designers paste. */
 export function SourceDetailPalette({ source }: { source: Source }) {

@@ -12,11 +12,11 @@ import {
 } from '@repo/ui/liquid-tabs';
 import { Switch } from '@repo/ui/switch';
 
+import type { CollectionIconStyle } from '#/features/collections/collection.type';
 import {
   useCollectionIcon,
   useShowFolderSources,
-} from '#/features/collections/collection-preference-hooks';
-import type { CollectionIconStyle } from '#/features/collections/collection-types';
+} from '#/features/collections/collection-preference.hooks';
 import type {
   SettingsChoiceOption,
   SettingsChoiceRowProps,
@@ -24,9 +24,9 @@ import type {
   SettingsThemeOption,
 } from '#/features/settings/settings.type';
 import { SETTINGS_THEME_PREFERENCES } from '#/features/settings/settings.type';
-import { useSettingsTheme } from '#/features/settings/settings-theme-hooks';
+import { useSettingsTheme } from '#/features/settings/settings-theme.hooks';
+import type { SourceCaptionPosition } from '#/features/sources/source.type';
 import { useSourceCaption } from '#/features/sources/source-preferences';
-import type { SourceCaptionPosition } from '#/features/sources/source-types';
 
 const THEME_TITLE_ID = 'settings-theme-title';
 

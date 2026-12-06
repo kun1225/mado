@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Source } from '#/features/sources/source-types';
+import type { Source } from '#/features/sources/source.type';
 
 import { toStorageBreakdown } from './settings-storage-breakdown';
 

@@ -1,5 +1,5 @@
-import type { Collection } from '#/features/collections/collection-types';
-import { MAX_COLLECTION_NAME_LENGTH } from '#/features/collections/collection-types';
+import type { Collection } from '#/features/collections/collection.type';
+import { MAX_COLLECTION_NAME_LENGTH } from '#/features/collections/collection.type';
 import type {
   ExportManifest,
   ExportManifestCollection,
@@ -8,11 +8,8 @@ import type {
 import { EXPORT_MANIFEST_NAME } from '#/features/export/export-manifest';
 import { groupFontFiles, MAX_FONT_BYTES } from '#/features/sources/font-source';
 import type { FontSourceContent } from '#/features/sources/font-source.type';
-import type { Source } from '#/features/sources/source-types';
-import {
-  detectFileKind,
-  MAX_FILE_BYTES,
-} from '#/features/sources/source-types';
+import type { Source } from '#/features/sources/source.type';
+import { detectFileKind, MAX_FILE_BYTES } from '#/features/sources/source.type';
 import {
   detectTextFormat,
   MAX_TEXT_BYTES,

@@ -1,7 +1,7 @@
-import type { Collection } from '#/features/collections/collection-types';
+import type { Collection } from '#/features/collections/collection.type';
 import type { ExportManifest } from '#/features/export/export.type';
 import type { FontSourceGroup } from '#/features/sources/font-source.type';
-import type { Source } from '#/features/sources/source-types';
+import type { Source } from '#/features/sources/source.type';
 import type { TextSourceFormat } from '#/features/sources/text-source.type';
 
 /** `path` starts with the picked folder's name, like `Trip/Day 1/beach.jpg`. */

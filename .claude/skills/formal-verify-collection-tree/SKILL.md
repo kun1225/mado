@@ -74,7 +74,7 @@ Not covered:
 | Covered code                                                                                    | File                                              |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `buildImportPlan`, `toManifestPlan`, `toCollectionRecord` (parent and `collectionIds` rules)    | `apps/web/src/features/import/import-plan.ts`     |
-| `collectBranchIds`                                                                              | `apps/web/src/features/sources/source-actions.ts` |
+| `collectBranchIds`                                                                              | `apps/web/src/features/sources/source.actions.ts` |
 | `exportManifestSchema` collections shape (read only: its fields feed `planImport` in the check) | `apps/web/src/features/export/export-manifest.ts` |
 
 **Sync commit: `6ddf093`.** The check describes those functions as they are at this commit.

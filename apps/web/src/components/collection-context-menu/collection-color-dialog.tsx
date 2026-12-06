@@ -10,8 +10,8 @@ import { CollectionCardPocket } from '#/components/collection-card-pocket';
 import type {
   Collection,
   CollectionColor,
-} from '#/features/collections/collection-types';
-import { COLLECTION_COLORS } from '#/features/collections/collection-types';
+} from '#/features/collections/collection.type';
+import { COLLECTION_COLORS } from '#/features/collections/collection.type';
 
 type CollectionColorDialogProps = {
   collection: Pick<Collection, 'name' | 'color'>;

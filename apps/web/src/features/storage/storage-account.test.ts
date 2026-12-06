@@ -54,7 +54,7 @@ describe('account storage', () => {
       setItem: (key: string, value: string) => values.set(key, value),
     });
     const { readStoredRecentSearches, storeRecentSearches } =
-      await import('../search/search-action');
+      await import('../search/search.actions');
     const { setStorageAccount } = await import('./storage-account');
     storeRecentSearches(['old search']);
     setStorageAccount('alice');

@@ -6,8 +6,8 @@ import { useTagText } from '#/components/tag-name';
 import {
   useAllSources,
   useChangeTagGroup,
-} from '#/features/sources/hooks/source-hooks';
-import { useSourceTagFilter } from '#/features/sources/hooks/source-interaction-hooks';
+} from '#/features/sources/source.hooks';
+import { useSourceTagFilter } from '#/features/sources/source-interaction.hooks';
 import { useShowTagGroups } from '#/features/sources/source-preferences';
 import { countTags, groupTagCounts } from '#/features/sources/source-tags';
 import type { SourceTagChange } from '#/features/sources/source-tags.type';

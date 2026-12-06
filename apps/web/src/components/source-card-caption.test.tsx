@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import type { Source } from '#/features/sources/source-types';
+import type { Source } from '#/features/sources/source.type';
 
 import { SourceCardCaption } from './source-card';
 

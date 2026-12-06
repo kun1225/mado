@@ -1,4 +1,4 @@
-import type { Source, SourceKind } from '#/features/sources/source-types';
+import type { Source, SourceKind } from '#/features/sources/source.type';
 import type { StorageUsage } from '#/features/storage/storage-usage';
 
 import type { SettingsStorageBreakdown } from './settings.type';

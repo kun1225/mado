@@ -37,7 +37,7 @@ import {
 } from '#/components/collection-card-pocket';
 import { CollectionColorDialog } from '#/components/collection-context-menu/collection-color-dialog';
 import { CollectionRenameDialog } from '#/components/collection-context-menu/collection-rename-dialog';
-import type { CollectionColor } from '#/features/collections/collection-types';
+import type { CollectionColor } from '#/features/collections/collection.type';
 import type { LandingSortFolder } from '#/features/landing/landing.type';
 import { findLandingTile } from '#/features/landing/landing-content';
 import type {

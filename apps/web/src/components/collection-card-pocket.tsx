@@ -2,10 +2,10 @@ import type { CSSProperties, ReactNode } from 'react';
 
 import { cn } from '@repo/ui/cn';
 
-import type { CollectionColor } from '#/features/collections/collection-types';
-import { useMediaObjectUrl } from '#/features/sources/hooks/source-hooks';
-import type { Source } from '#/features/sources/source-types';
-import { isVideoMimeType } from '#/features/sources/source-types';
+import type { CollectionColor } from '#/features/collections/collection.type';
+import { useMediaObjectUrl } from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
+import { isVideoMimeType } from '#/features/sources/source.type';
 
 // Spread around 0, so one, two, or three saves all stay centered.
 const PREVIEW_OFFSETS: Record<number, number[]> = {

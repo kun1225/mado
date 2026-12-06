@@ -13,7 +13,7 @@ import {
 } from '@repo/ui/alert-dialog';
 import { cn } from '@repo/ui/cn';
 
-import type { Collection } from '#/features/collections/collection-types';
+import type { Collection } from '#/features/collections/collection.type';
 
 export function CollectionDeleteDialog({
   collection,

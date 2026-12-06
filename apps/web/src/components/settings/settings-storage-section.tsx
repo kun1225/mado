@@ -6,7 +6,7 @@ import { cn } from '@repo/ui/cn';
 import {
   useDesktopBridge,
   useLibraryFolder,
-} from '#/features/desktop/desktop-hooks';
+} from '#/features/desktop/desktop.hooks';
 import type { SettingsStorageSectionProps } from '#/features/settings/settings.type';
 import { formatBytes } from '#/features/storage/storage-usage';
 

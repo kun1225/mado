@@ -21,7 +21,7 @@ import {
   DialogTitle,
 } from '@repo/ui/dialog';
 
-import { useSignOut } from '#/features/auth/auth-hooks';
+import { useSignOut } from '#/features/auth/auth.hooks';
 import type {
   SettingsDialogProps,
   SettingsSidebarActionProps,
@@ -29,10 +29,10 @@ import type {
   SettingsSidebarTabsProps,
   SettingsTab,
 } from '#/features/settings/settings.type';
-import { useSettingsSearch } from '#/features/settings/settings-panel-hooks';
+import { useSettingsSearch } from '#/features/settings/settings-panel.hooks';
 import { shownSettingsSearch } from '#/features/settings/settings-search';
 import { visibleSettingsTabs } from '#/features/settings/settings-tabs';
-import { useShortcuts } from '#/features/shortcuts/shortcuts-hooks';
+import { useShortcuts } from '#/features/shortcuts/shortcuts.hooks';
 
 import { SettingsAccountTab } from './settings-account-tab';
 import { SettingsDataTab } from './settings-data-tab';

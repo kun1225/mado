@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getStorageAccount } from '#/features/storage/storage-account';
 import { createLocalPreference } from '#/hooks/use-local-preference';
 
-import { COLLECTION_ICON_STYLES } from './collection-types';
+import { COLLECTION_ICON_STYLES } from './collection.type';
 
 const SHOW_FOLDER_SOURCES_KEY = 'mado:show-folder-sources';
 // On by default, so nothing changes until someone turns it off.

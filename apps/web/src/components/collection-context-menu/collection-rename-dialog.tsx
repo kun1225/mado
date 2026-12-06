@@ -4,8 +4,8 @@ import { Button } from '@repo/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@repo/ui/dialog';
 import { Input } from '@repo/ui/input';
 
-import type { Collection } from '#/features/collections/collection-types';
-import { MAX_COLLECTION_NAME_LENGTH } from '#/features/collections/collection-types';
+import type { Collection } from '#/features/collections/collection.type';
+import { MAX_COLLECTION_NAME_LENGTH } from '#/features/collections/collection.type';
 
 type CollectionRenameDialogProps = {
   collection: Pick<Collection, 'name'>;

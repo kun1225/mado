@@ -21,25 +21,25 @@ import {
   DialogTitle,
 } from '@repo/ui/dialog';
 
-import { useDesktopBridge } from '#/features/desktop/desktop-hooks';
+import { useDesktopBridge } from '#/features/desktop/desktop.hooks';
 import { DesktopSitePreview } from '#/features/desktop/desktop-site-preview';
 import { FONT_CARD_RATIO } from '#/features/sources/font-source';
 import {
   useCompressingSourceIds,
   useDeleteSource,
   useMediaObjectUrl,
-} from '#/features/sources/hooks/source-hooks';
+} from '#/features/sources/source.hooks';
+import type { Source } from '#/features/sources/source.type';
+import { canEmbedSite, isVideoMimeType } from '#/features/sources/source.type';
 import {
   resolveSourceDetail,
   useIsDraggingFile,
   useReplaceSourceDropzone,
-} from '#/features/sources/hooks/source-interaction-hooks';
+} from '#/features/sources/source-interaction.hooks';
 import {
   downloadSource,
   isEditablePasteTarget,
 } from '#/features/sources/source-media';
-import type { Source } from '#/features/sources/source-types';
-import { canEmbedSite, isVideoMimeType } from '#/features/sources/source-types';
 
 import { flipSourceDetail } from './source-detail-flip';
 import { SourceDetailFont } from './source-detail-font';

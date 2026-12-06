@@ -26,8 +26,8 @@ Web (`apps/web/src`):
 
 - `routes/(app)/route.tsx` — session check for every app page
 - `features/auth/auth-session.ts` — loads the session, `safeReturnTo`, the email switch
-- `features/auth/auth-actions.ts` — `signInWithGoogle` and the email form calls
-- `features/auth/auth-hooks.ts` — `useGoogleSignIn`, `useSignOut`
+- `features/auth/auth.actions.ts` — `signInWithGoogle` and the email form calls
+- `features/auth/auth.hooks.ts` — `useGoogleSignIn`, `useSignOut`
 - `features/storage/storage-account.ts` — current account; scopes local data
 - `components/settings/settings-auth-form.tsx` — the sign-in UI in Settings → Account
 

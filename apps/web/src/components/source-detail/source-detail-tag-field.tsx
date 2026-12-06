@@ -12,14 +12,14 @@ import {
 } from '@repo/ui/combobox';
 
 import { TagName, useTagText } from '#/components/tag-name';
-import { useAllSources } from '#/features/sources/hooks/source-hooks';
+import { useAllSources } from '#/features/sources/source.hooks';
+import type { UpdateSourceInput } from '#/features/sources/source.type';
 import {
   countTags,
   normalizeTag,
   searchTags,
 } from '#/features/sources/source-tags';
 import type { SourceTagCount } from '#/features/sources/source-tags.type';
-import type { UpdateSourceInput } from '#/features/sources/source-types';
 
 /** The source's tags as chips, then a field that finds the user's own tags or makes a new one. */
 export function SourceDetailTagField({

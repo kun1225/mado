@@ -1,10 +1,10 @@
 import { ALL_FORMATS, BlobSource, CanvasSink, Input } from 'mediabunny';
 
+import { isVideoMimeType } from './source.type';
 import type {
   SourcePaletteColor,
   SourcePaletteRgb,
 } from './source-palette.type';
-import { isVideoMimeType } from './source-types';
 
 // Small on purpose: main colors survive the shrink, and it keeps the work under a few ms.
 const SAMPLE_SIDE = 64;

@@ -1,7 +1,7 @@
 import type { MotionValue } from 'motion/react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 
-import type { CollectionColor } from '#/features/collections/collection-types';
+import type { CollectionColor } from '#/features/collections/collection.type';
 
 export type LandingPainWordProps = {
   word: string;

@@ -18,8 +18,8 @@ import { getAccountDirectory } from '#/features/storage/storage-directory';
 import { FONT_FILE_ACCEPT } from './font-source';
 import type { FontSourceContent, FontSourceFace } from './font-source.type';
 import type { SiteSourcePreview } from './site-source.type';
-import type { Source } from './source-types';
-import { detectFileKind } from './source-types';
+import type { Source } from './source.type';
+import { detectFileKind } from './source.type';
 import { TEXT_FILE_ACCEPT, toTextMimeType } from './text-source';
 
 const MEDIA_DIRECTORY = 'media';

@@ -1,6 +1,6 @@
-import type { Collection } from '#/features/collections/collection-types';
+import type { Collection } from '#/features/collections/collection.type';
 import type { FontSourceContent } from '#/features/sources/font-source.type';
-import type { Source } from '#/features/sources/source-types';
+import type { Source } from '#/features/sources/source.type';
 import type { TextSourceContent } from '#/features/sources/text-source.type';
 
 import type {
