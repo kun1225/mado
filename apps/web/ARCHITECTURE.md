@@ -57,10 +57,11 @@ graph LR
   desktop -->|query keys to refresh| collections
   settings -->|Library folder row, no quota| desktop
   sync -->|records, the sync store| storage
-  sync -->|hardDeleteSources, query keys| sources
+  sync -->|hardDeleteSources, media files, query keys| sources
   sync -->|query keys| collections
   sync -->|is the flag on| flags
   sync -->|skip on desktop| desktop
+  sync -->|the user's plan| auth
 ```
 
 | Domain        | Depends on                                                                                                   | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -79,7 +80,7 @@ graph LR
 | `landing`     | none                                                                                                         | The page at `/` shows a picture of the library built from static files in `public/landing`, so it reads no local data. It still lives under `(app)`, which adds the session check                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `legal`       | `landing`                                                                                                    | `/privacy` and `/terms` are static pages outside `(app)`, so they skip the session check. They read `LANDING_SITE_ORIGIN` for their canonical links                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `shortcuts`   | none                                                                                                         | Decides what a key press means (one pure function) and holds the list shown in Settings. The action dock (search), the source grid (select all, delete) and the settings dialog (`?`) listen through `useShortcuts`; it reads no data                                                                                                                                                                                                                                                                                                                                                          |
-| `sync`        | `storage`, `sources`, `collections`, `flags`, `desktop`                                                      | Reads and writes records through `getLibraryStore()` and keeps `SyncState` in the account's `sync` store; a pulled tombstone goes through `hardDeleteSources`, so files go too; refreshes the sources and collections queries; skips the desktop app, whose folder syncs later                                                                                                                                                                                                                                                                                                                 |
+| `sync`        | `storage`, `sources`, `collections`, `flags`, `desktop`, `auth`                                              | Reads and writes records through `getLibraryStore()` and keeps `SyncState` in the account's `sync` store; a pulled tombstone goes through `hardDeleteSources`, so files go too; reads and writes media files with `readMediaFile` and `writeMediaFile` to move them through R2; refreshes the sources and collections queries; skips the desktop app, whose folder syncs later, and free accounts (`AuthUser.plan`)                                                                                                                                                                            |
 
 **Known coupling:** `collections` and `sources` import each other, in both actions and hooks. It works because nesting rules (`collectBranchIds`) live in `sources`. If this grows, move the shared nesting helpers into `collections` or a small shared module.
 
@@ -89,13 +90,15 @@ The root document links to the static `public/manifest.webmanifest` and app icon
 
 ## Outside the app
 
-| Call                                                 | Where                              | Why                                                                                                        |
-| ---------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `GET /api/auth/get-session`                          | `auth/auth-session.ts` (server fn) | Session check, once per `(app)` page load; skipped when every sign-in flag is off                          |
-| `better-auth` client                                 | `auth/auth-client.ts`              | Google sign-in, sign-out, renaming the account (and email forms when turned on)                            |
-| `POST /api/v1/sites/preview`, `/image`               | `sources/source-media.ts`          | Site metadata, embed mode, OG image (the browser can't fetch these because of CORS)                        |
-| `POST /api/v1/feedback`                              | `feedback/feedback-actions.ts`     | Saves a feedback message and email in Postgres, at most 5 per IP an hour                                   |
-| `GET /api/v1/sync/changes`, `POST /api/v1/sync/push` | `sync/sync-actions.ts`             | Pulls and pushes library records for the signed-in account (same origin, so the session cookie goes along) |
+| Call                                                    | Where                              | Why                                                                                                                                                     |
+| ------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/auth/get-session`                             | `auth/auth-session.ts` (server fn) | Session check, once per `(app)` page load; skipped when every sign-in flag is off                                                                       |
+| `better-auth` client                                    | `auth/auth-client.ts`              | Google sign-in, sign-out, renaming the account (and email forms when turned on)                                                                         |
+| `POST /api/v1/sites/preview`, `/image`                  | `sources/source-media.ts`          | Site metadata, embed mode, OG image (the browser can't fetch these because of CORS)                                                                     |
+| `POST /api/v1/feedback`                                 | `feedback/feedback-actions.ts`     | Saves a feedback message and email in Postgres, at most 5 per IP an hour                                                                                |
+| `GET /api/v1/sync/changes`, `POST /api/v1/sync/push`    | `sync/sync-actions.ts`             | Pulls and pushes library records for the signed-in paid account (same origin, so the session cookie goes along); 403 for a free account                 |
+| `POST /api/v1/sync/files/upload-urls`, `/download-urls` | `sync/sync-actions.ts`             | Signed R2 URLs for the account's files. Answers 507 when an upload would pass the storage limits; download URLs only for files an upload was signed for |
+| `PUT` / `GET` on the signed R2 URL                      | `sync/sync-actions.ts`             | Moves file bytes straight between the browser and R2, never through the Worker                                                                          |
 
 The API lives in `apps/api`. Everything else stays on the device, unless sync is on.
 
@@ -201,14 +204,19 @@ right-click / long-press a CollectionCard
 ### Sync on page load
 
 ```text
-(app) route → useSyncOnLoad(authUser.id) → runSync      skipped: flag off, guest, or desktop
+(app) route → useSyncOnLoad(authUser) → runSync      skipped: flag off, guest, free plan, or desktop
   → readSyncState (IndexedDB store sync)
-  → pull: GET /sync/changes?since=cursor, every page
+  → pull: GET /sync/changes?since=cursor&anchor=newest known record, every page
+      → reset (the database went back in time): empty SyncState, pull again from 0
       → skip versions this device already knows (its own pushes)
+      → download missing files of pulled sources (signed GET, 4 at a time) → writeMediaFile   before the records
       → withLibraryLock: put live records · then hardDeleteSources / deleteCollections for tombstones
       → saveSyncState after each page
+  → fill: every local source's file missing here or with another size → signed GET (only keys the cloud has) → writeMediaFile
+  → upload: every local file not in SyncState.files (key:size) → signed PUT locked to its size → saveSyncState
+      → 507 storage-full stops uploading
   → push: listLocalRecords → hash each (sorted keys, SHA-256) → planPush against SyncState
-      → batches of ≤ 100 records and 2 MB → POST /sync/push   no lock held
+      → keep only changes whose files are in R2 or not on this device, checked now (D6) → batches of ≤ 100 records and 2 MB → POST /sync/push   no lock held
       → accepted: remember version and hash · rejected: write the server copy
       → saveSyncState after each batch
   → if records changed here, or the run failed: refresh sources + collections queries

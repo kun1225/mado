@@ -20,7 +20,7 @@ function RouteComponent() {
   const { authUser } = Route.useRouteContext();
   // beforeLoad does not run in the browser after SSR, so set the account here too.
   if (authUser && typeof window !== 'undefined') setStorageAccount(authUser.id);
-  useSyncOnLoad(authUser?.id);
+  useSyncOnLoad(authUser);
 
   return (
     <>

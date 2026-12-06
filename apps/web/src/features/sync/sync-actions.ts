@@ -9,9 +9,11 @@ import { getLibraryStore } from '#/features/storage/library-store';
 import { getStorageAccount } from '#/features/storage/storage-account';
 
 import type {
+  SyncAnchor,
   SyncApi,
   SyncChange,
   SyncChangesPage,
+  SyncFileUpload,
   SyncKind,
   SyncLocalRecord,
   SyncPlannedChange,
@@ -19,8 +21,14 @@ import type {
   SyncRecord,
   SyncRecordData,
   SyncSeenRecord,
+  SyncSignedUrl,
   SyncState,
 } from './sync.type';
+import {
+  downloadMissingFiles,
+  keepReadyChanges,
+  uploadMissingFiles,
+} from './sync-files';
 
 const SYNC_API = '/api/v1/sync';
 const SYNC_ACCOUNT_HEADER = 'x-mado-account';
@@ -56,8 +64,8 @@ const SYNC_KINDS = {
 const SYNC_KIND_NAMES = Object.keys(SYNC_KINDS) as SyncKind[];
 
 /**
- * Pulls the server's changes, then pushes this device's. The server's copy
- * wins (D1). Resolves true when records on this device changed, so the caller
+ * Pulls the server's changes, fetches files still missing here, uploads this
+ * device's new files, then pushes its records. The server's copy wins (D1). Resolves true when records on this device changed, so the caller
  * knows to refresh its queries. Does nothing for guests or with the flag off.
  */
 export async function runSync(api?: SyncApi): Promise<boolean> {
@@ -66,7 +74,9 @@ export async function runSync(api?: SyncApi): Promise<boolean> {
   const syncApi = api ?? createHttpSyncApi(account);
 
   const pulled = await pullChanges(syncApi, await readSyncState());
-  const pushed = await pushChanges(syncApi, pulled.state);
+  const filled = await fillMissingFiles(syncApi, pulled.state);
+  const uploaded = await uploadMissingFiles(syncApi, filled, saveSyncState);
+  const pushed = await pushChanges(syncApi, uploaded);
   return pulled.changedLocally || pushed.changedLocally;
 }
 
@@ -89,7 +99,12 @@ async function readSyncState(): Promise<SyncState> {
       .objectStore(STORES.sync)
       .get(SYNC_STATE_KEY),
   );
-  return state ?? { cursor: 0, records: new Map() };
+  // States saved before files synced have no `files`.
+  return {
+    cursor: state?.cursor ?? 0,
+    records: state?.records ?? new Map(),
+    files: state?.files ?? new Set(),
+  };
 }
 
 // *** pullChanges ***
@@ -97,27 +112,66 @@ async function readSyncState(): Promise<SyncState> {
 async function pullChanges(api: SyncApi, state: SyncState) {
   let current = state;
   let changedLocally = false;
-  let page: SyncChangesPage;
-  do {
-    page = await api.listChanges(current.cursor);
-    const applied = await applyServerRecords(page.records, current);
+  for (;;) {
+    const page = await api.listChanges(current.cursor, toAnchor(current));
+    if (page.reset) {
+      current = await startOver();
+      continue;
+    }
+    const applied = await applyServerRecords(api, page.records, current);
     current = { ...applied.state, cursor: page.cursor };
     changedLocally ||= applied.changedLocally;
     await saveSyncState(current);
-  } while (page.more);
-  return { state: current, changedLocally };
+    if (!page.more) return { state: current, changedLocally };
+  }
+}
+
+// *** toAnchor ***
+// Its own pushes count too: a restore can lose them even when it keeps every
+// version this device pulled.
+function toAnchor(state: SyncState): SyncAnchor | null {
+  return [...state.records].reduce<SyncAnchor | null>(
+    (newest, [id, { version }]) =>
+      !newest || version > newest.version ? { id, version } : newest,
+    null,
+  );
+}
+
+// *** startOver ***
+// The server lost versions this device saw (D24). Forgetting them all pulls
+// everything again, pushes back what the server lost, and uploads every file,
+// because the server's file list went back too.
+async function startOver(): Promise<SyncState> {
+  const fresh: SyncState = {
+    cursor: 0,
+    records: new Map(),
+    files: new Set(),
+  };
+  await saveSyncState(fresh);
+  return fresh;
 }
 
 // *** applyServerRecords ***
 // Writes the server's copies over local ones and records what this device now
 // knows. A version this device already knows is skipped: it is this device's
 // own push coming back, and writing it again would undo edits made since.
-async function applyServerRecords(records: SyncRecord[], state: SyncState) {
+// Files come first, so a card never shows a missing file.
+async function applyServerRecords(
+  api: SyncApi,
+  records: SyncRecord[],
+  state: SyncState,
+) {
   const fresh = records.filter(
     (record) => record.version > (state.records.get(record.id)?.version ?? 0),
   );
   const live = fresh.filter((record) => record.data !== null);
   const gone = fresh.filter((record) => record.data === null);
+  const downloaded = await downloadMissingFiles(
+    api,
+    live
+      .filter((record) => record.kind === 'source')
+      .map((record) => record.data as SyncRecordData),
+  );
 
   await withLibraryLock(async () => {
     for (const kind of SYNC_KIND_NAMES) {
@@ -149,9 +203,28 @@ async function applyServerRecords(records: SyncRecord[], state: SyncState) {
     gone.map((record) => record.id),
   );
   return {
-    state: { ...kept, records: new Map([...kept.records, ...seen]) },
+    state: {
+      ...kept,
+      records: new Map([...kept.records, ...seen]),
+      files: new Set([...kept.files, ...downloaded]),
+    },
     changedLocally: fresh.length > 0,
   };
+}
+
+// *** fillMissingFiles ***
+// Pulls only bring files for new versions. A file that reached the cloud after
+// its record, or one skipped before, needs this pass over every local source.
+async function fillMissingFiles(
+  api: SyncApi,
+  state: SyncState,
+): Promise<SyncState> {
+  const sources = await getLibraryStore().listSources();
+  const downloaded = await downloadMissingFiles(api, sources);
+  if (downloaded.length === 0) return state;
+  const next = { ...state, files: new Set([...state.files, ...downloaded]) };
+  await saveSyncState(next);
+  return next;
 }
 
 // *** hashData ***
@@ -197,8 +270,12 @@ async function saveSyncState(state: SyncState): Promise<void> {
 // No lock while waiting on the network, so a slow push never blocks an edit (D9).
 // Saves after every batch. Otherwise a later failed batch would drop the
 // versions of earlier ones, and the next pull would write them over newer edits.
+// A change whose file is not in R2 yet waits for the next run (D6).
 async function pushChanges(api: SyncApi, state: SyncState) {
-  const changes = planPush(await listLocalRecords(), state);
+  const changes = await keepReadyChanges(
+    planPush(await listLocalRecords(), state),
+    state,
+  );
   let current = state;
   let changedLocally = false;
   for (const batch of toBatches(changes)) {
@@ -213,6 +290,7 @@ async function pushChanges(api: SyncApi, state: SyncState) {
       result.record === null ? [] : [result.record],
     );
     const applied = await applyServerRecords(
+      api,
       serverCopies,
       forgetRecords(rememberAccepted(current, batch, results), lost),
     );
@@ -329,10 +407,8 @@ function rememberAccepted(
 function createHttpSyncApi(account: string): SyncApi {
   const headers = { [SYNC_ACCOUNT_HEADER]: account };
   return {
-    listChanges: (since) =>
-      requestSync<SyncChangesPage>(`${SYNC_API}/changes?since=${since}`, {
-        headers,
-      }),
+    listChanges: (since, anchor) =>
+      requestSync<SyncChangesPage>(toChangesUrl(since, anchor), { headers }),
     push: async (changes) =>
       (
         await requestSync<{ results: SyncPushResult[] }>(`${SYNC_API}/push`, {
@@ -341,7 +417,44 @@ function createHttpSyncApi(account: string): SyncApi {
           body: JSON.stringify({ changes }),
         })
       ).results,
+    signUploads: (files) => requestUploadUrls(headers, files),
+    signDownloads: async (keys) =>
+      (
+        await requestSync<{ urls: SyncSignedUrl[] }>(
+          `${SYNC_API}/files/download-urls`,
+          {
+            method: 'POST',
+            headers: { ...headers, 'content-type': 'application/json' },
+            body: JSON.stringify({ keys }),
+          },
+        )
+      ).urls,
+    // R2 is another origin, and the signed URL is the only credential it needs.
+    uploadFile: async (url, file) => {
+      const response = await fetch(url, { method: 'PUT', body: file });
+      if (!response.ok) {
+        throw new Error(`File upload failed with ${response.status}`);
+      }
+    },
+    downloadFile: async (url) => {
+      const response = await fetch(url);
+      if (response.status === 404) return null;
+      if (!response.ok) {
+        throw new Error(`File download failed with ${response.status}`);
+      }
+      return response.blob();
+    },
   };
+}
+
+// *** toChangesUrl ***
+function toChangesUrl(since: number, anchor: SyncAnchor | null): string {
+  const query = new URLSearchParams({ since: String(since) });
+  if (anchor) {
+    query.set('anchor', anchor.id);
+    query.set('anchorVersion', String(anchor.version));
+  }
+  return `${SYNC_API}/changes?${query}`;
 }
 
 // *** requestSync ***
@@ -351,6 +464,26 @@ async function requestSync<T>(url: string, init: RequestInit): Promise<T> {
     throw new Error(`Sync request failed with ${response.status}: ${url}`);
   }
   return (await response.json()) as T;
+}
+
+// *** requestUploadUrls ***
+// The API answers 507 when the files would pass a cloud storage limit.
+async function requestUploadUrls(
+  headers: Record<string, string>,
+  files: SyncFileUpload[],
+): Promise<SyncSignedUrl[] | 'storage-full'> {
+  const url = `${SYNC_API}/files/upload-urls`;
+  const response = await fetch(url, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ files }),
+  });
+  if (response.status === 507) return 'storage-full';
+  if (!response.ok) {
+    throw new Error(`Sync request failed with ${response.status}: ${url}`);
+  }
+  return ((await response.json()) as { urls: SyncSignedUrl[] }).urls;
 }
 
 export { planPush };

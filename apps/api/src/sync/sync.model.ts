@@ -6,6 +6,7 @@ import {
   pgTable,
   primaryKey,
   text,
+  timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -31,5 +32,23 @@ export const libraryRecord = pgTable(
   (table) => [
     primaryKey({ columns: [table.userId, table.id] }),
     index('library_record_user_id_version_idx').on(table.userId, table.version),
+  ],
+);
+
+// Counts the bytes each user keeps in R2, so a size limit needs no R2 request.
+export const storedFile = pgTable(
+  'stored_file',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    storageKey: text('storage_key').notNull(),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),
+    // Set when no record uses the file any more. The cleanup job deletes it 30 days later.
+    unusedAt: timestamp('unused_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.storageKey] }),
+    index('stored_file_unused_at_idx').on(table.unusedAt),
   ],
 );

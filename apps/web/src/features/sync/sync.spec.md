@@ -1,34 +1,59 @@
 # Sync
 
-A signed-in person sees the same library on every device. Without sync, each library lives only in one browser's IndexedDB and OPFS, so no other device, app or extension can reach it.
+A signed-in person on the paid plan sees the same library on every device. Without sync, each library lives only in one browser's IndexedDB and OPFS, so no other device, app or extension can reach it.
 
-**Depends on:** `storage` (`getLibraryStore()`, the `sync` store), `sources` (`hardDeleteSources`), `auth` (the signed-in account), `flags`, `desktop` (only to skip the desktop app). **Used by:** the `(app)` route, which syncs on page load. See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `storage` (`getLibraryStore()`, the `sync` store), `sources` (`hardDeleteSources`, `readMediaFile`, `writeMediaFile`), `auth` (the signed-in account and its plan), `flags`, `desktop` (only to skip the desktop app). **Used by:** the `(app)` route, which syncs on page load. See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 
-Records sync. Files do not sync yet (step 3).
+Records and their files sync. Files live in Cloudflare R2, under one folder per account.
 
-- Sync runs once on every page load, only when the `sync` flag is on, someone is signed in, and the app is not the desktop app. Otherwise it sends no request.
-- A run pulls first, then pushes. It pulls every page of `GET /api/v1/sync/changes` since its cursor and writes each record over the local one. Then it pushes each new or changed record and a tombstone for each synced record gone from this device.
+- Sync runs once on every page load, only when the `sync` flag is on, someone is signed in on the paid plan, and the app is not the desktop app. Otherwise it sends no request. A free account keeps its library on this device only, like a guest (D23).
+- A run pulls, fetches missing files, uploads files, then pushes. It pulls every page of `GET /api/v1/sync/changes` since its cursor and writes each record over the local one. Then it downloads every file of a local source that is missing here or has another size, uploads every file R2 doesn't have yet, and pushes each new or changed record and a tombstone for each synced record gone from this device.
+- A pulled source's files are downloaded before the record is written, so a card never shows a missing file. A file the cloud doesn't have yet is skipped, the record is written anyway, and the next run tries the file again (D20).
+- Every device downloads every file, so the library works offline (D17). A file that reaches the cloud after its record arrives on the next run.
+- A record is pushed only when each of its files is in R2 or not on this device at all (D6). This is checked right before the push, so a source added or compressed while files upload waits for the next run.
+- A downloaded file whose size isn't the record's is not written. The cloud still has older bytes, and the next run tries again.
+- A compressed file, rewritten under the same `storageKey` with a smaller size, uploads again, and other devices download it again (D19).
+- Files of records that synced before files did upload on the next run, from whichever device has them.
+- An edit that keeps the file, like a rename, uploads nothing.
+- When an upload would pass a storage limit, the API answers `507 storage-full`. The run stops uploading, logs it, and pushes only records whose files are already in R2 (D21).
+- A file whose size never matches its record is logged as `Sync waits for …`, because it holds its record back.
+- A file no record uses any more stays in R2 for 30 days, then an hourly job deletes it, at most 40 per run (D18).
 - The device saves its sync state after every pulled page and every pushed batch, so a run that fails halfway keeps what it already did (D14).
 - When a run changes records on this device, the sources and collections queries refresh. A failed run refreshes them too, logs `Sync failed:`, and the next page load tries again.
+- When the database goes back in time (a Neon restore, or local dev moved to another branch), the next run starts over. It forgets what it synced, pulls everything again, pushes back each record the server lost, and uploads every file again. The server's copy still wins for records it kept (D1, D24).
 - When two devices edit one record, the one that pushes second gets the server's copy (D1).
 - A source deleted for good on one device is deleted on the other, with its files.
 - `saveCount` never syncs (D8), so a new count alone pushes nothing.
-- Pushes go out in batches of at most 100 records and 2 MB.
+- Pushes go out in batches of at most 100 records and 2 MB. Files move 4 at a time.
 
 ### The server
 
 ```text
-GET  /api/v1/sync/changes?since=<version>
-  → { records: [{ id, kind, data, version }], cursor, more }   at most 500 per page
+GET  /api/v1/sync/changes?since=<version>&anchor=<id>&anchorVersion=<version>
+  → { records: [{ id, kind, data, version }], cursor, more, reset: false }   at most 500 per page
+  → { records: [], cursor: 0, more: false, reset: true }   the anchor is gone or older (D24)
 
 POST /api/v1/sync/push   { changes: [{ id, kind, baseVersion, data }] }   at most 500, 4 MB
   → { results: [{ id, status: 'accepted', version } | { id, status: 'rejected', record }] }
 ```
 
-- Both routes answer `401` without a session, and exist only when the API's `sync` flag is on.
-- Every request names the account whose library the device holds, in the `x-mado-account` header. When it is missing or is not the signed-in user, both routes answer `409 account-mismatch` and do nothing (D15).
+```text
+POST /api/v1/sync/files/upload-urls   { files: [{ key, sizeBytes }] }   at most 100
+  → { urls: [{ key, url }] }   signed PUT, 15 minutes, only for that size
+  → 507 { error: 'storage-full' } when the files would pass a limit; nothing is signed
+
+POST /api/v1/sync/files/download-urls { keys: [key] }   at most 100
+  → { urls: [{ key, url }] }   signed GET, 1 hour, only for keys an upload was signed for
+```
+
+- Every route answers `401` without a session and `403 paid-plan-required` for a free account, and exists only when the API's `sync` flag is on (D23).
+- Every request names the account whose library the device holds, in the `x-mado-account` header. When it is missing or is not the signed-in user, every route answers `409 account-mismatch` and does nothing (D15).
+- A file key is letters, numbers, `-` and `_` only, and a size is from 1 byte to 512 MB. The object key is `users/<session user>/<key>`, so one user can't sign a URL for another's files.
+- The limits are 8 GB for everyone together and 2 GB per user, set by `R2_MAX_TOTAL_BYTES` and `R2_MAX_USER_BYTES`. A file uploaded again counts only how much it grew. A smaller size never lowers the count, because signing it proves nothing was uploaded. One lock covers every reserve, so two users at once can't both slip under the total.
+- The same key twice in one upload request is a `400 invalid-sync`.
+- With the `sync` flag on but an R2 setting missing, the Worker logs `File sync is off:` and serves everything else; the file routes don't exist.
 - `data: null` is a tombstone. `baseVersion` is null for a record the server never had.
 - A change is accepted only when `baseVersion` is the server's version. Otherwise it is rejected with the server's record, or `record: null` when the server has none.
 - `since` must be a whole number from 0. A bad `since` or a bad push answers `400 invalid-sync`, and nothing in that push is saved.
@@ -44,9 +69,19 @@ Postgres library_record
   version   bigint, from library_record_version_seq, set on every accepted write
   primary key (user_id, id), index (user_id, version)
 
+Postgres stored_file
+  user_id      text, references user.id (deleting the user deletes the rows)
+  storage_key  text, primary key (user_id, storage_key)
+  size_bytes   bigint, added when an upload URL is signed
+  unused_at    timestamp, set when no record uses the file, cleared when one does again
+
+R2 bucket mado-media (production) / mado-media-dev (local)
+  users/<userId>/<storageKey>   Standard storage, CORS for the web origin, GET and PUT
+
 Device SyncState, one per account (IndexedDB store `sync`, key `state`)
   cursor    the highest version this device has pulled
   records   Map of id → { kind, version, hash } for each live record as of the last sync
+  files     Set of "<storageKey>:<sizeBytes>" known to be in R2 (missing on older states)
 ```
 
 ## Decisions
@@ -67,10 +102,24 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - **D14** The sync state is saved after every page and every batch, not once at the end. Otherwise a failed later batch drops the versions of the batches before it, and the next pull writes those versions over newer local edits. A lost push reply is not tracked any further. The next run gets a rejection with the server's copy, which is the same data. _(AI, 2026-11-28, from a Codex review)_
 - **D15** The client sends the local account id with every request, and the server refuses a mismatch. Another tab can sign in as someone else and swap the session cookie while a run is going. Without the check, one account's records could be saved under the other. _(AI, 2026-11-28, from a Codex review)_
 - **D16** Moving the guest library into the account keeps the guest copy, and a button starts the move instead of it happening on its own. A kept copy is a backup if the move goes wrong, and the guest library is still there after sign-out. _(you, 2026-11-30)_
+- **D17** Every device downloads every file, not only the files it opens. The library works offline, and the device stays the place the library lives. _(you, 2026-12-05)_
+- **D18** R2 deletes a file 30 days after no record uses it, so a wrong delete can be undone for a month. The server marks the file when an accepted push drops it from a record, and an hourly cron in the API Worker deletes it. _(you, 2026-12-05)_
+- **D19** The device remembers which files are in R2 by `storageKey:sizeBytes`. Compression rewrites a file under the same key and always makes it smaller, so a new size means new bytes. It also uploads files of records that synced before files did, with no special step. _(AI, 2026-12-05)_
+- **D20** Files are downloaded before their record is written, the same rule as D6 on the other side. A file the cloud doesn't have is skipped, so one lost file never blocks sync, and every run looks again across all local sources, so a late file still arrives. The API offers download URLs only for keys in `stored_file`, so a file no device uploaded costs no R2 request. _(AI, 2026-12-05, after a review)_
+- **D21** R2 has no spending cap, so the API keeps it inside the free tier. It counts bytes in `stored_file` before signing an upload, and signs `content-length` so R2 refuses any other size. A test against R2 confirmed a different size gets `403`. _(you, 2026-12-05)_
+- **D22** The API signs with the S3 API (`aws4fetch`), not an R2 binding. Local dev runs the API on Node, where there is no binding, and the same code then works in both places. _(AI, 2026-12-05)_
+- **D23** Only the paid plan syncs. Free is local, paid is cloud (`docs/roadmap.md`), and sync is what puts the library in the cloud, so it costs us money per user. The API checks `user.plan` on every sync route, and the web skips sync for free accounts so they send no request that would fail. _(you, 2026-12-06)_
+- **D24** Every pull names the newest record the device knows (pulled or pushed) and its version then. If the server no longer has that record, or has an older version of it, the database went back in time, and the device starts over from an empty sync state. Comparing the cursor with the server's newest version was not enough: writes after a restore can bring the newest version back up, and the device's own pushes are not behind its cursor. A test caught each case. _(AI, 2026-12-06)_
 
 ## Known gaps
 
-- Files don't sync yet. A source that came from another device shows a card whose file is missing.
+- A 512 MB download is held in memory as one blob before it is written to OPFS.
+- Deleting a user deletes their `stored_file` rows but not their R2 files.
+- A signed upload that never finishes still counts against the limits until the file is uploaded or deleted.
+- A file whose upload was signed but whose record never arrives is never marked unused, so the cleanup job doesn't delete it.
+- Compression frees no space in the count: the file keeps its bigger size until it is deleted.
+- A file that arrives after its card is on screen shows after the next page load.
+- When a pulled record gets a new `storageKey` (a replaced file, a removed font style), the old file stays in OPFS on that device.
 - Sync runs only on page load. Edits made later wait for the next load.
 - The desktop app doesn't sync.
 - A server tombstone deletes a source that a device restored from an old export with the same id. The server's copy wins (D1).
@@ -79,10 +128,7 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 
 Each step gets acceptance criteria when it is picked up.
 
-3. **Sync files through R2.** Upload a record's files before the record (D6), with presigned URLs (D7). Compression rewrites a file under the same `storageKey`, so a compressed file is uploaded again. Before building, you create the R2 bucket and its API token.
-   - [ ] Does every device download every file (works offline, uses disk), or only the files it opens? AI suggests every file for v1.
-   - [ ] When a record becomes a tombstone, does R2 delete its files right away, or after a number of days?
-4. **Run sync at the right times and show its status** in Settings, Account. Only one run at a time across tabs.
+4. **Run sync at the right times and show its status** in Settings, Account, including when cloud storage is full. Only one run at a time across tabs.
 5. **Move the guest library into the account** with a button. The guest copy stays (D16).
 6. **Sync the desktop library folder.** `SyncState` lives in the folder, and a folder belongs to one account.
    - [ ] What happens when someone signs in with another account while a linked folder is open?

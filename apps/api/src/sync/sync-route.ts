@@ -2,11 +2,20 @@ import { type Context, Hono } from 'hono';
 import { z } from 'zod';
 
 import { readJsonBody } from '../json-body.js';
-import type { SyncKind, SyncReadUserId, SyncStore } from './sync.type.js';
+import { toObjectKey } from './sync-r2.js';
+import type {
+  SyncFiles,
+  SyncKind,
+  SyncReadUser,
+  SyncStore,
+} from './sync.type.js';
 
 const ACCOUNT_HEADER = 'x-mado-account';
 const PAGE_SIZE = 500;
 const MAX_CHANGES = 500;
+const MAX_FILES = 100;
+// Matches MAX_FILE_MB in the web app.
+const MAX_FILE_BYTES = 512 * 1024 * 1024;
 
 // Only the fields every client relies on. Loose objects keep the rest, so a
 // field added by a newer client survives a trip through the server.
@@ -50,33 +59,82 @@ const pushBodySchema = z.object({
 });
 
 const sinceSchema = z.coerce.number().int().min(0).default(0);
+// Both or neither: the newest record the device knows and its version then.
+const anchorSchema = z
+  .object({
+    anchor: z.uuid().optional(),
+    anchorVersion: z.coerce.number().int().min(1).optional(),
+  })
+  .refine(({ anchor, anchorVersion }) => !anchor === !anchorVersion)
+  .transform(({ anchor, anchorVersion }) =>
+    anchor && anchorVersion
+      ? { id: anchor, version: anchorVersion }
+      : undefined,
+  );
+
+// No slash or dot, so a key can never leave the user's folder in the bucket.
+const storageKeySchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
+
+const uploadUrlsSchema = z.object({
+  files: z
+    .array(
+      z.object({
+        key: storageKeySchema,
+        sizeBytes: z.number().int().min(1).max(MAX_FILE_BYTES),
+      }),
+    )
+    .max(MAX_FILES)
+    .refine(
+      (files) => new Set(files.map((file) => file.key)).size === files.length,
+    ),
+});
+
+const downloadUrlsSchema = z.object({
+  keys: z.array(storageKeySchema).max(MAX_FILES),
+});
 
 export function createSyncRouter({
   syncStore,
-  readUserId,
+  files,
+  readUser,
 }: {
   syncStore: SyncStore;
-  readUserId: SyncReadUserId;
+  /** Without it, records sync and files do not. */
+  files?: SyncFiles;
+  readUser: SyncReadUser;
 }) {
   const router = new Hono<{ Variables: { userId: string } }>();
 
   router.use(async (c, next) => {
-    const userId = await readUserId(c);
-    if (!userId) return c.json({ error: 'unauthorized' }, 401);
+    const user = await readUser(c);
+    if (!user) return c.json({ error: 'unauthorized' }, 401);
+    // Sync keeps records and files in the cloud, which only the paid plan includes.
+    if (user.plan !== 'paid') {
+      return c.json({ error: 'paid-plan-required' }, 403);
+    }
     // The client names the account whose library it holds. Another tab can
     // swap the session cookie mid-sync, and then the two must not mix.
-    if (c.req.header(ACCOUNT_HEADER) !== userId) {
+    if (c.req.header(ACCOUNT_HEADER) !== user.id) {
       return c.json({ error: 'account-mismatch' }, 409);
     }
-    c.set('userId', userId);
+    c.set('userId', user.id);
     await next();
   });
 
   router.get('/changes', async (c) => {
     const since = sinceSchema.safeParse(c.req.query('since'));
-    if (!since.success) return invalidSync(c);
+    const anchor = anchorSchema.safeParse({
+      anchor: c.req.query('anchor'),
+      anchorVersion: c.req.query('anchorVersion'),
+    });
+    if (!since.success || !anchor.success) return invalidSync(c);
     return c.json(
-      await syncStore.listChanges(c.get('userId'), since.data, PAGE_SIZE),
+      await syncStore.listChanges(
+        c.get('userId'),
+        since.data,
+        PAGE_SIZE,
+        anchor.data,
+      ),
     );
   });
 
@@ -88,7 +146,55 @@ export function createSyncRouter({
     });
   });
 
+  if (files) addFileRoutes(router, files);
+
   return router;
+}
+
+// *** addFileRoutes ***
+// R2 has no spending cap, so the limits are checked here, before any URL is signed.
+function addFileRoutes(
+  router: Hono<{ Variables: { userId: string } }>,
+  { fileStore, bucket, limits }: SyncFiles,
+) {
+  router.post('/files/upload-urls', async (c) => {
+    const body = uploadUrlsSchema.safeParse(await readJsonBody(c));
+    if (!body.success) return invalidSync(c);
+    const userId = c.get('userId');
+    const reserved = await fileStore.reserve(userId, body.data.files, limits);
+    if (reserved !== 'ok') {
+      return c.json(
+        { error: 'storage-full', message: 'Cloud storage is full' },
+        507,
+      );
+    }
+    const urls = await Promise.all(
+      body.data.files.map(async (file) => ({
+        key: file.key,
+        url: await bucket.signUpload(
+          toObjectKey(userId, file.key),
+          file.sizeBytes,
+        ),
+      })),
+    );
+    return c.json({ urls });
+  });
+
+  router.post('/files/download-urls', async (c) => {
+    const body = downloadUrlsSchema.safeParse(await readJsonBody(c));
+    if (!body.success) return invalidSync(c);
+    const userId = c.get('userId');
+    // Only files an upload was signed for, so a file no device ever uploaded
+    // costs no R2 request on every run.
+    const stored = await fileStore.listStored(userId, body.data.keys);
+    const urls = await Promise.all(
+      stored.map(async (key) => ({
+        key,
+        url: await bucket.signDownload(toObjectKey(userId, key)),
+      })),
+    );
+    return c.json({ urls });
+  });
 }
 
 // *** invalidSync ***

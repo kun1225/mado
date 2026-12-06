@@ -7,11 +7,16 @@ export const AUTH_FORM_MODES = [
 
 export type AuthFormMode = (typeof AUTH_FORM_MODES)[number];
 
+export const AUTH_USER_PLANS = ['free', 'paid'] as const;
+
+export type AuthUserPlan = (typeof AUTH_USER_PLANS)[number];
+
 export type AuthUser = {
   id: string;
   name: string;
   email: string;
   image?: string | null;
+  plan: AuthUserPlan;
 };
 
 export type AuthFormInput = {

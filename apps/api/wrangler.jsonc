@@ -15,7 +15,10 @@
   "hyperdrive": [
     { "binding": "HYPERDRIVE", "id": "85b88495f3b94caab227ec30901148b7" },
   ],
-  // Secrets (set with `wrangler secret put`): BETTER_AUTH_SECRET.
+  // Deletes R2 files no record has used for 30 days, 40 an hour (cleanUpUnusedFiles).
+  "triggers": { "crons": ["0 * * * *"] },
+  // Secrets (set with `wrangler secret put`): BETTER_AUTH_SECRET,
+  // R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
   "vars": {
     "NODE_ENV": "production",
     "BETTER_AUTH_URL": "https://mado-design.com",
@@ -25,5 +28,10 @@
     // readAuthConfig requires these, but nothing sends email while the email flag is off.
     "SMTP_HOST": "localhost",
     "SMTP_FROM": "hello@mado-design.com",
+    "R2_ACCOUNT_ID": "1c3d79bbeb1493a4521414d432a352e5",
+    "R2_BUCKET": "mado-media",
+    // R2 has no spending cap, so the API stops uploads under the 10 GB free tier.
+    "R2_MAX_TOTAL_BYTES": "8589934592",
+    "R2_MAX_USER_BYTES": "2147483648",
   },
 }

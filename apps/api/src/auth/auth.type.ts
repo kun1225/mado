@@ -1,8 +1,11 @@
 import type { DB } from '@better-auth/drizzle-adapter';
 
 import type { createAuth } from './auth.js';
+import type { USER_PLANS } from './auth.model.js';
 
 export type AuthInstance = ReturnType<typeof createAuth>;
+
+export type AuthUserPlan = (typeof USER_PLANS)[number];
 
 export type AuthConfig = {
   databaseUrl: string;

@@ -20,6 +20,7 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - If the account changes in any other way (for example in another tab), the page fully reloads to `/library`.
 - The session is asked for once per page load. Opening settings, switching tabs or changing filters reuses it, so they never wait on the API.
 - A signed-in user can change their name in Settings, Account. It is trimmed, must be 1 to 100 characters, and the API checks the same rule. The new name shows at once, without a reload.
+- Every account has a plan, `free` or `paid`, in `user.plan`. A new account starts on `free`. The session returns it, so the web knows it without another request. No one can change their own plan: `update-user` and sign-up ignore it. Today the owner sets `paid` by hand in the database, and payments will set it later.
 
 ## Decisions
 
@@ -39,6 +40,7 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - **2026-11 — With every sign-in flag off, the server skips the session check** and everyone is a guest. No one can have a session then, so asking the API would only fail when it is offline. This lets the site launch before the API is online.
 - **2026-11 — The session is cached in React Query for the page's life.** The settings panel lives in the URL, so every open and tab click re-ran `beforeLoad`, and a slow `get-session` froze the panel. Sign-in and sign-out reload the page, and `SignedInGuard` catches a switch in another tab, so a page-long cache misses nothing. _(AI, 2026-11-30)_
 - **2026-11 — The API checks a renamed name in a Better Auth `user.update.before` hook.** Better Auth saves any name `update-user` sends, so the client check alone could be skipped. _(AI, 2026-11-30)_
+- **2026-12 — The plan is one `plan` column on `user`, a Better Auth additional field with `input: false`.** One column is enough to gate sync now, and a payment webhook can set it later without changing the code that reads it. `input: false` keeps the plan out of every request a user can send. There is no admin role yet, because nothing only an admin can do exists. _(AI, 2026-12-06)_
 - **2026-10 — In development, the app runs as a guest by default** (`VITE_DEV_AUTH_BYPASS`), so it works without the auth API. Set it to `false` to test real login. It can never be on in production.
 
 ## Known gaps

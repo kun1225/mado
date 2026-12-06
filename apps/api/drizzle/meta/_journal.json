@@ -29,6 +29,20 @@
       "when": 1795862673258,
       "tag": "0003_loud_tempest",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796469424349,
+      "tag": "0004_medical_iceman",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796546479122,
+      "tag": "0005_jazzy_rumiko_fujikawa",
+      "breakpoints": true
     }
   ]
 }

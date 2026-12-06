@@ -6,7 +6,13 @@ import type { AuthUser } from '#/features/auth/auth.type';
 import { AccountAvatar } from './account-avatar';
 
 function render(overrides: Partial<AuthUser>) {
-  const user = { id: 'u1', name: 'Kun', email: 'k@example.com', ...overrides };
+  const user: AuthUser = {
+    id: 'u1',
+    name: 'Kun',
+    email: 'k@example.com',
+    plan: 'free',
+    ...overrides,
+  };
   return renderToStaticMarkup(<AccountAvatar user={user} />);
 }
 

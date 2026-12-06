@@ -1,15 +1,15 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
-import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 
 import { libraryRecord } from './sync.model.js';
+import { trackFileUse } from './sync-file-store.js';
 import type {
+  SyncAnchor,
   SyncChange,
+  SyncDatabase,
   SyncPushResult,
   SyncRecord,
   SyncStore,
 } from './sync.type.js';
-
-type SyncDatabase = PgDatabase<PgQueryResultHKT, Record<string, unknown>>;
 
 const RECORD_COLUMNS = {
   id: libraryRecord.id,
@@ -20,7 +20,10 @@ const RECORD_COLUMNS = {
 
 export function createSyncStore(database: SyncDatabase): SyncStore {
   return {
-    listChanges: async (userId, since, limit) => {
+    listChanges: async (userId, since, limit, anchor) => {
+      if (anchor && (await isAnchorLost(database, userId, anchor))) {
+        return { records: [], cursor: 0, more: false, reset: true };
+      }
       const rows = await database
         .select(RECORD_COLUMNS)
         .from(libraryRecord)
@@ -37,6 +40,7 @@ export function createSyncStore(database: SyncDatabase): SyncStore {
         records,
         cursor: records.at(-1)?.version ?? since,
         more: rows.length > limit,
+        reset: false,
       };
     },
 
@@ -50,6 +54,19 @@ export function createSyncStore(database: SyncDatabase): SyncStore {
         return results;
       }),
   };
+}
+
+// *** isAnchorLost ***
+// Versions only go up and rows are never deleted, so on a healthy database the
+// anchor has at least the version the device knows. A missing or older anchor
+// means a restore or a branch, which new writes can't hide.
+async function isAnchorLost(
+  database: SyncDatabase,
+  userId: string,
+  anchor: SyncAnchor,
+): Promise<boolean> {
+  const current = await findRecord(database, userId, anchor.id);
+  return !current || current.version < anchor.version;
 }
 
 // *** lockUser ***
@@ -92,6 +109,7 @@ async function applyChange(
     .returning({ version: libraryRecord.version });
   if (!saved)
     throw new Error(`Saving sync record ${change.id} returned no row`);
+  await trackFileUse(tx, userId, current?.data ?? null, change.data);
   return { id: change.id, status: 'accepted', version: saved.version };
 }
 

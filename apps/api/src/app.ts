@@ -8,7 +8,7 @@ import type { AuthInstance } from './auth/auth.type.js';
 import { createFeedbackRouter } from './feedback/feedback-route.js';
 import type { FeedbackStore } from './feedback/feedback.type.js';
 import { createSitesRouter } from './sites/site-preview-route.js';
-import type { SyncStore } from './sync/sync.type.js';
+import type { SyncFiles, SyncStore } from './sync/sync.type.js';
 import { createSyncRouter } from './sync/sync-route.js';
 
 // Matches the limit Express's JSON parser had, so big bodies stay rejected.
@@ -22,12 +22,14 @@ export function createApp({
   auth,
   feedbackStore,
   syncStore,
+  syncFiles,
   webOrigin = 'http://localhost:3100',
   getClientIp = () => undefined,
 }: {
   auth?: AuthInstance;
   feedbackStore?: FeedbackStore;
   syncStore?: SyncStore;
+  syncFiles?: SyncFiles;
   webOrigin?: string;
   getClientIp?: AppGetClientIp;
 } = {}) {
@@ -44,18 +46,27 @@ export function createApp({
     (c.req.path.startsWith('/api/v1/sync/') ? syncBody : smallBody)(c, next),
   );
   app.route('/v1/sites', createSitesRouter({ appOrigin: webOrigin }));
+
   if (feedbackStore)
     app.route(
       '/v1/feedback',
       createFeedbackRouter({ feedbackStore, getClientIp }),
     );
+
   if (auth && syncStore)
     app.route(
       '/v1/sync',
       createSyncRouter({
         syncStore,
-        readUserId: async (c) =>
-          (await auth.api.getSession({ headers: c.req.raw.headers }))?.user.id,
+        files: syncFiles,
+        readUser: async (c) => {
+          const session = await auth.api.getSession({
+            headers: c.req.raw.headers,
+          });
+          if (!session) return undefined;
+          const { id, plan } = session.user;
+          return { id, plan: plan === 'paid' ? 'paid' : 'free' };
+        },
       }),
     );
 

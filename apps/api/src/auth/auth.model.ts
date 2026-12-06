@@ -8,12 +8,16 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
+// Only the paid plan may use cloud storage (sync), because it costs us money.
+export const USER_PLANS = ['free', 'paid'] as const;
+
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  plan: text('plan', { enum: USER_PLANS }).default('free').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at')
     .defaultNow()

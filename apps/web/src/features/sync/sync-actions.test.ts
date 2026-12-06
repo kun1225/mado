@@ -26,12 +26,29 @@ const SOURCE_C = '3c2f5d4e-6a7b-4c8d-9e0f-1a2b3c4d5e6f';
 const COLLECTION = '11111111-1111-4111-8111-111111111111';
 const OLD_TIME = '2020-01-01T00:00:00.000Z';
 
+// Each fake device has its own media folder, like OPFS per account.
+const media = vi.hoisted(() => ({
+  device: '',
+  files: new Map<string, File>(),
+}));
+
 vi.mock('../sources/source-media', () => ({
   isMediaStorageSupported: false,
   compressMedia: vi.fn((file: File) => Promise.resolve(file)),
-  deleteMediaFile: vi.fn(() => Promise.resolve()),
-  readMediaFile: vi.fn(),
-  writeMediaFile: vi.fn(() => Promise.resolve()),
+  deleteMediaFile: vi.fn((key: string) => {
+    media.files.delete(`${media.device}/${key}`);
+    return Promise.resolve();
+  }),
+  readMediaFile: vi.fn((key: string) => {
+    const file = media.files.get(`${media.device}/${key}`);
+    return file
+      ? Promise.resolve(file)
+      : Promise.reject(new DOMException(key, 'NotFoundError'));
+  }),
+  writeMediaFile: vi.fn((key: string, file: File) => {
+    media.files.set(`${media.device}/${key}`, file);
+    return Promise.resolve();
+  }),
   fetchSitePreview: vi.fn(),
   fetchSiteImage: vi.fn(),
   downloadSiteVideo: vi.fn(),
@@ -73,16 +90,47 @@ function buildCollection(id: string): Collection {
   };
 }
 
-// The same rules as apps/api/src/sync/sync-store.ts, kept in memory.
+// The same rules as apps/api/src/sync/sync-store.ts, kept in memory, plus an
+// in-memory R2. A signed upload URL carries its size, like the real one.
 function createFakeServer({ pageSize = 2 } = {}) {
   let version = 0;
   let rows = new Map<string, SyncRecord>();
   let pushes: SyncChange[][] = [];
   let requests = 0;
+  let bucket = new Map<string, Blob>();
+  let log: string[] = [];
+  let storageFull = false;
 
   const api: SyncApi = {
-    listChanges: async (since) => {
+    signUploads: async (files) => {
       requests += 1;
+      if (storageFull) return 'storage-full';
+      return files.map(({ key, sizeBytes }) => ({
+        key,
+        url: `r2:${key}:${sizeBytes}`,
+      }));
+    },
+    // Like the API: only files an upload was signed for get a URL.
+    signDownloads: async (keys) => {
+      requests += 1;
+      return keys
+        .filter((key) => bucket.has(key))
+        .map((key) => ({ key, url: `r2:${key}` }));
+    },
+    uploadFile: async (url, file) => {
+      const [, key = '', size] = url.split(':');
+      if (file.size !== Number(size)) throw new Error('size does not match');
+      bucket = new Map(bucket).set(key, file);
+      log = [...log, `upload ${key}`];
+    },
+    downloadFile: async (url) => bucket.get(url.split(':')[1] ?? '') ?? null,
+    listChanges: async (since, anchor) => {
+      requests += 1;
+      // Like the API: a missing or older anchor means the database went back in time.
+      const current = anchor ? rows.get(anchor.id) : undefined;
+      if (anchor && (!current || current.version < anchor.version)) {
+        return { records: [], cursor: 0, more: false, reset: true };
+      }
       const newer = [...rows.values()]
         .filter((row) => row.version > since)
         .sort((a, b) => a.version - b.version);
@@ -91,11 +139,13 @@ function createFakeServer({ pageSize = 2 } = {}) {
         records,
         cursor: records.at(-1)?.version ?? since,
         more: newer.length > pageSize,
+        reset: false,
       };
     },
     push: async (changes) => {
       requests += 1;
       pushes = [...pushes, changes];
+      log = [...log, `push ${changes.map((change) => change.id).join(',')}`];
       return changes.map((change) => {
         const current = rows.get(change.id);
         if ((current?.version ?? null) !== change.baseVersion) {
@@ -122,13 +172,37 @@ function createFakeServer({ pageSize = 2 } = {}) {
     rows: () => rows,
     pushes: () => pushes,
     requests: () => requests,
+    bucket: () => bucket,
+    log: () => log,
+    fillStorage: () => {
+      storageFull = true;
+    },
+    // Like restoring Postgres: the rows and the version sequence go back. R2 does not.
+    snapshot: () => ({ version, rows }),
+    restore: (backup: { version: number; rows: Map<string, SyncRecord> }) => {
+      version = backup.version;
+      rows = backup.rows;
+    },
   };
 }
 
 async function onDevice<T>(device: string, task: () => Promise<T>) {
   setStorageAccount(device);
+  media.device = device;
   return task();
 }
+
+/** A source and its file on this device, like adding an image does. */
+async function addSourceWithFile(id: string, bytes = 1024) {
+  media.files.set(
+    `${media.device}/${id}`,
+    new File([new Uint8Array(bytes)], id),
+  );
+  await getLibraryStore().putSources([buildSource(id, { sizeBytes: bytes })]);
+}
+
+const fileOn = (device: string, key: string) =>
+  media.files.get(`${device}/${key}`);
 
 async function sourceNames(device: string) {
   return onDevice(device, async () =>
@@ -142,6 +216,7 @@ beforeEach(async () => {
   vi.resetModules();
   vi.stubEnv('VITE_FLAG_SYNC', 'true');
   indexedDB = new IDBFactory();
+  media.files = new Map();
 
   ({ runSync, planPush } = await import('./sync-actions'));
   ({ setStorageAccount } = await import('../storage/storage-account'));
@@ -311,6 +386,61 @@ describe('runSync', () => {
     expect(server.pushes()).toHaveLength(1);
   });
 
+  // After a restore, new writes can bring the newest version back up to this
+  // device's cursor, so only the record it saw at the cursor can tell.
+  it('starts over when the server went back to before this device synced', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () => addSourceWithFile(SOURCE_A));
+    await onDevice('a', () => runSync(server.api));
+    const backup = server.snapshot();
+    await onDevice('a', () => addSourceWithFile(SOURCE_B));
+    await onDevice('a', () => runSync(server.api));
+
+    server.restore(backup);
+    await onDevice('b', () =>
+      getLibraryStore().putCollections([buildCollection(COLLECTION)]),
+    );
+    await onDevice('b', () => runSync(server.api));
+    await onDevice('a', () => runSync(server.api));
+    await onDevice('b', () => runSync(server.api));
+
+    expect(await sourceNames('b')).toEqual(await sourceNames('a'));
+    expect(await sourceNames('a')).toHaveLength(2);
+    expect(fileOn('b', SOURCE_B)).toBeDefined();
+    const collections = await onDevice('a', () =>
+      getLibraryStore().listCollections(),
+    );
+    expect(collections.map((collection) => collection.id)).toEqual([
+      COLLECTION,
+    ]);
+  });
+
+  it('sends the newest record it knows with every pull', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () =>
+      getLibraryStore().putSources([buildSource(SOURCE_A)]),
+    );
+    await onDevice('a', () => runSync(server.api));
+    const fetchMock = vi.fn((url: string, _init: RequestInit) =>
+      Promise.resolve(
+        Response.json(
+          url.includes('/changes')
+            ? { records: [], cursor: 1, more: false, reset: false }
+            : url.endsWith('/push')
+              ? { results: [] }
+              : { urls: [] },
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await onDevice('a', () => runSync());
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `/api/v1/sync/changes?since=0&anchor=${SOURCE_A}&anchorVersion=1`,
+    );
+  });
+
   it('pulls every page', async () => {
     const server = createFakeServer({ pageSize: 1 });
     await onDevice('a', () =>
@@ -359,7 +489,9 @@ describe('runSync', () => {
         Response.json(
           url.endsWith('/push')
             ? { results: [] }
-            : { records: [], cursor: 0, more: false },
+            : url.endsWith('-urls')
+              ? { urls: [] }
+              : { records: [], cursor: 0, more: false, reset: false },
         ),
       ),
     );
@@ -376,14 +508,202 @@ describe('runSync', () => {
       ]),
     ).toEqual([
       ['/api/v1/sync/changes', 'a'],
+      ['/api/v1/sync/files/download-urls', 'a'],
       ['/api/v1/sync/push', 'a'],
     ]);
+  });
+});
+
+describe('runSync with files', () => {
+  it('uploads a new source file before pushing its record', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () => addSourceWithFile(SOURCE_A));
+
+    await onDevice('a', () => runSync(server.api));
+
+    expect(server.log()).toEqual([`upload ${SOURCE_A}`, `push ${SOURCE_A}`]);
+    expect(server.bucket().get(SOURCE_A)?.size).toBe(1024);
+  });
+
+  it('gives another device the file before it shows the record', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () => addSourceWithFile(SOURCE_A));
+    await onDevice('a', () => runSync(server.api));
+
+    await onDevice('b', () => runSync(server.api));
+
+    expect(fileOn('b', SOURCE_A)?.size).toBe(1024);
+    expect(fileOn('b', SOURCE_A)?.type).toBe('image/png');
+    expect(await sourceNames('b')).toEqual(['7:shot']);
+  });
+
+  it('holds back a record whose file failed to upload, and sends both next time', async () => {
+    const server = createFakeServer();
+    const failsUpload: SyncApi = {
+      ...server.api,
+      uploadFile: async () => {
+        throw new Error('upload dropped');
+      },
+    };
+    await onDevice('a', () => addSourceWithFile(SOURCE_A));
+
+    await expect(onDevice('a', () => runSync(failsUpload))).rejects.toThrow(
+      'upload dropped',
+    );
+    expect(server.rows().size).toBe(0);
+
+    await onDevice('a', () => runSync(server.api));
+    expect(server.rows().has(SOURCE_A)).toBe(true);
+    expect(server.bucket().has(SOURCE_A)).toBe(true);
+  });
+
+  it('pushes only records without waiting files when cloud storage is full', async () => {
+    const server = createFakeServer();
+    server.fillStorage();
+    await onDevice('a', async () => {
+      await addSourceWithFile(SOURCE_A);
+      await getLibraryStore().putCollections([buildCollection(COLLECTION)]);
+    });
+
+    await expect(onDevice('a', () => runSync(server.api))).resolves.toBe(false);
+
+    expect([...server.rows().keys()]).toEqual([COLLECTION]);
+    expect(server.bucket().size).toBe(0);
+  });
+
+  it('uploads a compressed file again, and the other device downloads it again', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () => addSourceWithFile(SOURCE_A, 1024));
+    await onDevice('a', () => runSync(server.api));
+    await onDevice('b', () => runSync(server.api));
+
+    // Compression keeps the storageKey and writes smaller bytes.
+    await onDevice('a', () => addSourceWithFile(SOURCE_A, 512));
+    await onDevice('a', () => runSync(server.api));
+    await onDevice('b', () => runSync(server.api));
+
+    expect(server.bucket().get(SOURCE_A)?.size).toBe(512);
+    expect(fileOn('b', SOURCE_A)?.size).toBe(512);
+  });
+
+  it('uploads files of records that synced before files did, once', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () =>
+      getLibraryStore().putSources([buildSource(SOURCE_A)]),
+    );
+    await onDevice('a', () => runSync(server.api));
+    const pushesBefore = server.pushes().length;
+
+    media.files.set(
+      `a/${SOURCE_A}`,
+      new File([new Uint8Array(1024)], SOURCE_A),
+    );
+    await onDevice('a', () => runSync(server.api));
+    await onDevice('a', () => runSync(server.api));
+
+    expect(server.log().filter((entry) => entry.startsWith('upload'))).toEqual([
+      `upload ${SOURCE_A}`,
+    ]);
+    expect(server.pushes()).toHaveLength(pushesBefore);
+  });
+
+  it('uploads nothing when an edit keeps the file', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () => addSourceWithFile(SOURCE_A));
+    await onDevice('a', () => runSync(server.api));
+
+    await onDevice('a', () => updateSource(SOURCE_A, { name: 'Renamed' }));
+    await onDevice('a', () => runSync(server.api));
+
+    expect(server.log()).toEqual([
+      `upload ${SOURCE_A}`,
+      `push ${SOURCE_A}`,
+      `push ${SOURCE_A}`,
+    ]);
+  });
+
+  it('never pushes a source added while files upload before its own file', async () => {
+    const server = createFakeServer();
+    let added = false;
+    const addsDuringUpload: SyncApi = {
+      ...server.api,
+      uploadFile: async (url, file) => {
+        await server.api.uploadFile(url, file);
+        if (added) return;
+        added = true;
+        await addSourceWithFile(SOURCE_B);
+      },
+    };
+    await onDevice('a', () => addSourceWithFile(SOURCE_A));
+
+    await onDevice('a', () => runSync(addsDuringUpload));
+    expect(server.rows().has(SOURCE_B)).toBe(false);
+
+    await onDevice('a', () => runSync(server.api));
+    expect(server.bucket().has(SOURCE_B)).toBe(true);
+    expect(server.rows().has(SOURCE_B)).toBe(true);
+  });
+
+  it('never pushes a compressed record before its smaller file', async () => {
+    const server = createFakeServer();
+    let compressed = false;
+    const compressesDuringUpload: SyncApi = {
+      ...server.api,
+      uploadFile: async (url, file) => {
+        await server.api.uploadFile(url, file);
+        if (compressed) return;
+        compressed = true;
+        await addSourceWithFile(SOURCE_A, 512);
+      },
+    };
+    await onDevice('a', () => addSourceWithFile(SOURCE_A, 1024));
+
+    await onDevice('a', () => runSync(compressesDuringUpload));
+    expect(server.rows().has(SOURCE_A)).toBe(false);
+
+    await onDevice('a', () => runSync(server.api));
+    await onDevice('b', () => runSync(server.api));
+    expect(server.rows().get(SOURCE_A)?.data).toMatchObject({ sizeBytes: 512 });
+    expect(fileOn('b', SOURCE_A)?.size).toBe(512);
+  });
+
+  it('downloads a file that reached the cloud after its record', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () =>
+      getLibraryStore().putSources([buildSource(SOURCE_A)]),
+    );
+    await onDevice('a', () => runSync(server.api));
+    await onDevice('b', () => runSync(server.api));
+    expect(fileOn('b', SOURCE_A)).toBeUndefined();
+
+    media.files.set(
+      `a/${SOURCE_A}`,
+      new File([new Uint8Array(1024)], SOURCE_A),
+    );
+    await onDevice('a', () => runSync(server.api));
+    await onDevice('b', () => runSync(server.api));
+
+    expect(fileOn('b', SOURCE_A)?.size).toBe(1024);
+  });
+
+  it('still shows a record whose file the cloud never got', async () => {
+    const server = createFakeServer();
+    await onDevice('a', () =>
+      getLibraryStore().putSources([buildSource(SOURCE_A)]),
+    );
+    await onDevice('a', () => runSync(server.api));
+
+    await onDevice('b', () => runSync(server.api));
+
+    expect(await sourceNames('b')).toEqual(['7:shot']);
+    expect(fileOn('b', SOURCE_A)).toBeUndefined();
   });
 });
 
 describe('planPush', () => {
   const state: SyncState = {
     cursor: 5,
+    files: new Set(),
     records: new Map([
       [SOURCE_A, { kind: 'source', version: 3, hash: 'same' }],
       [COLLECTION, { kind: 'collection', version: 4, hash: 'old' }],

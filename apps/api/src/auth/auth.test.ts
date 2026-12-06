@@ -211,6 +211,22 @@ describe('authentication integration', () => {
     expect((await post('update-user', { name: 'Someone' })).status).toBe(401);
   });
 
+  // The plan decides who may use cloud storage, so only the server may set it.
+  it('starts every account on the free plan and never lets a user change it', async () => {
+    const cookie = await verifiedAccount('plan@example.com');
+    const readPlan = async () => {
+      const session = await app.request(
+        `${origin}/api/auth/get-session?disableRefresh=true`,
+        { headers: { cookie } },
+      );
+      return ((await session.json()) as { user: { plan: string } }).user.plan;
+    };
+
+    expect(await readPlan()).toBe('free');
+    await post('update-user', { plan: 'paid' }, cookie);
+    expect(await readPlan()).toBe('free');
+  });
+
   it('resets a password once and revokes old sessions', async () => {
     const email = 'reset@example.com';
     const cookie = await verifiedAccount(email);

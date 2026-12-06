@@ -13,6 +13,8 @@ import {
   setStorageAccount,
 } from '#/features/storage/storage-account';
 
+import { AUTH_USER_PLANS } from './auth.type';
+
 export const authSessionQueryKey = ['auth-session'] as const;
 
 // Guests are not sent to sign-in, because they use this device's local data.
@@ -92,6 +94,8 @@ const authUserSchema = z.object({
   name: z.string(),
   email: z.string(),
   image: z.string().nullish(),
+  // An older API sends no plan. Free is the safe guess: it keeps sync off.
+  plan: z.enum(AUTH_USER_PLANS).catch('free'),
 });
 
 // *** safeReturnTo ***

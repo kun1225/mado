@@ -139,6 +139,68 @@ describe('createSyncStore', () => {
       records: [],
       cursor: 42,
       more: false,
+      reset: false,
+    });
+  });
+
+  describe('the anchor: the newest record the device knows', () => {
+    it('lists as usual while the anchor still has that version', async () => {
+      const [created] = await store.push(ALICE, [newChange()]);
+      const version = created?.status === 'accepted' ? created.version : -1;
+
+      const page = await store.listChanges(ALICE, 0, 10, {
+        id: SOURCE_ID,
+        version,
+      });
+
+      expect(page.reset).toBe(false);
+      expect(page.records.map((record) => record.id)).toEqual([SOURCE_ID]);
+    });
+
+    it('lists as usual after the anchor changed again', async () => {
+      const [created] = await store.push(ALICE, [newChange()]);
+      const version = created?.status === 'accepted' ? created.version : -1;
+      await store.push(ALICE, [newChange({ baseVersion: version })]);
+
+      const page = await store.listChanges(ALICE, version, 10, {
+        id: SOURCE_ID,
+        version,
+      });
+
+      expect(page.reset).toBe(false);
+    });
+
+    // Versions only go up and rows are never deleted, so a missing anchor or
+    // an older one means the database went back in time (a restore, a branch).
+    // New writes since then can't hide it, unlike comparing with the newest version.
+    it.each([
+      ['is gone', OTHER_ID],
+      ['is older than the device knows', SOURCE_ID],
+    ])(
+      'asks the device to start over when the anchor %s',
+      async (_, anchorId) => {
+        const [created] = await store.push(ALICE, [newChange()]);
+        const version = created?.status === 'accepted' ? created.version : -1;
+
+        expect(
+          await store.listChanges(ALICE, 0, 10, {
+            id: anchorId,
+            version: version + 5,
+          }),
+        ).toEqual({ records: [], cursor: 0, more: false, reset: true });
+      },
+    );
+
+    it('never reads the anchor from another user', async () => {
+      const [created] = await store.push(BOB, [newChange()]);
+      const version = created?.status === 'accepted' ? created.version : -1;
+
+      const page = await store.listChanges(ALICE, 0, 10, {
+        id: SOURCE_ID,
+        version,
+      });
+
+      expect(page.reset).toBe(true);
     });
   });
 

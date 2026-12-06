@@ -92,6 +92,13 @@ export function createAuth({ database, config, mailer }: AuthDependencies) {
         requireLocalEmailVerified: true,
       },
     },
+    // `input: false` keeps the plan out of sign-up and update-user, so a user
+    // cannot make themselves paid. It still comes back with the session.
+    user: {
+      additionalFields: {
+        plan: { type: 'string', defaultValue: 'free', input: false },
+      },
+    },
     // Better Auth saves any name a user sends, so the settings rename is checked here.
     databaseHooks: {
       user: {
