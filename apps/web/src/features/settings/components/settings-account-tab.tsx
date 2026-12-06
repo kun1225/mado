@@ -4,9 +4,9 @@ import type { FormEvent } from 'react';
 import { Button } from '@repo/ui/button';
 import { Input } from '@repo/ui/input';
 
-import { AccountAvatar } from '#/components/account-avatar';
 import { AUTH_NAME_MAX_LENGTH } from '#/features/auth/auth.actions';
 import { useRenameAccount } from '#/features/auth/auth.hooks';
+import { AccountAvatar } from '#/features/auth/components/account-avatar';
 import type {
   SettingsAccountNameProps,
   SettingsAccountTabProps,

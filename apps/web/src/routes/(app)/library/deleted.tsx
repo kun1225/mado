@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 
-import { SourceGrid, SourceGridSkeleton } from '#/components/source-grid';
+import {
+  SourceGrid,
+  SourceGridSkeleton,
+} from '#/features/sources/components/source-grid';
 import {
   useDeletedSources,
   useHardDeleteSources,
@@ -9,7 +12,7 @@ import {
 } from '#/features/sources/source.hooks';
 import type { Source } from '#/features/sources/source.type';
 
-import { LibraryDeleteDialog } from './-components/library-delete-dialog';
+import { LibraryDeleteDialog } from '../../../features/sources/components/library-delete-dialog';
 
 export const Route = createFileRoute('/(app)/library/deleted')({
   component: Deleted,

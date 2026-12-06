@@ -27,7 +27,7 @@ import {
   TooltipTrigger,
 } from '@repo/ui/tooltip';
 
-import { AccountAvatar } from '#/components/account-avatar';
+import { AccountAvatar } from '#/features/auth/components/account-avatar';
 import { useCollections } from '#/features/collections/collection.hooks';
 import type { Collection } from '#/features/collections/collection.type';
 import {

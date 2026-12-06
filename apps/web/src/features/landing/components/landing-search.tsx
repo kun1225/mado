@@ -38,8 +38,9 @@ import {
 import { searchFrame } from '#/features/landing/landing-motion';
 import { usePrefersReducedMotion } from '#/hooks/use-prefers-reduced-motion';
 
+import { usePauseOffscreen } from '../use-pause-offscreen';
+
 import { Accent, LANDING_H2, StepBar, TileMedia } from './landing-ui';
-import { usePauseOffscreen } from './use-pause-offscreen';
 
 const QUERY_COUNT = LANDING_SEARCH_QUERIES.length;
 const QUERY_LENGTHS = LANDING_SEARCH_QUERIES.map((query) => query.text.length);

@@ -7,16 +7,7 @@ import { Input } from '@repo/ui/input';
 import { Separator } from '@repo/ui/separator';
 import { toast } from '@repo/ui/sonner';
 
-import {
-  CollectionCard,
-  CollectionCardSkeletons,
-} from '#/components/collection-card';
-import { CollectionNewCard } from '#/components/collection-new-card';
 import { ScrollFade } from '#/components/scroll-fade';
-import { SourceDropZone } from '#/components/source-drop-zone';
-import { SourceGrid, SourceGridSkeleton } from '#/components/source-grid';
-import { SourcesEmptyState } from '#/components/sources-empty-state';
-import { TagFilter, TagFilterEmpty } from '#/components/tag-filter';
 import {
   useChildCollections,
   useCollection,
@@ -25,6 +16,21 @@ import {
   useUpdateCollection,
 } from '#/features/collections/collection.hooks';
 import { MAX_COLLECTION_NAME_LENGTH } from '#/features/collections/collection.type';
+import {
+  CollectionCard,
+  CollectionCardSkeletons,
+} from '#/features/collections/components/collection-card';
+import { CollectionNewCard } from '#/features/collections/components/collection-new-card';
+import { SourceDropZone } from '#/features/sources/components/source-drop-zone';
+import {
+  SourceGrid,
+  SourceGridSkeleton,
+} from '#/features/sources/components/source-grid';
+import { SourcesEmptyState } from '#/features/sources/components/sources-empty-state';
+import {
+  TagFilter,
+  TagFilterEmpty,
+} from '#/features/sources/components/tag-filter';
 import { usePendingSites, useSources } from '#/features/sources/source.hooks';
 import {
   useSourceDetail,
@@ -32,7 +38,7 @@ import {
 } from '#/features/sources/source-interaction.hooks';
 import { filterSourcesByTags } from '#/features/sources/source-tags';
 
-import { CollectionMenu } from './-components/collection-menu';
+import { CollectionMenu } from '../../../features/collections/components/collection-menu';
 
 export const Route = createFileRoute('/(app)/collection/$collectionId')({
   component: CollectionPage,

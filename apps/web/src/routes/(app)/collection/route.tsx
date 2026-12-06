@@ -1,8 +1,8 @@
 import { createFileRoute, Outlet, useParams } from '@tanstack/react-router';
 
 import { ActionDock } from '#/components/action-dock';
-import { StorageUnsupportedNotice } from '#/components/storage-unsupported-notice';
 import { useIsSourceStorageSupported } from '#/features/sources/source.hooks';
+import { StorageUnsupportedNotice } from '#/features/storage/components/storage-unsupported-notice';
 
 export const Route = createFileRoute('/(app)/collection')({
   // Each library lives on its own device, so Google would only ever see an empty one.

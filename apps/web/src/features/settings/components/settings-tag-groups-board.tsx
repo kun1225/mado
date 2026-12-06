@@ -19,8 +19,8 @@ import {
   MorphDropdownMenuTrigger,
 } from '@repo/ui/morph-dropdown-menu';
 
-import { TagName, useTagText } from '#/components/tag-name';
 import type { SettingsTagDropTarget } from '#/features/settings/settings.type';
+import { TagName, useTagText } from '#/features/sources/components/tag-name';
 import { parseTag } from '#/features/sources/source-tags';
 import type {
   SourceTagCount,

@@ -23,9 +23,10 @@ import {
 } from '#/features/landing/landing-motion';
 import { usePrefersReducedMotion } from '#/hooks/use-prefers-reduced-motion';
 
+import { usePauseOffscreen } from '../use-pause-offscreen';
+
 import { DemoAllTypes, DemoLocal, DemoSort } from './landing-feature-demos';
 import { Accent, LANDING_H2, StepBar } from './landing-ui';
-import { usePauseOffscreen } from './use-pause-offscreen';
 
 const STEP_COUNT = LANDING_FEATURES.length;
 const FEATURE_DEMOS = {

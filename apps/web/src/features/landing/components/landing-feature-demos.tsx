@@ -30,14 +30,14 @@ import {
   MorphContextMenuTrigger,
 } from '@repo/ui/morph-context-menu';
 
+import type { CollectionColor } from '#/features/collections/collection.type';
 import {
   CollectionPocket,
   POCKET_SIZE,
   pocketPreviewSlot,
-} from '#/components/collection-card-pocket';
-import { CollectionColorDialog } from '#/components/collection-context-menu/collection-color-dialog';
-import { CollectionRenameDialog } from '#/components/collection-context-menu/collection-rename-dialog';
-import type { CollectionColor } from '#/features/collections/collection.type';
+} from '#/features/collections/components/collection-card-pocket';
+import { CollectionColorDialog } from '#/features/collections/components/collection-color-dialog';
+import { CollectionRenameDialog } from '#/features/collections/components/collection-rename-dialog';
 import type { LandingSortFolder } from '#/features/landing/landing.type';
 import { findLandingTile } from '#/features/landing/landing-content';
 import type {

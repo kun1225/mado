@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { toast } from '@repo/ui/sonner';
 
-import { useTagText } from '#/components/tag-name';
+import { useTagText } from '#/features/sources/components/tag-name';
 import {
   useAllSources,
   useChangeTagGroup,

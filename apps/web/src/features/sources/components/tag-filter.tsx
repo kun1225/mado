@@ -18,7 +18,7 @@ import {
   parseTag,
 } from '#/features/sources/source-tags';
 
-import { SourceDetailChip } from './source-detail/source-detail-chip';
+import { SourceDetailChip } from './source-detail-chip';
 import { TagName, useTagText } from './tag-name';
 
 /** Lists the tags of the sources now shown, so a pick always narrows to something. */

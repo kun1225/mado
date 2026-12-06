@@ -11,7 +11,7 @@ import {
   ComboboxList,
 } from '@repo/ui/combobox';
 
-import { TagName, useTagText } from '#/components/tag-name';
+import { TagName, useTagText } from '#/features/sources/components/tag-name';
 import { useAllSources } from '#/features/sources/source.hooks';
 import type { UpdateSourceInput } from '#/features/sources/source.type';
 import {

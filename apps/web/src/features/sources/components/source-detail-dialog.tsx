@@ -21,8 +21,8 @@ import {
   DialogTitle,
 } from '@repo/ui/dialog';
 
+import { DesktopSitePreview } from '#/features/desktop/components/desktop-site-preview';
 import { useDesktopBridge } from '#/features/desktop/desktop.hooks';
-import { DesktopSitePreview } from '#/features/desktop/desktop-site-preview';
 import { FONT_CARD_RATIO } from '#/features/sources/font-source';
 import {
   useCompressingSourceIds,
@@ -41,7 +41,8 @@ import {
   isEditablePasteTarget,
 } from '#/features/sources/source-media';
 
-import { flipSourceDetail } from './source-detail-flip';
+import { flipSourceDetail } from '../source-detail-flip';
+
 import { SourceDetailFont } from './source-detail-font';
 import {
   SourceDetailFontPanel,

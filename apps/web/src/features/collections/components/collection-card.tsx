@@ -2,10 +2,10 @@ import { Link } from '@tanstack/react-router';
 
 import { cn } from '@repo/ui/cn';
 
-import { CollectionContextMenu } from '#/components/collection-context-menu/collection-context-menu';
 import { useCollectionPreviews } from '#/features/collections/collection.hooks';
 import type { Collection } from '#/features/collections/collection.type';
 import { useCollectionIcon } from '#/features/collections/collection-preference.hooks';
+import { CollectionContextMenu } from '#/features/collections/components/collection-context-menu';
 import { useSourceDropzone } from '#/features/sources/source-interaction.hooks';
 
 import { CollectionCardBook } from './collection-card-book';

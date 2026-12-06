@@ -17,9 +17,9 @@ import type { RefObject } from 'react';
 
 import { cn } from '@repo/ui/cn';
 
-import { CollectionPocket } from '#/components/collection-card-pocket';
-import { CollectionNewCard } from '#/components/collection-new-card';
 import { Reveal, RevealText } from '#/components/reveal';
+import { CollectionPocket } from '#/features/collections/components/collection-card-pocket';
+import { CollectionNewCard } from '#/features/collections/components/collection-new-card';
 import type {
   LandingFloat,
   LandingHeroBobStyle,
@@ -44,10 +44,11 @@ import {
 } from '#/features/landing/landing-motion';
 import { usePrefersReducedMotion } from '#/hooks/use-prefers-reduced-motion';
 
-import { isLandingIntroPending, useLandingIntro } from './landing-intro';
+import { isLandingIntroPending, useLandingIntro } from '../landing-intro';
+import { usePauseOffscreen } from '../use-pause-offscreen';
+
 import { TryMado } from './landing-try-mado';
 import { Accent, TileMedia } from './landing-ui';
-import { usePauseOffscreen } from './use-pause-offscreen';
 
 /**
  * Sources float behind the title. Scrolling pulls each one into its slot in the library, so the hero becomes the gallery.

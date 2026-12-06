@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 
-import { DesktopLibraryGate } from '#/components/desktop-library-gate';
-import { SettingsDialog } from '#/components/settings/settings-dialog';
 import type { AuthSignedInGuardProps } from '#/features/auth/auth.type';
 import { authClient } from '#/features/auth/auth-client';
 import { loadPageSession } from '#/features/auth/auth-session';
+import { DesktopLibraryGate } from '#/features/desktop/components/desktop-library-gate';
+import { SettingsDialog } from '#/features/settings/components/settings-dialog';
 import { setStorageAccount } from '#/features/storage/storage-account';
 import { useSyncOnLoad } from '#/features/sync/sync.hooks';
 

@@ -9,14 +9,17 @@ import {
 } from '#/features/landing/landing-content';
 import { buildLandingJsonLd } from '#/features/landing/landing-structured-data';
 
-import { LandingFaq } from './-landing/landing-faq';
-import { LandingFeatures } from './-landing/landing-features';
-import { LandingFinal, LandingNoAccount } from './-landing/landing-final';
-import { LandingFooter } from './-landing/landing-footer';
-import { LandingHeader } from './-landing/landing-header';
-import { LandingHero } from './-landing/landing-hero';
-import { LANDING_INTRO_SCRIPT } from './-landing/landing-intro';
-import { LandingSearch } from './-landing/landing-search';
+import { LandingFaq } from '../../features/landing/components/landing-faq';
+import { LandingFeatures } from '../../features/landing/components/landing-features';
+import {
+  LandingFinal,
+  LandingNoAccount,
+} from '../../features/landing/components/landing-final';
+import { LandingFooter } from '../../features/landing/components/landing-footer';
+import { LandingHeader } from '../../features/landing/components/landing-header';
+import { LandingHero } from '../../features/landing/components/landing-hero';
+import { LandingSearch } from '../../features/landing/components/landing-search';
+import { LANDING_INTRO_SCRIPT } from '../../features/landing/landing-intro';
 
 const TITLE = 'Mado — Your local design library';
 const OG_IMAGE = `${LANDING_SITE_ORIGIN}/og.png`;

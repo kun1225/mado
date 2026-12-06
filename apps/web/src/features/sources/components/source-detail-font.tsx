@@ -8,9 +8,8 @@ import { toCoverFace, toFontFaceStyle } from '#/features/sources/font-source';
 import type { FontSourceContent } from '#/features/sources/font-source.type';
 import type { Source } from '#/features/sources/source.type';
 
-import { SourceFontFooter } from '../source-font-footer';
-
 import type { SourceDetailFontView } from './source-detail-font.type';
+import { SourceFontFooter } from './source-font-footer';
 
 const VIEWS: SourceDetailFontView[] = ['Cover', 'Waterfall', 'Glyphs'];
 

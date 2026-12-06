@@ -15,10 +15,11 @@ import {
 } from '#/features/sources/source-interaction.hooks';
 import { useSourceCaption } from '#/features/sources/source-preferences';
 
-import { ActionDockSelection } from './action-dock/action-dock-selection';
-import { SourceDetailDialog } from './source-detail/source-detail-dialog';
-import { Masonry } from './masonry';
+import { ActionDockSelection } from '../../../components/action-dock/action-dock-selection';
+import { Masonry } from '../../../components/masonry';
+
 import { SourceCard, SourceCardLoading } from './source-card';
+import { SourceDetailDialog } from './source-detail-dialog';
 
 export function SourceGrid({
   sources,

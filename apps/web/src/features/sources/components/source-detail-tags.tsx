@@ -7,7 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import { toast } from '@repo/ui/sonner';
 
-import { TagName, useTagText } from '#/components/tag-name';
+import { TagName, useTagText } from '#/features/sources/components/tag-name';
 import { useUpdateSource } from '#/features/sources/source.hooks';
 import type { Source, UpdateSourceInput } from '#/features/sources/source.type';
 

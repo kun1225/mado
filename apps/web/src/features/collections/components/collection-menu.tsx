@@ -13,8 +13,8 @@ import {
   MorphDropdownMenuTrigger,
 } from '@repo/ui/morph-dropdown-menu';
 
-import { CollectionDeleteDialog } from '#/components/collection-context-menu/collection-delete-dialog';
 import type { Collection } from '#/features/collections/collection.type';
+import { CollectionDeleteDialog } from '#/features/collections/components/collection-delete-dialog';
 
 export function CollectionMenu({
   collection,

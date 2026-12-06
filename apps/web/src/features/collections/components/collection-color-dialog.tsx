@@ -6,12 +6,12 @@ import { Button } from '@repo/ui/button';
 import { cn } from '@repo/ui/cn';
 import { Dialog, DialogContent, DialogTitle } from '@repo/ui/dialog';
 
-import { CollectionCardPocket } from '#/components/collection-card-pocket';
 import type {
   Collection,
   CollectionColor,
 } from '#/features/collections/collection.type';
 import { COLLECTION_COLORS } from '#/features/collections/collection.type';
+import { CollectionCardPocket } from '#/features/collections/components/collection-card-pocket';
 
 type CollectionColorDialogProps = {
   collection: Pick<Collection, 'name' | 'color'>;

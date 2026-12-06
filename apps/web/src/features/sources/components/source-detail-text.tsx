@@ -18,7 +18,7 @@ import type { Source } from '#/features/sources/source.type';
 import { textBodySchema } from '#/features/sources/text-source';
 import type { TextSourceContent } from '#/features/sources/text-source.type';
 
-import { SourceTextDocument } from '../source-text';
+import { SourceTextDocument } from './source-text';
 
 /**
  * The draft belongs to one source, so moving to another source drops it

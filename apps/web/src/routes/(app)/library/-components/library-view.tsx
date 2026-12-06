@@ -2,20 +2,26 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { toast } from '@repo/ui/sonner';
 
-import {
-  CollectionCard,
-  CollectionCardSkeletons,
-} from '#/components/collection-card';
-import { CollectionNewCard } from '#/components/collection-new-card';
 import { ScrollFade } from '#/components/scroll-fade';
-import { SourceDropZone } from '#/components/source-drop-zone';
-import { SourceGrid, SourceGridSkeleton } from '#/components/source-grid';
-import { SourcesEmptyState } from '#/components/sources-empty-state';
-import { TagFilter, TagFilterEmpty } from '#/components/tag-filter';
 import {
   useChildCollections,
   useCreateCollection,
 } from '#/features/collections/collection.hooks';
+import {
+  CollectionCard,
+  CollectionCardSkeletons,
+} from '#/features/collections/components/collection-card';
+import { CollectionNewCard } from '#/features/collections/components/collection-new-card';
+import { SourceDropZone } from '#/features/sources/components/source-drop-zone';
+import {
+  SourceGrid,
+  SourceGridSkeleton,
+} from '#/features/sources/components/source-grid';
+import { SourcesEmptyState } from '#/features/sources/components/sources-empty-state';
+import {
+  TagFilter,
+  TagFilterEmpty,
+} from '#/features/sources/components/tag-filter';
 import {
   useAllSources,
   usePendingSites,

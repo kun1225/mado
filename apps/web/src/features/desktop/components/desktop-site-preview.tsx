@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@repo/ui/button';
 
-import type { DesktopSitePreviewProps } from './desktop.type';
-import { getDesktopBridge } from './desktop-bridge';
-import type { DesktopSitePreviewBounds } from './desktop-bridge.type';
+import type { DesktopSitePreviewProps } from '../desktop.type';
+import { getDesktopBridge } from '../desktop-bridge';
+import type { DesktopSitePreviewBounds } from '../desktop-bridge.type';
 
 const HIDDEN_BOUNDS: DesktopSitePreviewBounds = {
   x: 0,

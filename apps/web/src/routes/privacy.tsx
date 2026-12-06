@@ -5,7 +5,7 @@ import {
   LegalContactLink,
   LegalPage,
   LegalSection,
-} from './-legal/legal-page';
+} from '../features/legal/components/legal-page';
 
 export const Route = createFileRoute('/privacy')({
   head: () =>
