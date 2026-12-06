@@ -23,10 +23,11 @@ export async function loadPageSession(
   returnTo: string,
   queryClient: QueryClient,
 ) {
-  const user = await queryClient.ensureQueryData({
+  const user = await queryClient.query({
     queryKey: authSessionQueryKey,
     queryFn: () => getAuthSession(),
-    staleTime: Infinity,
+    // 'static' also ignores invalidateQueries, so a sync refresh never asks the API again.
+    staleTime: 'static',
     // No component observes this query, so the default would drop it after five minutes.
     gcTime: Infinity,
   });
