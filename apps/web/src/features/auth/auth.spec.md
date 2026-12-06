@@ -4,7 +4,7 @@
 
 Signing in is optional. Guests use the app fully with data on this device. An account keeps each user's local data apart now, and is the base for cloud backup later.
 
-**Depends on:** `storage`. **Used by:** every `(app)` page, and the `settings` panel, which hosts every auth form. See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `storage`, `flags`. **Used by:** every `(app)` page, and the `settings` panel, which hosts every auth form. See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 
@@ -31,7 +31,7 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - **2026-10 — The session is checked on the server** with `Cache-Control: private, no-store`, so a shared cache never serves one user's session to another.
 - **2026-10 — Auth forms live in the settings panel, not on their own pages.** Signing in is optional, so it should not take the user away from their library.
 - **2026-10 — Email links point at `/library?settings=account&…`.** These params must stay stable, because links in old emails still use them. Links from before this change (`/verify-email`, `/reset-password`) now 404. They expired within an hour anyway.
-- **2026-10 — Email and password sign-up and sign-in are paused.** Google is the only way in. The email code stays, behind the `authEmailPassword` flag (off by default), so it can come back without a rewrite. See `docs/plans/google-sign-in-plan.md`.
+- **2026-10 — Email and password sign-up and sign-in are paused.** Google is the only way in. The email code stays, behind the `authEmailPassword` flag (off by default), so it can come back without a rewrite. See `docs/plans/done/google-sign-in-plan.md`.
 - **2026-10 — With email off, the reset and verification routes go in `disabledPaths`.** Better Auth's `emailAndPassword.enabled` blocks only sign-in and sign-up, and the other routes could still be used to send emails to anyone.
 - **2026-10 — Google links to an existing user only when both emails are verified and match.** Otherwise someone could sign up with another person's email first and take over their account later. Different-email linking and trusted providers stay off.
 - **2026-10 — Google uses a full-page redirect, not a popup.** The return is a fresh page load, so the right account storage is picked before any library data shows.

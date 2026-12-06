@@ -5,7 +5,7 @@
 A source is one saved piece of inspiration: an image, a video, a website, a text (`.txt`, `.md`), or a font family (`.ttf`, `.otf`, `.woff`, `.woff2`).
 Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 
-**Depends on:** `storage`, `collections`. **Used by:** `collections`, `search`, `export`, `import`. See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `storage`, `collections`, `desktop`, `shortcuts`. **Used by:** `collections`, `search`, `export`, `import`. See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 

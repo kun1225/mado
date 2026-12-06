@@ -6,7 +6,11 @@ Mado is a design inspiration curation app.
 
 - `apps/web` — TanStack Start web application
 - `apps/api` — Hono API
+- `apps/desktop` — Electron app for macOS
+- `apps/motion` — Remotion, renders the link preview image
 - `packages/ui` — shared React components
+
+Read [`AGENTS.md`](AGENTS.md) for where code goes and how files are named.
 
 ## Development
 

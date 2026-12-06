@@ -4,7 +4,7 @@
 
 An Electron app for macOS that shows the web app in a window and keeps the library in a folder the user picks, as plain files. The web app is the only UI. `apps/desktop` has the main process and the preload script, and no UI.
 
-**Depends on:** `apps/web` (it loads it). **Used by:** nobody. The web app talks to it through `window.madoDesktop` (`features/desktop`). See `apps/web/ARCHITECTURE.md` and `docs/plans/desktop-library-folder-plan.html`.
+**Depends on:** `apps/web` (it loads it). **Used by:** nobody. The web app talks to it through `window.madoDesktop` (`features/desktop`). See `apps/web/ARCHITECTURE.md` and `docs/plans/done/desktop-library-folder-plan.html`.
 
 ## Behavior
 

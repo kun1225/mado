@@ -4,7 +4,7 @@
 
 The page at `/`. It shows what Mado is through scrolling, answers the first questions, and sends you into the app.
 
-**Depends on:** no domain. The library on the page is a picture built from static files in `public/landing`. It lives under `(app)`, which adds the session check. See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `collections`, for the collection card and dialogs in the demos. The library on the page is a picture built from static files in `public/landing`. It lives under `(app)`, which adds the session check. See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 

@@ -28,7 +28,7 @@ features/<domain>/            Everything one domain owns
   <topic>.ts                  Pure logic and helpers
   <domain>.spec.md            Behavior and decisions
   components/                 React UI of this domain
-components/                   UI with no domain that two or more places use
+components/                   UI no single domain owns: building blocks (masonry, reveal) and the action dock, which ties domains together
 hooks/                        React hooks with no domain, named use-<name>.ts
 ```
 
@@ -62,7 +62,7 @@ Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers t
 | A page                                        | `apps/web/src/routes/`                                                        |
 | UI for one domain                             | `apps/web/src/features/<domain>/components/`                                  |
 | Page layout that mixes domains, for one route | `apps/web/src/routes/<page>/-components/`                                     |
-| UI with no domain, used in two or more places | `apps/web/src/components/`                                                    |
+| UI no single domain owns                      | `apps/web/src/components/`                                                    |
 | A primitive such as a button or a dialog      | `packages/ui/src/`                                                            |
 | Code that reads or writes library records     | `apps/web/src/features/<domain>/<topic>.actions.ts`                           |
 | A query or a mutation for React               | `apps/web/src/features/<domain>/<topic>.hooks.ts`                             |

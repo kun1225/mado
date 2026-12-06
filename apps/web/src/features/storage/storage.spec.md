@@ -4,7 +4,7 @@
 
 The local database under every feature. On the web, records go in IndexedDB and media files go in OPFS (see `sources`). In the desktop app, both are plain files in the library folder (see `apps/desktop/desktop.spec.md`).
 
-**Depends on:** `desktop` (only `getDesktopBridge()`, to pick a store). **Used by:** every domain. See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `desktop` (only `getDesktopBridge()`, to pick a store), and the `Source` and `Collection` types. **Used by:** every domain. See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 
