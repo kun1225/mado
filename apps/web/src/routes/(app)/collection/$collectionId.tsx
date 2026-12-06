@@ -20,6 +20,7 @@ import {
   CollectionCard,
   CollectionCardSkeletons,
 } from '#/features/collections/components/collection-card';
+import { CollectionMenu } from '#/features/collections/components/collection-menu';
 import { CollectionNewCard } from '#/features/collections/components/collection-new-card';
 import { SourceDropZone } from '#/features/sources/components/source-drop-zone';
 import {
@@ -37,8 +38,6 @@ import {
   useSourceTagFilter,
 } from '#/features/sources/source-interaction.hooks';
 import { filterSourcesByTags } from '#/features/sources/source-tags';
-
-import { CollectionMenu } from '../../../features/collections/components/collection-menu';
 
 export const Route = createFileRoute('/(app)/collection/$collectionId')({
   component: CollectionPage,

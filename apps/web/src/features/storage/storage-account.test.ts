@@ -54,7 +54,7 @@ describe('account storage', () => {
       setItem: (key: string, value: string) => values.set(key, value),
     });
     const { readStoredRecentSearches, storeRecentSearches } =
-      await import('../search/search.actions');
+      await import('#/features/search/search.actions');
     const { setStorageAccount } = await import('./storage-account');
     storeRecentSearches(['old search']);
     setStorageAccount('alice');
@@ -76,7 +76,7 @@ describe('account storage', () => {
     const root = { getDirectoryHandle: vi.fn(async () => account) };
     vi.stubGlobal('navigator', { storage: { getDirectory: async () => root } });
     const { setStorageAccount } = await import('./storage-account');
-    const { readMediaFile } = await import('../sources/source-media');
+    const { readMediaFile } = await import('#/features/sources/source-media');
     setStorageAccount('alice');
     await readMediaFile('image');
     setStorageAccount('bob');

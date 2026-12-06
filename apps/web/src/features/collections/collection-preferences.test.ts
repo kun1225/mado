@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 let readShowFolderSources: typeof import('./collection-preferences').readShowFolderSources;
 let storeShowFolderSources: typeof import('./collection-preferences').storeShowFolderSources;
 let parseShowFolderSources: typeof import('./collection-preferences').parseShowFolderSources;
-let setStorageAccount: typeof import('../storage/storage-account').setStorageAccount;
+let setStorageAccount: typeof import('#/features/storage/storage-account').setStorageAccount;
 
 let values: Map<string, string>;
 
@@ -17,7 +17,7 @@ beforeEach(async () => {
 
   ({ readShowFolderSources, storeShowFolderSources, parseShowFolderSources } =
     await import('./collection-preferences'));
-  ({ setStorageAccount } = await import('../storage/storage-account'));
+  ({ setStorageAccount } = await import('#/features/storage/storage-account'));
 });
 afterEach(() => vi.unstubAllGlobals());
 

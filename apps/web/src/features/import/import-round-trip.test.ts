@@ -5,8 +5,8 @@ import type { Collection } from '#/features/collections/collection.type';
 import type { Source } from '#/features/sources/source.type';
 
 let importLibrary: typeof import('./import.actions').importLibrary;
-let buildExportLayout: typeof import('../export/export-layout').buildExportLayout;
-let openDatabase: typeof import('../storage/database').openDatabase;
+let buildExportLayout: typeof import('#/features/export/export-layout').buildExportLayout;
+let openDatabase: typeof import('#/features/storage/database').openDatabase;
 
 // OPFS does not exist in the test environment, so files live in this map.
 const storedFiles = new Map<string, File>();
@@ -217,8 +217,8 @@ beforeEach(async () => {
   storedFiles.clear();
 
   ({ importLibrary } = await import('./import.actions'));
-  ({ buildExportLayout } = await import('../export/export-layout'));
-  ({ openDatabase } = await import('../storage/database'));
+  ({ buildExportLayout } = await import('#/features/export/export-layout'));
+  ({ openDatabase } = await import('#/features/storage/database'));
 });
 
 describe('export, then import into an empty library', () => {

@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Source } from '../sources/source.type';
+import type { Source } from '#/features/sources/source.type';
 
 import type { Collection, UpdateCollectionInput } from './collection.type';
 
@@ -11,7 +11,7 @@ let fetchAllCollections: typeof import('./collection.actions').fetchAllCollectio
 let fetchCollection: typeof import('./collection.actions').fetchCollection;
 let updateCollection: typeof import('./collection.actions').updateCollection;
 let pickPreviewSources: typeof import('./collection.actions').pickPreviewSources;
-let openDatabase: typeof import('../storage/database').openDatabase;
+let openDatabase: typeof import('#/features/storage/database').openDatabase;
 
 beforeEach(async () => {
   vi.resetModules();
@@ -26,7 +26,7 @@ beforeEach(async () => {
     pickPreviewSources,
   } = await import('./collection.actions'));
 
-  ({ openDatabase } = await import('../storage/database'));
+  ({ openDatabase } = await import('#/features/storage/database'));
 });
 
 async function seedSource(collectionId: string | string[] | null, id: string) {

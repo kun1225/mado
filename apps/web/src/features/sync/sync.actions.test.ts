@@ -1,8 +1,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Collection } from '../collections/collection.type';
-import type { Source } from '../sources/source.type';
+import type { Collection } from '#/features/collections/collection.type';
+import type { Source } from '#/features/sources/source.type';
 
 import type {
   SyncApi,
@@ -14,11 +14,11 @@ import type {
 
 let runSync: typeof import('./sync.actions').runSync;
 let planPush: typeof import('./sync.actions').planPush;
-let setStorageAccount: typeof import('../storage/storage-account').setStorageAccount;
-let getLibraryStore: typeof import('../storage/library-store').getLibraryStore;
-let hardDeleteSources: typeof import('../sources/source.actions').hardDeleteSources;
-let updateSource: typeof import('../sources/source.actions').updateSource;
-let deleteMediaFile: typeof import('../sources/source-media').deleteMediaFile;
+let setStorageAccount: typeof import('#/features/storage/storage-account').setStorageAccount;
+let getLibraryStore: typeof import('#/features/storage/library-store').getLibraryStore;
+let hardDeleteSources: typeof import('#/features/sources/source.actions').hardDeleteSources;
+let updateSource: typeof import('#/features/sources/source.actions').updateSource;
+let deleteMediaFile: typeof import('#/features/sources/source-media').deleteMediaFile;
 
 const SOURCE_A = '7f0c8c59-6a3e-4c1e-9d6c-0a4c1e2b3d4f';
 const SOURCE_B = '2b1e4c3d-5f6a-4b7c-8d9e-0f1a2b3c4d5e';
@@ -32,7 +32,7 @@ const media = vi.hoisted(() => ({
   files: new Map<string, File>(),
 }));
 
-vi.mock('../sources/source-media', () => ({
+vi.mock('#/features/sources/source-media', () => ({
   isMediaStorageSupported: false,
   compressMedia: vi.fn((file: File) => Promise.resolve(file)),
   deleteMediaFile: vi.fn((key: string) => {
@@ -219,11 +219,11 @@ beforeEach(async () => {
   media.files = new Map();
 
   ({ runSync, planPush } = await import('./sync.actions'));
-  ({ setStorageAccount } = await import('../storage/storage-account'));
-  ({ getLibraryStore } = await import('../storage/library-store'));
+  ({ setStorageAccount } = await import('#/features/storage/storage-account'));
+  ({ getLibraryStore } = await import('#/features/storage/library-store'));
   ({ hardDeleteSources, updateSource } =
-    await import('../sources/source.actions'));
-  ({ deleteMediaFile } = await import('../sources/source-media'));
+    await import('#/features/sources/source.actions'));
+  ({ deleteMediaFile } = await import('#/features/sources/source-media'));
 });
 
 afterEach(() => {

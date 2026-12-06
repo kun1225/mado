@@ -6,8 +6,8 @@ import type { Source } from '#/features/sources/source.type';
 import type { ExportProgress, ExportTarget } from './export.type';
 
 let exportLibrary: typeof import('./export.actions').exportLibrary;
-let openDatabase: typeof import('../storage/database').openDatabase;
-let readMediaFile: typeof import('../sources/source-media').readMediaFile;
+let openDatabase: typeof import('#/features/storage/database').openDatabase;
+let readMediaFile: typeof import('#/features/sources/source-media').readMediaFile;
 
 const EXPORTED_AT = new Date(2026, 9, 19, 12, 0, 0);
 const ROOT = 'mado-export-2026-10-19';
@@ -129,8 +129,8 @@ beforeEach(async () => {
   indexedDB = new IDBFactory();
 
   ({ exportLibrary } = await import('./export.actions'));
-  ({ openDatabase } = await import('../storage/database'));
-  ({ readMediaFile } = await import('../sources/source-media'));
+  ({ openDatabase } = await import('#/features/storage/database'));
+  ({ readMediaFile } = await import('#/features/sources/source-media'));
   vi.mocked(readMediaFile).mockImplementation((key) =>
     Promise.resolve(new File([`data:${key}`], 'stored')),
   );

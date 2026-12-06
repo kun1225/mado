@@ -8,10 +8,10 @@ import type { ImportProgress } from './import.type';
 
 let importLibrary: typeof import('./import.actions').importLibrary;
 let isQuotaError: typeof import('./import.actions').isQuotaError;
-let openDatabase: typeof import('../storage/database').openDatabase;
-let writeMediaFile: typeof import('../sources/source-media').writeMediaFile;
-let deleteMediaFile: typeof import('../sources/source-media').deleteMediaFile;
-let createSource: typeof import('../sources/source.actions').createSource;
+let openDatabase: typeof import('#/features/storage/database').openDatabase;
+let writeMediaFile: typeof import('#/features/sources/source-media').writeMediaFile;
+let deleteMediaFile: typeof import('#/features/sources/source-media').deleteMediaFile;
+let createSource: typeof import('#/features/sources/source.actions').createSource;
 
 // OPFS does not exist in the test environment, and `createSource` needs a real browser to read sizes.
 vi.mock('#/features/sources/source-media', () => ({
@@ -95,10 +95,10 @@ beforeEach(async () => {
   indexedDB = new IDBFactory();
 
   ({ importLibrary, isQuotaError } = await import('./import.actions'));
-  ({ openDatabase } = await import('../storage/database'));
+  ({ openDatabase } = await import('#/features/storage/database'));
   ({ writeMediaFile, deleteMediaFile } =
-    await import('../sources/source-media'));
-  ({ createSource } = await import('../sources/source.actions'));
+    await import('#/features/sources/source-media'));
+  ({ createSource } = await import('#/features/sources/source.actions'));
   vi.mocked(createSource).mockImplementation(({ file, collectionId }) =>
     Promise.resolve({
       id: `new-${file.name}`,

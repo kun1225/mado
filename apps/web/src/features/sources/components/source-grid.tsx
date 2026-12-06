@@ -1,5 +1,7 @@
 import { cn } from '@repo/ui/cn';
 
+import { ActionDockSelection } from '#/components/action-dock/action-dock-selection';
+import { Masonry } from '#/components/masonry';
 import { useCollections } from '#/features/collections/collection.hooks';
 import { useShortcuts } from '#/features/shortcuts/shortcuts.hooks';
 import type { SitePendingSource } from '#/features/sources/site-source.type';
@@ -14,9 +16,6 @@ import {
   useSourceSelection,
 } from '#/features/sources/source-interaction.hooks';
 import { useSourceCaption } from '#/features/sources/source-preferences';
-
-import { ActionDockSelection } from '../../../components/action-dock/action-dock-selection';
-import { Masonry } from '../../../components/masonry';
 
 import { SourceCard, SourceCardLoading } from './source-card';
 import { SourceDetailDialog } from './source-detail-dialog';
