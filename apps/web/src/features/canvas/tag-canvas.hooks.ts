@@ -13,13 +13,24 @@ import { layoutTagCanvas } from './tag-canvas-layout';
 
 const NO_SOURCES: Source[] = [];
 
-/** The canvas of every tagged source. Sources with no tags have no place on it. */
-export function useTagCanvas() {
+/**
+ * The canvas of every tagged source. Sources with no tags have no place on it.
+ * `openId` is the source in the detail dialog: it stays in `dialogSources`, so
+ * removing its last tag does not close the dialog mid-edit.
+ */
+export function useTagCanvas(openId: string | null) {
   const sourcesQuery = useAllSources();
   const allSources = sourcesQuery.data ?? NO_SOURCES;
   const sources = useMemo(
     () => allSources.filter((source) => source.tags.length > 0),
     [allSources],
+  );
+  const dialogSources = useMemo(
+    () =>
+      allSources.filter(
+        (source) => source.tags.length > 0 || source.id === openId,
+      ),
+    [allSources, openId],
   );
   const layout = useMemo(() => layoutTagCanvas(sources), [sources]);
   const nodes = useMemo(
@@ -31,6 +42,7 @@ export function useTagCanvas() {
     isPending: sourcesQuery.isPending,
     isError: sourcesQuery.isError,
     sources,
+    dialogSources,
     nodes,
     edges: layout.edges,
   };

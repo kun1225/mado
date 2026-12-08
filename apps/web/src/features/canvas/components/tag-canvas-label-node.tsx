@@ -16,7 +16,6 @@ export function TagCanvasLabel({ data }: NodeProps<TagCanvasLabelNode>) {
       style={{ backgroundImage: data.gradient ?? TAG_CANVAS_NEUTRAL_GRADIENT }}
       className={cn(
         'flex size-full items-center justify-center rounded-full shadow-sm ring-1 ring-border ring-inset',
-        'transition-[background-image] duration-base ease-standard',
         data.isDimmed && 'opacity-50',
       )}
     >

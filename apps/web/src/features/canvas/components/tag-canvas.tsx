@@ -34,9 +34,8 @@ const MAX_ZOOM = 2;
 
 /** Every tagged source, grouped by tag. Look only: pan and zoom, nothing moves or saves. */
 export function TagCanvas() {
-  const canvas = useTagCanvas();
   const detail = useSourceDetail();
-  const { preference } = useSettingsTheme();
+  const canvas = useTagCanvas(detail.activeId);
   useFillMissingPalettes(canvas.sources);
 
   // The store is browser-only, so the first paint has no data yet.
@@ -50,15 +49,40 @@ export function TagCanvas() {
     );
   }
 
-  if (canvas.nodes.length === 0) return <TagCanvasEmpty />;
+  return (
+    <>
+      {canvas.nodes.length === 0 ? (
+        <TagCanvasEmpty />
+      ) : (
+        <TagCanvasBoard nodes={canvas.nodes} edges={canvas.edges} />
+      )}
+
+      <SourceDetailDialog
+        sources={canvas.dialogSources}
+        activeId={detail.activeId}
+        onActiveIdChange={detail.setActiveId}
+      />
+    </>
+  );
+}
+
+// *** TagCanvasBoard ***
+function TagCanvasBoard({
+  nodes,
+  edges,
+}: {
+  nodes: TagCanvasNode[];
+  edges: TagCanvasEdge[];
+}) {
+  const { preference } = useSettingsTheme();
 
   return (
     <div className="relative mt-4 min-h-[480px] flex-1 overflow-hidden rounded-lg bg-muted/40 ring-1 ring-border ring-inset">
       <ReactFlowProvider>
         <ReactFlow<TagCanvasNode, TagCanvasEdge>
           className="absolute! inset-0"
-          nodes={canvas.nodes}
-          edges={canvas.edges}
+          nodes={nodes}
+          edges={edges}
           nodeTypes={NODE_TYPES}
           nodeOrigin={NODE_ORIGIN}
           nodesDraggable={false}
@@ -84,12 +108,6 @@ export function TagCanvas() {
           />
         </ReactFlow>
       </ReactFlowProvider>
-
-      <SourceDetailDialog
-        sources={canvas.sources}
-        activeId={detail.activeId}
-        onActiveIdChange={detail.setActiveId}
-      />
     </div>
   );
 }

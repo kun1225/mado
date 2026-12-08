@@ -14,7 +14,7 @@ A board that shows the library as a picture instead of a grid. Today it is the t
 - Each tag is a smaller circle with its name (without the group) on a chip. Its source cards sit in rings around it: 6 in the first ring, 12 in the next. The full name shows on hover when the chip cuts it.
 - A source with several tags shows a copy in each tag circle.
 - A tag shows at most 12 cards, the first 12 by id. Past that, a **+N** card links to `/library?tags=<tag>`, the library filtered to that tag.
-- Clicking a card opens the source detail dialog, the same one as the library grid. Its previous and next arrows move through the tagged sources.
+- Clicking a card opens the source detail dialog, the same one as the library grid. Its previous and next arrows move through the tagged sources. Removing the open source's last tag keeps the dialog open; its cards leave the board behind it.
 - A circle's fill is a gradient of its sources' saved palette colors: each source's main color first, then their second colors, up to 4, without repeats. A group hub uses every source in the group. A label with no palette yet shows a neutral gradient from the theme.
 - While the canvas is open, sources with no palette get one in the background, one at a time, through the same code the detail panel uses. Labels fill in as they arrive. Leaving the page stops it. A file that can't be read is skipped until the next visit.
 - Pan by dragging the board or by scrolling. Zoom with pinch or Cmd/Ctrl + scroll. It opens zoomed to fit everything, at most 100%.
@@ -43,7 +43,11 @@ A board that shows the library as a picture instead of a grid. Today it is the t
 ## Known gaps
 
 - The dialog fades in instead of flying from the card. The fly-in finds a card by `data-source-card`, and a source on the canvas can have several copies.
-- There is no zoom control or minimap. Pinch and Cmd/Ctrl + scroll are the only zoom.
+- There is no zoom control or minimap. Pinch and Cmd/Ctrl + scroll are the only zoom, so a keyboard user can reach only the cards on screen: cards off screen are not rendered (`onlyRenderVisibleElements`).
+- Every palette save refetches all sources and redraws the board. Fine for a few missing palettes; a big old library fills them one refetch at a time. A palette read that never settles (a broken video) stops the fill for that visit.
+- Each card reads its full original file for a 96 px crop, once per copy. Zoomed far out on a big library, that is many full images at once.
+- A group with very many tags (about 80 or more, most likely "No group") makes one huge ring, which can't fit on screen at the lowest zoom (5%).
+- A tag stored outside the tag rules (an agent's file edit) gives a "+N" link the library filter cleans or drops, so it shows the wrong cards.
 - The React Flow attribution shows in the corner. Hiding it is allowed by the MIT license, but React Flow asks for a Pro subscription in return.
 
 ## Planned
