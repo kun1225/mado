@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { Download, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { addFiles, FIXTURES, openLibrary } from './library';
+import { addFiles, expectImageLoaded, FIXTURES, openLibrary } from './library';
 
 test('an exported library imports into an empty one', async ({
   browser,
@@ -28,10 +28,14 @@ test('an exported library imports into an empty one', async ({
     importing.getByRole('link', { name: /^Moodboard\s*1 save$/ }),
   ).toBeVisible();
   for (const { name } of [FIXTURES.redSquare, FIXTURES.blueTall]) {
-    await expect(
-      importing.getByRole('button', { name: `Open ${name}` }),
-    ).toBeVisible();
+    await expectImageLoaded(importing, name);
   }
+  await expectCollectionHoldsOnly(
+    importing,
+    'Moodboard',
+    FIXTURES.redSquare.name,
+    FIXTURES.blueTall.name,
+  );
 
   // A failed test discards its worker, so only a passing test needs this.
   await exporting.context().close();
@@ -101,4 +105,23 @@ async function importFolder(page: Page, folder: string) {
     page.getByText('Imported 2 sources and 1 collection.'),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Close settings' }).click();
+}
+
+// *** expectCollectionHoldsOnly ***
+// The count on the card can be right while the wrong source sits inside.
+async function expectCollectionHoldsOnly(
+  page: Page,
+  collection: string,
+  inside: string,
+  outside: string,
+) {
+  await page
+    .getByRole('link', { name: new RegExp(`^${collection}\\s`) })
+    .click();
+  await expect(
+    page.getByRole('button', { name: `Open ${inside}` }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: `Open ${outside}` }),
+  ).toHaveCount(0);
 }

@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 // Each test gets a new browser context, so IndexedDB and OPFS start empty: every test starts from an empty library.
 
@@ -31,6 +32,20 @@ export async function waitForHydration(page: Page) {
 // The OS file picker cannot be driven, and the hidden input runs the same add path as the dock button.
 export async function addFiles(page: Page, files: string[]) {
   await page.locator('input[type=file]').first().setInputFiles(files);
+}
+
+// *** expectImageLoaded ***
+// A broken <img> still has a visible box, so only a decoded image proves the file was stored and read back.
+export async function expectImageLoaded(page: Page, name: string) {
+  const image = page.getByRole('img', { name });
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() =>
+      image.evaluate(
+        (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
 }
 
 // *** fixturePath ***

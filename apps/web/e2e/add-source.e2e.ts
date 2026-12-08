@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { addFiles, FIXTURES, openLibrary } from './library';
+import { addFiles, expectImageLoaded, FIXTURES, openLibrary } from './library';
 
 test('an added image shows as a card in the library grid', async ({ page }) => {
   await openLibrary(page);
@@ -11,6 +11,6 @@ test('an added image shows as a card in the library grid', async ({ page }) => {
     await expect(
       page.getByRole('button', { name: `Open ${name}` }),
     ).toBeVisible();
-    await expect(page.getByRole('img', { name })).toBeVisible();
+    await expectImageLoaded(page, name);
   }
 });
