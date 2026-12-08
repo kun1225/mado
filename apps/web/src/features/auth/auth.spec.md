@@ -50,4 +50,3 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - An unverified email user can't get in while email is paused. Neither can an email user whose Google account uses another email. Mado has no real users yet, so no one is locked out.
 - Verify and reset links sent before the switch return 404. They expire within an hour.
 - A bad or lost OAuth state returns to `/library`, not the page the user started on.
-- No component tests for the Google button. It is checked by hand.
