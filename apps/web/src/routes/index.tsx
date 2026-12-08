@@ -24,7 +24,7 @@ const TITLE = 'Mado — Your local design library';
 const OG_IMAGE = `${LANDING_SITE_ORIGIN}/og.png`;
 const OG_VIDEO = `${LANDING_SITE_ORIGIN}/og.mp4`;
 
-export const Route = createFileRoute('/(app)/')({
+export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
       { title: TITLE },

@@ -1,15 +1,4 @@
 import { downloadZip } from 'client-zip';
-import {
-  ALL_FORMATS,
-  BlobSource,
-  BufferTarget,
-  canEncode,
-  Conversion,
-  Input,
-  Mp4OutputFormat,
-  Output,
-  QUALITY_MEDIUM,
-} from 'mediabunny';
 
 import { getDesktopBridge } from '#/features/desktop/desktop-bridge';
 import type { MadoDesktopBridge } from '#/features/desktop/desktop-bridge.type';
@@ -381,6 +370,18 @@ async function compressImage(file: File): Promise<File> {
 
 // *** compressVideo ***
 async function compressVideo(file: File): Promise<File> {
+  // Loaded on first use: it is most of the app's JavaScript, and only saving a video needs it.
+  const {
+    ALL_FORMATS,
+    BlobSource,
+    BufferTarget,
+    canEncode,
+    Conversion,
+    Input,
+    Mp4OutputFormat,
+    Output,
+    QUALITY_MEDIUM,
+  } = await import('mediabunny');
   if (!(await canEncode('avc'))) return file;
 
   const input = new Input({

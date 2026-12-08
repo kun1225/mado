@@ -9,11 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UiSystemRouteImport } from './routes/ui-system'
-import { Route as appIndexRouteImport } from './routes/(app)/index'
 import { Route as appCollectionRouteRouteImport } from './routes/(app)/collection/route'
 import { Route as appLibraryRouteRouteImport } from './routes/(app)/library/route'
 import { Route as appCollectionCollectionIdRouteImport } from './routes/(app)/collection/$collectionId'
@@ -21,6 +21,11 @@ import { Route as appLibraryIndexRouteImport } from './routes/(app)/library/inde
 import { Route as appLibraryCanvasRouteImport } from './routes/(app)/library/canvas'
 import { Route as appLibraryDeletedRouteImport } from './routes/(app)/library/deleted'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const appRouteRoute = appRouteRouteImport.update({
   id: '/(app)',
   getParentRoute: () => rootRouteImport,
@@ -39,11 +44,6 @@ const UiSystemRoute = UiSystemRouteImport.update({
   id: '/ui-system',
   path: '/ui-system',
   getParentRoute: () => rootRouteImport,
-} as any)
-const appIndexRoute = appIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => appRouteRoute,
 } as any)
 const appCollectionRouteRoute = appCollectionRouteRouteImport.update({
   id: '/collection',
@@ -78,7 +78,7 @@ const appLibraryDeletedRoute = appLibraryDeletedRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof appIndexRoute
+  '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/ui-system': typeof UiSystemRoute
@@ -90,11 +90,11 @@ export interface FileRoutesByFullPath {
   '/library/': typeof appLibraryIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/ui-system': typeof UiSystemRoute
   '/collection': typeof appCollectionRouteRouteWithChildren
-  '/': typeof appIndexRoute
   '/collection/$collectionId': typeof appCollectionCollectionIdRoute
   '/library/canvas': typeof appLibraryCanvasRoute
   '/library/deleted': typeof appLibraryDeletedRoute
@@ -102,13 +102,13 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/(app)': typeof appRouteRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/ui-system': typeof UiSystemRoute
   '/(app)/collection': typeof appCollectionRouteRouteWithChildren
   '/(app)/library': typeof appLibraryRouteRouteWithChildren
-  '/(app)/': typeof appIndexRoute
   '/(app)/collection/$collectionId': typeof appCollectionCollectionIdRoute
   '/(app)/library/canvas': typeof appLibraryCanvasRoute
   '/(app)/library/deleted': typeof appLibraryDeletedRoute
@@ -129,24 +129,24 @@ export interface FileRouteTypes {
     | '/library/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/privacy'
     | '/terms'
     | '/ui-system'
     | '/collection'
-    | '/'
     | '/collection/$collectionId'
     | '/library/canvas'
     | '/library/deleted'
     | '/library'
   id:
     | '__root__'
+    | '/'
     | '/(app)'
     | '/privacy'
     | '/terms'
     | '/ui-system'
     | '/(app)/collection'
     | '/(app)/library'
-    | '/(app)/'
     | '/(app)/collection/$collectionId'
     | '/(app)/library/canvas'
     | '/(app)/library/deleted'
@@ -154,6 +154,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   appRouteRoute: typeof appRouteRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
@@ -162,6 +163,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(app)': {
       id: '/(app)'
       path: ''
@@ -189,13 +197,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/ui-system'
       preLoaderRoute: typeof UiSystemRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/(app)/': {
-      id: '/(app)/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof appIndexRouteImport
-      parentRoute: typeof appRouteRoute
     }
     '/(app)/collection': {
       id: '/(app)/collection'
@@ -272,13 +273,11 @@ const appLibraryRouteRouteWithChildren = appLibraryRouteRoute._addFileChildren(
 interface appRouteRouteChildren {
   appCollectionRouteRoute: typeof appCollectionRouteRouteWithChildren
   appLibraryRouteRoute: typeof appLibraryRouteRouteWithChildren
-  appIndexRoute: typeof appIndexRoute
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
   appCollectionRouteRoute: appCollectionRouteRouteWithChildren,
   appLibraryRouteRoute: appLibraryRouteRouteWithChildren,
-  appIndexRoute: appIndexRoute,
 }
 
 const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
@@ -286,6 +285,7 @@ const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   appRouteRoute: appRouteRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,

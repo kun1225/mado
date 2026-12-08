@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   ComputerIcon,
   Image01Icon,
@@ -35,9 +35,7 @@ import {
   CollectionPocket,
   POCKET_SIZE,
   pocketPreviewSlot,
-} from '#/features/collections/components/collection-card-pocket';
-import { CollectionColorDialog } from '#/features/collections/components/collection-color-dialog';
-import { CollectionRenameDialog } from '#/features/collections/components/collection-rename-dialog';
+} from '#/features/collections/components/collection-pocket';
 import type { LandingSortFolder } from '#/features/landing/landing.type';
 import { findLandingTile } from '#/features/landing/landing-content';
 import type {
@@ -67,6 +65,18 @@ import {
   LAPTOP_FACE_CAMERA_TURNS,
 } from './landing-laptop';
 import { TileMedia } from './landing-ui';
+
+// Lazy, because they import the collection schemas, and most visitors never right-click a demo folder.
+const CollectionRenameDialog = lazy(() =>
+  import('#/features/collections/components/collection-rename-dialog').then(
+    (module) => ({ default: module.CollectionRenameDialog }),
+  ),
+);
+const CollectionColorDialog = lazy(() =>
+  import('#/features/collections/components/collection-color-dialog').then(
+    (module) => ({ default: module.CollectionColorDialog }),
+  ),
+);
 
 const LIFT = { y: -8, scale: 1.02 };
 // Room past the box on the uncut sides, so a turned card's corners aren't cut.
@@ -512,6 +522,9 @@ function SortFolder({ folder, landedTileIds }: LandingSortFolderProps) {
   const [name, setName] = useState(folder.name);
   const [color, setColor] = useState<CollectionColor | null>(folder.color);
   const [openDialog, setOpenDialog] = useState<'rename' | 'color' | null>(null);
+  // Stays true after closing, so the dialog keeps its close animation.
+  const [hasOpenedDialog, setHasOpenedDialog] = useState(false);
+  if (openDialog && !hasOpenedDialog) setHasOpenedDialog(true);
   const saves = folder.saves + landedTileIds.length;
 
   function handleOpenChange(open: boolean) {
@@ -571,29 +584,34 @@ function SortFolder({ folder, landedTileIds }: LandingSortFolderProps) {
         </MorphContextMenuContent>
       </MorphContextMenu>
 
-      <CollectionRenameDialog
-        collection={{ name }}
-        open={openDialog === 'rename'}
-        onOpenChange={handleOpenChange}
-        onSave={(next) => {
-          setName(next);
-          setOpenDialog(null);
-        }}
-        isSaving={false}
-        isError={false}
-      />
+      {/* Mounted once a dialog first opens, so the dialogs and the collection schemas load only on a right-click. */}
+      {hasOpenedDialog && (
+        <Suspense fallback={null}>
+          <CollectionRenameDialog
+            collection={{ name }}
+            open={openDialog === 'rename'}
+            onOpenChange={handleOpenChange}
+            onSave={(next) => {
+              setName(next);
+              setOpenDialog(null);
+            }}
+            isSaving={false}
+            isError={false}
+          />
 
-      <CollectionColorDialog
-        collection={{ name, color }}
-        open={openDialog === 'color'}
-        onOpenChange={handleOpenChange}
-        onSave={(next) => {
-          setColor(next);
-          setOpenDialog(null);
-        }}
-        isSaving={false}
-        isError={false}
-      />
+          <CollectionColorDialog
+            collection={{ name, color }}
+            open={openDialog === 'color'}
+            onOpenChange={handleOpenChange}
+            onSave={(next) => {
+              setColor(next);
+              setOpenDialog(null);
+            }}
+            isSaving={false}
+            isError={false}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

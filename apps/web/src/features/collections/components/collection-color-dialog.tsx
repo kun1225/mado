@@ -11,7 +11,7 @@ import type {
   CollectionColor,
 } from '#/features/collections/collection.type';
 import { COLLECTION_COLORS } from '#/features/collections/collection.type';
-import { CollectionCardPocket } from '#/features/collections/components/collection-card-pocket';
+import { CollectionPocket } from '#/features/collections/components/collection-pocket';
 
 type CollectionColorDialogProps = {
   collection: Pick<Collection, 'name' | 'color'>;
@@ -70,7 +70,7 @@ function CollectionColorForm({
       <p className="mt-1 truncate t-b-3 text-muted-fg">{collection.name}</p>
 
       <div className="mt-5 flex justify-center">
-        <CollectionCardPocket previews={[]} color={draft} />
+        <CollectionPocket previews={[]} color={draft} />
       </div>
 
       <fieldset className="mt-5">

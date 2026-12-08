@@ -1,5 +1,3 @@
-import { ALL_FORMATS, BlobSource, CanvasSink, Input } from 'mediabunny';
-
 import type { Source } from './source.type';
 import { isVideoMimeType } from './source.type';
 import { readMediaFile } from './source-media';
@@ -58,6 +56,9 @@ async function readImagePixels(file: File): Promise<Uint8ClampedArray> {
 
 // *** readVideoPixels ***
 async function readVideoPixels(file: File): Promise<Uint8ClampedArray> {
+  // Loaded on first use, so pages without a video palette skip its download.
+  const { ALL_FORMATS, BlobSource, CanvasSink, Input } =
+    await import('mediabunny');
   const input = new Input({
     formats: ALL_FORMATS,
     source: new BlobSource(file),

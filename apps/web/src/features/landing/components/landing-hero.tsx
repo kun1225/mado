@@ -18,8 +18,8 @@ import type { RefObject } from 'react';
 import { cn } from '@repo/ui/cn';
 
 import { Reveal, RevealText } from '#/components/reveal';
-import { CollectionPocket } from '#/features/collections/components/collection-card-pocket';
 import { CollectionNewCard } from '#/features/collections/components/collection-new-card';
+import { CollectionPocket } from '#/features/collections/components/collection-pocket';
 import type {
   LandingFloat,
   LandingHeroBobStyle,
@@ -27,9 +27,9 @@ import type {
   LandingHeroProps,
   LandingHeroTileProps,
   LandingLibraryFrameProps,
+  LandingMeasuredSlotLayout,
   LandingPointer,
   LandingRect,
-  LandingSlotLayout,
 } from '#/features/landing/landing.type';
 import {
   findLandingTile,
@@ -170,7 +170,13 @@ function LibraryFrame({
             <CollectionsRow />
           </motion.div>
 
-          <div className="flex items-start gap-2.5 px-4 sm:px-6">
+          {/* Invisible until measured: the grid changes columns after hydration, and hidden boxes don't count as a layout shift. */}
+          <div
+            className={cn(
+              'flex items-start gap-2.5 px-4 sm:px-6',
+              !layout && 'invisible',
+            )}
+          >
             {splitIntoColumns(tiles, columnCount).map((column, i) => (
               <div key={i} className="min-w-0 flex-1">
                 {column.map(({ index, float, ...tile }) => (
@@ -207,7 +213,9 @@ function useSlotLayout(
   stageRef: RefObject<HTMLDivElement | null>,
   columnCount: number,
 ) {
-  const [layout, setLayout] = useState<LandingSlotLayout | null>(null);
+  const [measured, setMeasured] = useState<LandingMeasuredSlotLayout | null>(
+    null,
+  );
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -226,9 +234,12 @@ function useSlotLayout(
           height: rect.height,
         });
       });
-      setLayout({
-        stage: { width: stageRect.width, height: stageRect.height },
-        slots,
+      setMeasured({
+        columnCount,
+        layout: {
+          stage: { width: stageRect.width, height: stageRect.height },
+          slots,
+        },
       });
     }
 
@@ -239,7 +250,9 @@ function useSlotLayout(
     // The column count moves every slot, so it must re-measure.
   }, [stageRef, columnCount]);
 
-  return layout;
+  // The server renders the phone grid, and the real column count arrives after hydration. Slots from the
+  // old grid would aim the tiles at the wrong spots, so wait for the new measure.
+  return measured?.columnCount === columnCount ? measured.layout : null;
 }
 
 // *** useColumnCount ***

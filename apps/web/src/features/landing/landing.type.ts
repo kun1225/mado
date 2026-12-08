@@ -147,6 +147,11 @@ export type LandingSlotLayout = {
   slots: Map<string, LandingRect>;
 };
 
+export type LandingMeasuredSlotLayout = {
+  columnCount: number;
+  layout: LandingSlotLayout;
+};
+
 export type LandingLibraryFrameProps = {
   progress: MotionValue<number>;
   spread: MotionValue<number>;

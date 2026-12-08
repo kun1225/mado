@@ -4,7 +4,7 @@
 
 The page at `/`. It shows what Mado is through scrolling, answers the first questions, and sends you into the app.
 
-**Depends on:** `collections`, for the collection card and dialogs in the demos. The library on the page is a picture built from static files in `public/landing`. It lives under `(app)`, which adds the session check. See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `collections`, for the collection card and dialogs in the demos. The library on the page is a picture built from static files in `public/landing`. The route is `routes/index.tsx`, outside `(app)`, so it skips the session check. See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 
@@ -90,6 +90,9 @@ One column of sections with `px-edge` side padding. All copy and card data live 
 
 - **2026-11 — Google indexes only `/`.** `robots.txt` allows everything and points to `sitemap.xml`, which lists only `/`. Library and collection pages send `noindex`, because each library lives on its own device and Google would only see an empty one. `noindex`, not a `robots.txt` block, because a blocked page can still be listed from a link, and Google can't read its `noindex`. The landing page sets a canonical URL on `https://mado-design.com` (`LANDING_SITE_ORIGIN`), so preview hosts don't count as copies.
 - **2026-11 — The page has JSON-LD and `public/llms.txt` for search and AI answer tools.** `buildLandingJsonLd` (`landing-structured-data.ts`) puts a `WebApplication` and a `FAQPage` in the head. The FAQ part is built from `LANDING_FAQ`, so it can't drift from the page. `llms.txt` is a short Markdown summary for AI tools. It is written by hand, so change it when the description, features or FAQ change.
+- **D1 The page is outside `(app)`.** It reads no local data, and the session check made every visit wait for the API (about 400 ms locally) and loaded the app shell: settings, sync, sign-in, import and export, about 160 KB of script. Sign-in and email links go to `/library`, never `/`, so the page needs neither. Cost: `?` and `?settings=` do nothing on `/`. _(AI, 2026-12-09)_
+- **D2 The page loads only what its first screen needs.** Measured on a production build in Chromium, from 1.8 MB of script to 0.9 MB, and first paint from about 1.9 s to 0.2 s. Three rules keep it there: the demos draw folders with `CollectionPocket` from `collection-pocket.tsx`, which has no store import, because the store pulls in the whole data layer; the demo rename and color dialogs load on the first right-click, because they bring the collection schemas; and `mediabunny` loads only when a video is compressed or sampled. _(AI, 2026-12-09)_
+- **D3 The hero grid is invisible until it is measured at the real column count.** The server cannot know the screen, so it renders the phone grid, and the browser switches to the real columns after hydration. The switch counted as a layout shift of 0.42 on repeat visits; hidden boxes don't count, and it is now about 0.01. The tiles were already hidden until measured, so nothing visible changes. _(AI, 2026-12-09)_
 - **2026-11 — The link preview is made in Remotion (`OgCard` in `apps/motion`, `pnpm render:og`).** It writes a 1200×630 `og.png` and a 6-second looping `og.mp4` to `public/`, using the landing tiles, so the preview matches the page. Each tile bobs through one full sine cycle, so the video loops with no jump and frame 0 works as the still. Most apps show only `og:image`; `og:video` is for the few that play it.
 
 ## Known gaps
@@ -98,4 +101,3 @@ One column of sections with `px-edge` side padding. All copy and card data live 
 
 - The gallery shows screenshots of other studios' websites and work from a real library. Check that this is fine before launch, or swap in sources we can show.
 - The link preview (`og.png`, `og.mp4`) shows other studios' work too. It travels further than the page, so clear it with the same check.
-- The route still sits under `(app)` and runs the session check, which it no longer needs.
