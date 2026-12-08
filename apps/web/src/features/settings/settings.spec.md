@@ -72,7 +72,6 @@ Unknown values fall back to closed, or to the sign-in form.
 ## Known gaps
 
 - Five tabs and the Sign in button on a very narrow phone were not checked.
-- No component tests. The web app has no `@testing-library` yet, so the dialog is checked by hand.
 - Colors with transitions (buttons, tabs) fade when the theme changes, instead of switching at once.
 - Embedded websites may not follow the app theme.
 - The browser estimate covers the whole site, so a device with more than one account also counts the other accounts' files in Other. The estimate is also rounded on purpose, so treat it as close, not exact.

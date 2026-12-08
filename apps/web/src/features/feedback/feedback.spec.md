@@ -38,5 +38,4 @@ Lets anyone, guest or signed in, send a short message to the Mado team from Sett
 ## Known gaps
 
 - No email to the team when a message arrives. Check the table by hand.
-- No component tests (the web app has no `@testing-library` yet). The tab was checked in a browser.
 - `ip_hash` is kept forever. Nothing clears it after the hour.

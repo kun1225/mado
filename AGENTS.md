@@ -114,6 +114,10 @@ pnpm --filter @repo/eslint-config test
 
 Generated files (`routeTree.gen.ts`) are exempt, and route files may use TanStack Router names (`__root.tsx`, `$collectionId.tsx`). In `apps/api` and `packages/ui`, ESLint checks only these rules on TypeScript; the base rules still run on JavaScript only.
 
+CI (`.github/workflows/ci.yml`) runs these four on every push and pull request. Tests need no secrets and no local `.env`.
+
+In `apps/web`, `*.test.ts` runs in Node and `*.test.tsx` runs in jsdom with Testing Library; `vitest.setup.dom.ts` patches the places where jsdom differs from a browser. A component test checks the Behavior bullets of a spec from the user's side and names the spec in its `describe`. Mock only the edges: `fetch`, the better-auth client, OPFS media files and browser pickers. Records go through the real IndexedDB store (`fake-indexeddb`); call `setStorageAccount` with a new id in each test to start from an empty library.
+
 ## Code Organization
 
 - Keep the primary exported function near the top of its implementation file so the developer can see the prmiary function when they get into the file.

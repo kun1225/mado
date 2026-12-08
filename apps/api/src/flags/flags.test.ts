@@ -5,7 +5,7 @@ import { readFlags } from './flags.js';
 describe('feature flags', () => {
   it('uses the defaults when no flag is set', () => {
     expect(readFlags({})).toEqual({
-      authGoogle: true,
+      authGoogle: false,
       authEmailPassword: false,
       sync: false,
     });

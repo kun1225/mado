@@ -160,9 +160,11 @@ describe('introClusterFloat', () => {
     );
     expect(new Set(poses.map((pose) => pose.y)).size).toBeGreaterThan(10);
     expect(new Set(poses.map((pose) => pose.rotate)).size).toBeGreaterThan(10);
+    // The cluster radius is 180px, squashed to 80% vertically, so every card
+    // center stays well inside the 600 x 480 intro opening.
     for (const pose of poses) {
-      expect(Math.abs(pose.x - 0.5) * stage.width).toBeLessThanOrEqual(135);
-      expect(Math.abs(pose.y - 0.5) * stage.height).toBeLessThanOrEqual(92);
+      expect(Math.abs(pose.x - 0.5) * stage.width).toBeLessThanOrEqual(180);
+      expect(Math.abs(pose.y - 0.5) * stage.height).toBeLessThanOrEqual(144);
     }
   });
 
