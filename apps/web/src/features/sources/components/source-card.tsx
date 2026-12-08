@@ -61,11 +61,7 @@ export function SourceCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const isNear = useInView(cardRef, NEAR_VIEWPORT);
 
-  const aspectRatio = source.font
-    ? FONT_CARD_RATIO
-    : source.width && source.height
-      ? source.width / source.height
-      : 1;
+  const aspectRatio = source.font ? FONT_CARD_RATIO : toAspectRatio(source, 1);
 
   // The detail dialog flies from this box, so it holds only the media, never the caption below.
   const frameProps = {
@@ -144,26 +140,33 @@ export function SourceCard({
     );
   }
 
-  // A font card's footer already shows its name, so the hover caption would cover it twice.
-  if (source.font) return <figure {...frameProps}>{frame}</figure>;
-
   return (
     <figure {...frameProps}>
       {frame}
 
-      <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-4">
-        <SourceCardProgressBlur />
+      {/* A font card's footer already shows its name, so the hover caption would cover it twice. */}
+      {!source.font && (
+        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-4">
+          <SourceCardProgressBlur />
 
-        <div className="relative px-2 pt-1 pb-1.5 opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100 group-hover:opacity-100">
-          <p className="truncate t-l-3 text-bg">{source.name}</p>
+          <div className="relative px-2 pt-1 pb-1.5 opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100 group-hover:opacity-100">
+            <p className="truncate t-l-3 text-bg">{source.name}</p>
 
-          {collectionName !== undefined && (
-            <p className="truncate t-l-4 text-bg/70">{collectionName}</p>
-          )}
-        </div>
-      </figcaption>
+            {collectionName !== undefined && (
+              <p className="truncate t-l-4 text-bg/70">{collectionName}</p>
+            )}
+          </div>
+        </figcaption>
+      )}
     </figure>
   );
+}
+
+// *** toAspectRatio ***
+function toAspectRatio(source: Source, fallback: number): number {
+  return source.width && source.height
+    ? source.width / source.height
+    : fallback;
 }
 
 // *** SourceCardLoading ***
@@ -290,10 +293,7 @@ function SourceCardTextTile({
   isNear: boolean;
   isCompressing: boolean;
 }) {
-  const thumbnailRatio =
-    source.width && source.height
-      ? source.width / source.height
-      : THUMBNAIL_FALLBACK_RATIO;
+  const thumbnailRatio = toAspectRatio(source, THUMBNAIL_FALLBACK_RATIO);
 
   return (
     <div className="flex flex-col bg-muted">
@@ -376,28 +376,25 @@ function SourceCardBackdrop({
   source: Source;
   isVisible: boolean;
 }) {
+  const isWebsite = source.kind === 'website';
+
   return (
     <div
-      aria-hidden={source.kind !== 'website'}
+      aria-hidden={!isWebsite}
       className={cn(
         'pointer-events-none absolute inset-0 transition-opacity duration-slow ease-standard motion-reduce:transition-none',
-        source.kind !== 'website' && 'bg-muted/50',
+        !isWebsite && 'bg-muted/50',
         isVisible ? 'opacity-100' : 'opacity-0',
       )}
     >
-      {source.kind === 'website' && <SourceCardWebsiteTile source={source} />}
-    </div>
-  );
-}
-
-// *** SourceCardWebsiteTile ***
-function SourceCardWebsiteTile({ source }: { source: Source }) {
-  return (
-    <div className="flex size-full min-h-40 flex-col justify-end bg-muted p-4">
-      {source.site?.domain && (
-        <p className="truncate t-b-4 text-muted-fg">{source.site.domain}</p>
+      {isWebsite && (
+        <div className="flex size-full min-h-40 flex-col justify-end bg-muted p-4">
+          {source.site?.domain && (
+            <p className="truncate t-b-4 text-muted-fg">{source.site.domain}</p>
+          )}
+          <p className="mt-1 line-clamp-2 t-l-2">{source.name}</p>
+        </div>
       )}
-      <p className="mt-1 line-clamp-2 t-l-2">{source.name}</p>
     </div>
   );
 }
@@ -428,23 +425,22 @@ function SourceCardMedia({
     <>
       <SourceCardBackdrop source={source} isVisible={!isLoaded} />
 
-      {objectUrl !== null && isVideoMimeType(source.mimeType) && (
-        <SourceCardVideo
-          src={objectUrl}
-          className={mediaClass}
-          onReady={() => setLoadedUrl(objectUrl)}
-          onError={onUnplayable}
-        />
-      )}
-
-      {objectUrl !== null && !isVideoMimeType(source.mimeType) && (
-        <img
-          src={objectUrl}
-          alt={source.kind === 'image' ? source.name : ''}
-          onLoad={() => setLoadedUrl(objectUrl)}
-          className={mediaClass}
-        />
-      )}
+      {objectUrl !== null &&
+        (isVideoMimeType(source.mimeType) ? (
+          <SourceCardVideo
+            src={objectUrl}
+            className={mediaClass}
+            onReady={() => setLoadedUrl(objectUrl)}
+            onError={onUnplayable}
+          />
+        ) : (
+          <img
+            src={objectUrl}
+            alt={source.kind === 'image' ? source.name : ''}
+            onLoad={() => setLoadedUrl(objectUrl)}
+            className={mediaClass}
+          />
+        ))}
     </>
   );
 }

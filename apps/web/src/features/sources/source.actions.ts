@@ -289,9 +289,7 @@ function toFontGroups(inputs: NewSourceInput[]) {
 let previousTask: Promise<unknown> = Promise.resolve();
 export function compressSource(source: Source): Promise<Source> {
   if (!source.storageKey) return Promise.resolve(source);
-  const currentTask = previousTask.then(() => {
-    return runCompression(source);
-  });
+  const currentTask = previousTask.then(() => runCompression(source));
 
   // Swallow the error here so the next task still runs. The caller still gets it.
   previousTask = currentTask.catch(() => undefined);
@@ -306,8 +304,8 @@ export function waitForCompressions(): Promise<void> {
 
 // *** runCompression ***
 async function runCompression(source: Source): Promise<Source> {
-  if (!source.storageKey) return source;
-  const storageKey = source.storageKey;
+  const { storageKey } = source;
+  if (!storageKey) return source;
   const stored = await readMediaFile(storageKey);
   // OPFS does not keep MIME type or name, and the compressor needs both.
   const original = new File([stored], source.fileName, {
@@ -394,11 +392,6 @@ export function collectBranchIds(all: Collection[], rootId: string): string[] {
   return ids;
 }
 
-// *** fetchCollectionNodes ***
-function fetchCollectionNodes(): Promise<Collection[]> {
-  return getLibraryStore().listCollections();
-}
-
 export async function fetchAllSources(): Promise<Source[]> {
   return toVisibleSources(await getLibraryStore().listSources());
 }
@@ -419,7 +412,7 @@ export async function countSourcesByCollection({
   Map<string, number>
 > {
   const [collections, sources] = await Promise.all([
-    fetchCollectionNodes(),
+    getLibraryStore().listCollections(),
     fetchAllSources(),
   ]);
   const parentById = new Map(
@@ -472,12 +465,7 @@ export async function updateSource(
   } = updateSourceSchema.parse(input);
 
   return withLibraryLock(async () => {
-    const store = getLibraryStore();
-    const existing = await store.getSource(id);
-
-    if (!existing) throw new Error(`Source not found: ${id}`);
-
-    const merged = { ...existing, ...fields };
+    const merged = { ...(await readSource(id)), ...fields };
     const tags = applyListChange(merged.tags, addTags, removeTags);
     const source: Source = {
       ...merged,
@@ -495,10 +483,18 @@ export async function updateSource(
       updatedAt: new Date().toISOString(),
     };
 
-    await store.putSources([source]);
+    await getLibraryStore().putSources([source]);
 
     return source;
   });
+}
+
+// *** readSource ***
+async function readSource(id: string): Promise<Source> {
+  const existing = await getLibraryStore().getSource(id);
+
+  if (!existing) throw new Error(`Source not found: ${id}`);
+  return existing;
 }
 
 /** Saves an edit made in the detail dialog. Name, note and links never change here. */
@@ -534,17 +530,14 @@ export async function replaceSourceFile(
     throw new Error("Fonts can't replace a file. Add them as a new source.");
   }
 
-  const mediaKind = fileKind;
   const existing = await readSource(id);
   if (existing.font) throw new Error('Add font files to a font instead.');
-  // Fail early, before writing the file. The save checks again on fresh data.
-  toReplacementKind(existing, mediaKind);
-  const metadata = await readMediaMetadata(file, mediaKind);
+  const metadata = await readMediaMetadata(file, fileKind);
   const storageKey = crypto.randomUUID();
 
   await writeMediaFile(storageKey, file);
 
-  const { previous, source } = await saveReplacedFile(id, mediaKind, {
+  const { previous, source } = await saveReplacedFile(id, fileKind, {
     fileName: file.name,
     mimeType: file.type,
     sizeBytes: file.size,
@@ -587,10 +580,8 @@ async function updateTextSource(
   notTextMessage: string,
 ): Promise<Source> {
   return withLibraryLock(async () => {
-    const store = getLibraryStore();
-    const existing = await store.getSource(id);
+    const existing = await readSource(id);
 
-    if (!existing) throw new Error(`Source not found: ${id}`);
     if (existing.kind !== 'text' || !existing.text) {
       throw new Error(notTextMessage);
     }
@@ -599,49 +590,22 @@ async function updateTextSource(
       ...change({ ...existing, text: existing.text }),
       updatedAt: new Date().toISOString(),
     };
-    await store.putSources([source]);
+    await getLibraryStore().putSources([source]);
 
     return source;
   });
-}
-
-// *** readSource ***
-async function readSource(id: string): Promise<Source> {
-  const existing = await getLibraryStore().getSource(id);
-
-  if (!existing) throw new Error(`Source not found: ${id}`);
-  return existing;
-}
-
-// *** toReplacementKind ***
-// A text, or a site that can be embedded, keeps its content and only swaps its thumbnail.
-function toReplacementKind(current: Source, kind: MediaKind): SourceKind {
-  if (current.kind === 'text') return 'text';
-  if (canEmbedSite(current)) return 'website';
-  return kind;
 }
 
 // *** saveReplacedFile ***
 async function saveReplacedFile(
   id: string,
   mediaKind: MediaKind,
-  fields: Pick<
-    Source,
-    | 'fileName'
-    | 'mimeType'
-    | 'sizeBytes'
-    | 'width'
-    | 'height'
-    | 'durationSeconds'
-    | 'storageKey'
-  >,
+  fields: MediaMetadata &
+    Pick<Source, 'fileName' | 'mimeType' | 'sizeBytes' | 'storageKey'>,
 ): Promise<{ previous: Source; source: Source }> {
   return withLibraryLock(async () => {
-    const store = getLibraryStore();
     // Read again: the user may have edited the name or note while the file was saving.
-    const previous = await store.getSource(id);
-
-    if (!previous) throw new Error(`Source not found: ${id}`);
+    const previous = await readSource(id);
 
     // Decide here, not from the first read, so the kind matches the record we overwrite.
     const kind = toReplacementKind(previous, mediaKind);
@@ -656,10 +620,18 @@ async function saveReplacedFile(
       updatedAt: new Date().toISOString(),
     };
 
-    await store.putSources([source]);
+    await getLibraryStore().putSources([source]);
 
     return { previous, source };
   });
+}
+
+// *** toReplacementKind ***
+// A text, or a site that can be embedded, keeps its content and only swaps its thumbnail.
+function toReplacementKind(current: Source, kind: MediaKind): SourceKind {
+  if (current.kind === 'text') return 'text';
+  if (canEmbedSite(current)) return 'website';
+  return kind;
 }
 
 /**
@@ -693,22 +665,21 @@ export async function changeTagGroup(
   return withLibraryLock(async () => {
     const store = getLibraryStore();
     const sources = await store.listSources();
-    const allTags = sources.flatMap((source) => [
+    const tagsOf = (source: Source) => [
       ...source.tags,
       ...(source.suggestedTags ?? []),
-    ]);
-    const renames = planTagRenames([...new Set(allTags)], change);
+    ];
+    const renames = planTagRenames(
+      [...new Set(sources.flatMap(tagsOf))],
+      change,
+    );
     const map = new Map(renames.map(({ from, to }) => [from, to]));
     const rename = (tags: string[]) => [
       ...new Set(tags.map((tag) => map.get(tag) ?? tag)),
     ];
     const now = new Date().toISOString();
     const changed = sources
-      .filter((source) =>
-        [...source.tags, ...(source.suggestedTags ?? [])].some((tag) =>
-          map.has(tag),
-        ),
-      )
+      .filter((source) => tagsOf(source).some((tag) => map.has(tag)))
       .map((source) => {
         const tags = rename(source.tags);
         return {
@@ -741,15 +712,11 @@ function applyListChange(
 /** Soft delete: keep the file so it can be restored from the trash. */
 export async function deleteSource(id: string): Promise<Source> {
   return withLibraryLock(async () => {
-    const store = getLibraryStore();
-    const existing = await store.getSource(id);
-
-    if (!existing) throw new Error(`Source not found: ${id}`);
-
+    const existing = await readSource(id);
     const now = new Date().toISOString();
     const source: Source = { ...existing, deletedAt: now, updatedAt: now };
 
-    await store.putSources([source]);
+    await getLibraryStore().putSources([source]);
 
     return source;
   });

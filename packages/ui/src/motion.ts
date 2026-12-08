@@ -16,8 +16,6 @@ export const springs = {
   exit: { type: 'spring', visualDuration: 0.15 },
 } as const satisfies Record<string, Spring>;
 
-export type SpringName = keyof typeof springs;
-
 export type Ease = {
   readonly type: 'tween';
   readonly duration: number;
@@ -29,5 +27,3 @@ export const eases = {
   middle: { type: 'tween', duration: 0.24, ease: [0.4, 0, 0.2, 1] },
   inOut: { type: 'tween', duration: 0.2, ease: [0.42, 0, 0.58, 1] },
 } as const satisfies Record<string, Ease>;
-
-export type EaseName = keyof typeof eases;

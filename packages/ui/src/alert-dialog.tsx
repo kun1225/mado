@@ -10,10 +10,6 @@ function AlertDialog(props: Primitive.Root.Props) {
   return <Primitive.Root data-slot="alert-dialog" {...props} />;
 }
 
-function AlertDialogTrigger(props: Primitive.Trigger.Props) {
-  return <Primitive.Trigger data-slot="alert-dialog-trigger" {...props} />;
-}
-
 function AlertDialogOverlay({ className, ...props }: Primitive.Backdrop.Props) {
   return (
     <Primitive.Backdrop
@@ -129,5 +125,4 @@ export {
   AlertDialogHeader,
   AlertDialogOverlay,
   AlertDialogTitle,
-  AlertDialogTrigger,
 };

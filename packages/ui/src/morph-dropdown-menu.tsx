@@ -193,37 +193,6 @@ function MorphDropdownMenuCheckboxItem({
   );
 }
 
-function MorphDropdownMenuRadioGroup({ ...props }: Primitive.RadioGroup.Props) {
-  return (
-    <Primitive.RadioGroup
-      data-slot="morph-dropdown-menu-radio-group"
-      {...props}
-    />
-  );
-}
-
-function MorphDropdownMenuRadioItem({
-  className,
-  children,
-  ...props
-}: Primitive.RadioItem.Props) {
-  return (
-    <Primitive.RadioItem
-      {...props}
-      data-slot="morph-dropdown-menu-radio-item"
-      className={cn(itemClassName(), 'pr-8', className)}
-      render={(renderProps, state) => (
-        <MorphItemSurface {...renderProps} highlighted={state.highlighted}>
-          <span className="min-w-0 flex-1 truncate">{children}</span>
-          <Primitive.RadioItemIndicator className={indicatorClassName}>
-            <HugeiconsIcon icon={Tick02Icon} size={14} aria-hidden="true" />
-          </Primitive.RadioItemIndicator>
-        </MorphItemSurface>
-      )}
-    />
-  );
-}
-
 function MorphDropdownMenuGroup({ ...props }: Primitive.Group.Props) {
   return <Primitive.Group data-slot="morph-dropdown-menu-group" {...props} />;
 }
@@ -254,19 +223,6 @@ function MorphDropdownMenuSeparator({
   );
 }
 
-function MorphDropdownMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="morph-dropdown-menu-shortcut"
-      className={cn('ml-auto t-b-4 tracking-widest text-muted-fg', className)}
-      {...props}
-    />
-  );
-}
-
 export {
   MorphDropdownMenu,
   MorphDropdownMenuCheckboxItem,
@@ -274,10 +230,7 @@ export {
   MorphDropdownMenuGroup,
   MorphDropdownMenuGroupLabel,
   MorphDropdownMenuItem,
-  MorphDropdownMenuRadioGroup,
-  MorphDropdownMenuRadioItem,
   MorphDropdownMenuSeparator,
-  MorphDropdownMenuShortcut,
   MorphDropdownMenuSub,
   MorphDropdownMenuSubContent,
   MorphDropdownMenuSubTrigger,

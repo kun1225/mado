@@ -371,16 +371,4 @@ function LiquidTabSurface({
   );
 }
 
-export type LiquidTabsPanelProps = Omit<Primitive.Panel.Props, 'render'>;
-
-function LiquidTabsPanel({ className, ...props }: LiquidTabsPanelProps) {
-  return (
-    <Primitive.Panel
-      data-slot="liquid-tabs-panel"
-      className={cn('flex-1 t-b-3 outline-none', className)}
-      {...props}
-    />
-  );
-}
-
-export { LiquidTabs, LiquidTabsList, LiquidTabsPanel, LiquidTabsTrigger };
+export { LiquidTabs, LiquidTabsList, LiquidTabsTrigger };

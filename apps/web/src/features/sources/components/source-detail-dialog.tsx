@@ -9,8 +9,14 @@ import {
   PencilEdit02Icon,
   SidebarRightIcon,
 } from '@hugeicons/core-free-icons';
+import type { IconSvgElement } from '@hugeicons/react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import type { CSSProperties, DragEvent, KeyboardEvent } from 'react';
+import type {
+  ComponentProps,
+  CSSProperties,
+  DragEvent,
+  KeyboardEvent,
+} from 'react';
 
 import { Button } from '@repo/ui/button';
 import { cn } from '@repo/ui/cn';
@@ -105,16 +111,17 @@ export function SourceDetailDialog({
       setIsFlipClosing(false);
     }
   }
+  const isText = source?.kind === 'text';
+  const isEmbedded =
+    source !== undefined && isEmbeddedSite(source, hasDesktopBridge);
   // A text sheet and a live page fill the viewer, so the whole element flies.
-  const fillsViewer =
-    source !== undefined &&
-    (source.kind === 'text' || isEmbeddedSite(source, hasDesktopBridge));
+  const fillsViewer = isText || isEmbedded;
   const aspectRatio = source?.font
     ? FONT_CARD_RATIO
     : !fillsViewer && source?.width && source.height
       ? source.width / source.height
       : null;
-  const flipAnchor = source?.kind === 'text' ? 'top' : 'center';
+  const flipAnchor = isText ? 'top' : 'center';
 
   // Only the source shown first after opening flies from its card; arrow keys
   // swap sources without it. A layout effect, so the media never paints at
@@ -146,8 +153,6 @@ export function SourceDetailDialog({
   }, [isDialogOpen, media, opening, source?.id, aspectRatio, flipAnchor]);
 
   if (source === undefined) return null;
-  const isEmbedded = isEmbeddedSite(source, hasDesktopBridge);
-  const isText = source.kind === 'text';
   // A font has no file to replace, so the same button and drop add styles.
   const replaceLabel = source.font
     ? 'Add styles'
@@ -156,6 +161,7 @@ export function SourceDetailDialog({
       : source.storageKey
         ? 'Replace thumbnail'
         : 'Add thumbnail';
+  const canEdit = isText && editor.draft === null;
   const dropLabel = isText
     ? 'Drop a thumbnail or a new text'
     : `Drop to ${replaceLabel.toLowerCase()}`;
@@ -176,9 +182,12 @@ export function SourceDetailDialog({
     setPendingLeave(null);
   }
 
+  function goTo(id: string) {
+    guardLeave(() => onActiveIdChange(id));
+  }
+
   function handleKeyDown(event: KeyboardEvent) {
-    if (view.source === undefined || isEditablePasteTarget(event.target))
-      return;
+    if (!isDialogOpen || isEditablePasteTarget(event.target)) return;
 
     const targetId =
       event.key === 'ArrowLeft'
@@ -188,12 +197,12 @@ export function SourceDetailDialog({
           : undefined;
 
     if (targetId !== undefined) {
-      guardLeave(() => onActiveIdChange(targetId));
+      goTo(targetId);
       return;
     }
 
     const isPlainKey = !event.metaKey && !event.ctrlKey && !event.altKey;
-    if (event.key === 'e' && isPlainKey && isText && editor.draft === null) {
+    if (event.key === 'e' && isPlainKey && canEdit) {
       event.preventDefault();
       editor.start();
     }
@@ -257,17 +266,9 @@ export function SourceDetailDialog({
           <SourceDetailToolbar
             position={view.index + 1}
             total={sources.length}
-            onPrevious={
-              previousId
-                ? () => guardLeave(() => onActiveIdChange(previousId))
-                : undefined
-            }
-            onNext={
-              nextId
-                ? () => guardLeave(() => onActiveIdChange(nextId))
-                : undefined
-            }
-            onEdit={isText && editor.draft === null ? editor.start : undefined}
+            onPrevious={previousId ? () => goTo(previousId) : undefined}
+            onNext={nextId ? () => goTo(nextId) : undefined}
+            onEdit={canEdit ? editor.start : undefined}
             onReplace={replace.open}
             replaceLabel={replaceLabel}
             isReplacing={replace.isBusy}
@@ -417,104 +418,82 @@ function SourceDetailToolbar({
       className="flex h-12 shrink-0 items-center px-edge text-bg *:pointer-events-auto"
     >
       <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className={TOOLBAR_BUTTON}
+        <SourceDetailToolbarButton
+          icon={ArrowLeft01Icon}
           aria-label="Previous source"
           disabled={!onPrevious}
           onClick={onPrevious}
-        >
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={1.5} />
-        </Button>
+        />
         <span className="t-b-4 tabular-nums">
           {position} / {total}
         </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className={TOOLBAR_BUTTON}
+        <SourceDetailToolbarButton
+          icon={ArrowRight01Icon}
           aria-label="Next source"
           disabled={!onNext}
           onClick={onNext}
-        >
-          <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={1.5} />
-        </Button>
+        />
       </div>
 
       <div className="ml-auto flex items-center gap-2">
         {onEdit && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={TOOLBAR_BUTTON}
+          <SourceDetailToolbarButton
+            icon={PencilEdit02Icon}
             aria-label="Edit text"
             title="Edit text (E)"
             onClick={onEdit}
-          >
-            <HugeiconsIcon
-              icon={PencilEdit02Icon}
-              size={18}
-              strokeWidth={1.5}
-            />
-          </Button>
+          />
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className={TOOLBAR_BUTTON}
+        <SourceDetailToolbarButton
+          icon={ImageUpload01Icon}
           aria-label={replaceLabel}
           title={replaceLabel}
           disabled={isReplacing}
           onClick={onReplace}
-        >
-          <HugeiconsIcon icon={ImageUpload01Icon} size={18} strokeWidth={1.5} />
-        </Button>
+        />
         {onDownload && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={TOOLBAR_BUTTON}
+          <SourceDetailToolbarButton
+            icon={Download01Icon}
             aria-label="Download"
             onClick={onDownload}
-          >
-            <HugeiconsIcon icon={Download01Icon} size={18} strokeWidth={1.5} />
-          </Button>
+          />
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className={TOOLBAR_BUTTON}
+        <SourceDetailToolbarButton
+          icon={Delete02Icon}
           aria-label="Delete"
           disabled={isDeleting}
           onClick={onDelete}
-        >
-          <HugeiconsIcon icon={Delete02Icon} size={18} strokeWidth={1.5} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
+        />
+        <SourceDetailToolbarButton
+          icon={SidebarRightIcon}
           aria-label={isPanelOpen ? 'Hide details' : 'Show details'}
           aria-expanded={isPanelOpen}
-          className={TOOLBAR_BUTTON}
           onClick={onTogglePanel}
-        >
-          <HugeiconsIcon icon={SidebarRightIcon} size={18} strokeWidth={1.5} />
-        </Button>
+        />
         <DialogClose
           render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Close"
-              className={TOOLBAR_BUTTON}
-            />
+            <SourceDetailToolbarButton icon={Cancel01Icon} aria-label="Close" />
           }
-        >
-          <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={1.5} />
-        </DialogClose>
+        />
       </div>
     </header>
+  );
+}
+
+// *** SourceDetailToolbarButton ***
+function SourceDetailToolbarButton({
+  icon,
+  ...props
+}: ComponentProps<typeof Button> & { icon: IconSvgElement }) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className={TOOLBAR_BUTTON}
+      {...props}
+    >
+      <HugeiconsIcon icon={icon} size={18} strokeWidth={1.5} />
+    </Button>
   );
 }
 
@@ -562,15 +541,16 @@ function SourceDetailViewer({
 
   if (source.kind === 'website' && source.site) {
     const embed = source.site.embed;
-    const isTweet = embed.mode !== 'none' && isTweetEmbed(embed.src);
+    const isLive = embed.mode !== 'none';
+    const isTweet = isLive && isTweetEmbed(embed.src);
     return (
       <div className="pointer-events-none flex min-h-0 min-w-0 flex-1 flex-col">
         <div
           // A live page or an empty frame flies as a whole; a picture flies on its own.
-          ref={embed.mode !== 'none' || !objectUrl ? mediaRef : undefined}
+          ref={isLive || !objectUrl ? mediaRef : undefined}
           className="pointer-events-auto relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md bg-bg/10"
         >
-          {embed.mode !== 'none' && objectUrl && (
+          {isLive && objectUrl && (
             // The thumbnail stands in while the page loads, so the flight carries a picture.
             <SourceDetailMedia
               src={objectUrl}
@@ -582,13 +562,13 @@ function SourceDetailViewer({
               )}
             />
           )}
-          {embed.mode !== 'none' && !isEmbedLoaded && (
+          {isLive && !isEmbedLoaded && (
             <SourceDetailSpinner
               label={`Loading ${source.name}`}
               className="absolute inset-0 m-auto"
             />
           )}
-          {embed.mode !== 'none' ? (
+          {isLive ? (
             <iframe
               onLoad={() => setIsEmbedLoaded(true)}
               src={embed.src}

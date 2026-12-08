@@ -21,7 +21,7 @@ import { TEXT_FILE_ACCEPT } from './text-source';
 
 export const SOURCE_SEARCH_KEY = 'source';
 
-export type SourceDetailView = {
+type SourceDetailView = {
   index: number;
   source: Source | undefined;
   previous: Source | undefined;
@@ -105,16 +105,7 @@ export const EMPTY_SELECTION_STATE: SelectionState = {
   rangeTargetId: null,
 };
 
-export type SourceSelection = {
-  selectedSources: Source[];
-  isSelectionMode: boolean;
-  isSelected: (id: string) => boolean;
-  toggle: (id: string, options: ToggleSelectOptions) => void;
-  selectAll: () => void;
-  clear: () => void;
-};
-
-export function useSourceSelection(sources: Source[]): SourceSelection {
+export function useSourceSelection(sources: Source[]) {
   const [state, setState] = useState<SelectionState>(EMPTY_SELECTION_STATE);
 
   const selectedIds = getSelectedIds(state, sources);
@@ -150,7 +141,7 @@ export function useSourceSelection(sources: Source[]): SourceSelection {
   return {
     selectedSources,
     isSelectionMode,
-    isSelected: (id) => selectedIds.has(id),
+    isSelected: (id: string) => selectedIds.has(id),
     toggle,
     selectAll,
     clear,
@@ -199,6 +190,7 @@ export function getSelectedIds(
   ]);
 }
 
+// *** getRangeIds ***
 function getRangeIds(
   sources: Source[],
   anchorId: string | null,
@@ -247,18 +239,17 @@ type FieldEdit = {
 
 export function useSourceField(source: Source, field: TextField) {
   const saved = source[field] ?? '';
-  const [edit, setEdit] = useState<FieldEdit>(() => ({
+  const fresh: FieldEdit = {
     sourceId: source.id,
     saved,
     draft: saved,
     error: null,
-  }));
+  };
+  const [edit, setEdit] = useState(fresh);
   const updateSourceMutation = useUpdateSource();
 
   const current =
-    edit.sourceId === source.id && edit.saved === saved
-      ? edit
-      : { sourceId: source.id, saved, draft: saved, error: null };
+    edit.sourceId === source.id && edit.saved === saved ? edit : fresh;
 
   function setDraft(draft: string) {
     setEdit({ ...current, draft });
