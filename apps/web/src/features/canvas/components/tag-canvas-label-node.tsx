@@ -19,10 +19,11 @@ export function TagCanvasLabel({ data }: NodeProps<TagCanvasLabelNode>) {
         data.isDimmed && 'opacity-50',
       )}
     >
+      {/* React Flow turns pointer events off here, and the title must still show a cut-off name on hover. */}
       <span
         title={data.text}
         className={cn(
-          'max-w-[92%] truncate rounded-full bg-bg/85 text-fg backdrop-blur-xs',
+          'pointer-events-auto max-w-[92%] truncate rounded-full bg-bg/85 text-fg backdrop-blur-xs',
           isGroup ? 'px-3 py-1.5 t-l-1' : 'px-2 py-0.5 t-l-4',
         )}
       >

@@ -180,6 +180,16 @@ describe('layoutTagCanvas', () => {
     );
   });
 
+  it('lays out a group with hundreds of tags', () => {
+    const sources = Array.from({ length: 500 }, (_, index) =>
+      withTags(`source-${index}`, [`tag-${index}`]),
+    );
+
+    const layout = layoutTagCanvas(sources);
+
+    expect(labels(layout, 'tag')).toHaveLength(500);
+  });
+
   it('keeps every card id and node id unique', () => {
     const layout = layoutTagCanvas(MIXED_LIBRARY);
     const ids = layout.nodes.map((node) => node.id);

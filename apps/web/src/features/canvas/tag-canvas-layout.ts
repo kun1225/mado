@@ -180,15 +180,19 @@ function ringAngles(radii: number[]): number[] {
 function ringRadius(radii: number[], angles: number[]): number {
   const clearHub =
     TAG_CANVAS_GROUP_LABEL_SIZE / 2 + Math.max(...radii) + CLUSTER_GAP;
-  const clearPairs = radii.flatMap((radius, i) =>
-    radii.slice(i + 1).map((other, offset) => {
-      const apart = Math.abs(angles[i] - angles[i + 1 + offset]);
-      const angle = Math.min(apart, 2 * Math.PI - apart);
-      return (radius + other + CLUSTER_GAP) / (2 * Math.sin(angle / 2));
-    }),
-  );
 
-  return Math.max(clearHub, ...clearPairs);
+  // Why a running max: a group with hundreds of tags has too many pairs to spread into Math.max.
+  return radii.reduce(
+    (largest, radius, i) =>
+      radii.slice(i + 1).reduce((pairLargest, other, offset) => {
+        const apart = Math.abs(angles[i] - angles[i + 1 + offset]);
+        const angle = Math.min(apart, 2 * Math.PI - apart);
+        const needed =
+          (radius + other + CLUSTER_GAP) / (2 * Math.sin(angle / 2));
+        return Math.max(pairLargest, needed);
+      }, largest),
+    clearHub,
+  );
 }
 
 // *** placeGroupsInRows ***
