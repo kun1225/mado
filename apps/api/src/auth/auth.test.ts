@@ -639,7 +639,11 @@ describe('auth configuration', () => {
   });
 
   it('requires Google credentials without printing them', () => {
-    const env = { ...validEnv(), GOOGLE_CLIENT_SECRET: undefined };
+    const env = {
+      ...validEnv(),
+      FLAG_AUTH_GOOGLE: 'true',
+      GOOGLE_CLIENT_SECRET: undefined,
+    };
     expect(() => readAuthConfig(env)).toThrow('GOOGLE_CLIENT_SECRET');
     expect(() => readAuthConfig(env)).not.toThrow('do-not-print-me');
   });
