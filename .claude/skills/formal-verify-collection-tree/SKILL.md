@@ -15,7 +15,7 @@ description: Checks, for every case up to 4 collections, that importing a librar
 From the repo root:
 
 ```bash
-pnpm --filter web exec vitest run --dir ../../.claude/skills/formal-verify-collection-tree
+pnpm --filter web exec vitest run --config vitest.verify.config.ts collection-tree
 ```
 
 It takes about 1 second. It needs nothing new: it uses the web app's own `vitest` and the real `buildImportPlan` and `collectBranchIds`, with no copy of them. The Node version warning (wants 24) is harmless.
