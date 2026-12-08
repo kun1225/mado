@@ -78,6 +78,7 @@ Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers t
 - `<topic>` is what the file is about, usually the domain's noun. When a domain has two files with one role, the topic tells them apart: `sync.store.ts` and `sync-file.store.ts`.
 - A test sits next to its file and adds `.test`: `source.actions.test.ts`.
 - React components use `.tsx` and no role.
+- `pnpm lint` checks these names (see Checks).
 
 ## Adding a Feature
 
@@ -89,6 +90,8 @@ Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers t
 6. Update the domain map in `apps/web/ARCHITECTURE.md` when the feature depends on another domain.
 7. Run the checks below.
 
+The `/add-feature` skill (`.claude/skills/add-feature/`) walks an agent through these steps.
+
 ## Checks
 
 ```sh
@@ -96,7 +99,20 @@ pnpm check-types
 pnpm lint
 pnpm --filter web test
 pnpm --filter api test
+pnpm --filter @repo/eslint-config test
 ```
+
+`pnpm lint` checks these conventions, so a break fails the lint, not the review. The rules live in `packages/eslint-config/conventions.js`.
+
+| Rule                                                                                        | Where                                 | ESLint rule                     |
+| ------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------- |
+| File names: kebab-case, and only the roles in "File Names" after a dot                      | `apps/web/src`, `apps/api/src`        | `conventions/file-name`         |
+| A domain imports only the domains it has an arrow to in the domain map of `ARCHITECTURE.md` | `apps/web/src/features`, except tests | `conventions/import-boundaries` |
+| `features/`, `components/` and `hooks/` never import `routes/`; `hooks/` imports no feature | `apps/web/src`                        | `conventions/import-boundaries` |
+| `*.actions.ts` never imports React, React Query or a `.hooks` file                          | `apps/web/src`                        | `no-restricted-imports`         |
+| `packages/ui` never imports app code                                                        | `packages/ui/src`                     | `no-restricted-imports`         |
+
+Generated files (`routeTree.gen.ts`) are exempt, and route files may use TanStack Router names (`__root.tsx`, `$collectionId.tsx`). In `apps/api` and `packages/ui`, ESLint checks only these rules on TypeScript; the base rules still run on JavaScript only.
 
 ## Code Organization
 

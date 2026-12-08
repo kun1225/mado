@@ -6,7 +6,12 @@
   "exports": {
     "./base": "./base.js",
     "./import-sort": "./import-sort.js",
-    "./react-internal": "./react-internal.js"
+    "./react-internal": "./react-internal.js",
+    "./conventions": "./conventions.js",
+    "./typescript-checks": "./typescript-checks.js"
+  },
+  "scripts": {
+    "test": "node --test"
   },
   "devDependencies": {
     "@babel/core": "8.0.1",

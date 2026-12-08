@@ -7,7 +7,7 @@
     "dev": "tsx watch --env-file-if-exists=.env --env-file-if-exists=../../.env.local src/server.ts",
     "build": "tsc --rootDir . --outDir dist",
     "start": "node --env-file-if-exists=.env --env-file-if-exists=../../.env.local dist/src/server.js",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
