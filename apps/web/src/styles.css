@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '@repo/ui/styles.css';
 @import 'lenis/dist/lenis.css';
+/* Structure only. The look comes from the app tokens below, not React Flow's theme. */
+@import '@xyflow/react/dist/base.css';
 
 @source '../../../packages/ui/src';
 
@@ -118,4 +120,20 @@ body {
   .scroll-fade-x[data-scroll-end] {
     --scroll-fade-end: 0px;
   }
+}
+
+/* The tag canvas: thin lines in the border color, on the page background. */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--color-muted-fg);
+  --xy-edge-stroke-width: 1;
+  --xy-attribution-background-color: transparent;
+}
+
+.react-flow__edge-path {
+  opacity: 0.5;
+}
+
+.react-flow__attribution a {
+  color: var(--color-muted-fg);
 }

@@ -59,7 +59,7 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 ### Colors
 
 - In the **Color palette** section after the URL, up to 5 swatches show the main colors of the source's media (an image, a video's frame at 0.5 s, or a website's or text's thumbnail). Most used first. Clicking one copies its hex, like `#1f2a44`, with a "Copied" toast.
-- Worked out on the device the first time the panel shows a source with no `palette`, then saved on the record. One code path covers new and old sources. Replacing the file clears `palette`, so the next view works it out again.
+- Worked out on the device the first time the panel shows a source with no `palette`, or in the background on the tag canvas (see `canvas.spec.md`), then saved on the record. One code path covers new and old sources. Replacing the file clears `palette`, so the next view works it out again.
 - How: draw the media at 64×64, skip see-through pixels, count colors in buckets of 16 levels per channel, fold each bucket into a bigger one that looks the same, drop colors under 2% of the image, keep 5 (`source-palette.ts`). Counting, not splitting, so an exact color keeps all its pixels and no in-between color is made up.
 - The save checks that the file is still the same one, so a slow read can't put the old file's colors on a replaced file.
 - If it fails (a broken file, no `OffscreenCanvas`), there is no row and the next view tries again.
@@ -183,7 +183,7 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 - A single tag can't be renamed or deleted across the library. Only its group can change (Settings → Tags).
 - Settings → Tags has no search box, so a long tag list means scrolling.
 - Phones can drag tags, but a swipe that starts on a tag name drags instead of scrolling the list.
-- Colors are not used anywhere else yet: no filter by color, no palette cards.
+- Colors are used only by the tag canvas's label gradients: no filter by color, no palette cards.
 - Search reads names only, not tags.
 - Export keeps `tags` but not `suggestedTags`, so suggestions not yet accepted are lost in an export and import.
 - A rejected suggestion is not remembered, so AI can suggest it again.

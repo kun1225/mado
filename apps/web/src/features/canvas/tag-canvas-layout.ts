@@ -28,7 +28,7 @@ const CARD_HALF_DIAGONAL = (TAG_CANVAS_CARD_SIZE * Math.SQRT2) / 2;
 const CLUSTER_GAP = 48;
 const GROUP_GAP = 200;
 // Wider than tall, like the screen the canvas opens on.
-const ROW_WIDTH_RATIO = 1.6;
+const ROW_WIDTH_RATIO = 2.4;
 const TOP = -Math.PI / 2;
 
 /**
