@@ -6,21 +6,23 @@ import turboPlugin from 'eslint-plugin-turbo';
 
 import { importSortConfig } from './import-sort.js';
 
+export const babelLanguageOptions = {
+  parser: babelParser,
+  parserOptions: {
+    requireConfigFile: false,
+    babelOptions: {
+      presets: ['@babel/preset-typescript'],
+    },
+  },
+};
+
 /** @type {import("eslint").Linter.Config[]} */
 export const config = [
   js.configs.recommended,
   eslintConfigPrettier,
   importSortConfig,
   {
-    languageOptions: {
-      parser: babelParser,
-      parserOptions: {
-        requireConfigFile: false,
-        babelOptions: {
-          presets: ['@babel/preset-typescript'],
-        },
-      },
-    },
+    languageOptions: babelLanguageOptions,
     plugins: {
       turbo: turboPlugin,
     },
