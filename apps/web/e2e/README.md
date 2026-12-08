@@ -38,6 +38,7 @@ Playwright starts its own Vite on port 3299 and stops it at the end. It fails if
 - **D4** The web server gets `VITE_DEV_AUTH_BYPASS=true` and every `VITE_FLAG_*` set to `false`. Variables already in the environment beat `apps/web/.env`, so a local `.env` cannot turn sign-in or sync on. _(AI, 2026-12-08)_
 - **D5** The export test removes `window.showSaveFilePicker` before the page loads. Headless Chromium cannot drive Chrome's "Save as" window, so the test takes the OPFS path that Safari and Firefox use. _(AI, 2026-12-08)_
 - **D6** The export test unzips with the `unzip` command, which macOS and the GitHub Ubuntu runners have, instead of adding a zip library. _(AI, 2026-12-08)_
+- **D7** A `warm-up` setup project opens the library once before the flows, with its own 3-minute timeout. Vite compiles the client on the first visit, and on a busy machine that alone passed one test's 60 seconds. _(AI, 2026-12-08)_
 
 ## Known gaps
 

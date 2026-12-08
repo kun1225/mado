@@ -7,7 +7,7 @@ const BASE_URL = `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
-  // The first request makes Vite compile the whole app, which can take most of a minute.
+  // The warm-up project pays for Vite's first compile, so this is each flow's own time, with room for a busy machine.
   timeout: 60_000,
   expect: { timeout: 15_000 },
   // A flaky test must fail, so it gets fixed instead of hidden.
@@ -19,7 +19,14 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'warm-up', testMatch: 'warm-up.setup.ts' },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['warm-up'],
+    },
+  ],
   webServer: {
     // --strictPort: Vite would otherwise move to the next free port and the tests would miss it.
     command: `node node_modules/vite/bin/vite.js dev --port ${PORT} --strictPort`,
