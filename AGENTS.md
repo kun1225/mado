@@ -90,6 +90,8 @@ Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers t
 6. Update the domain map in `apps/web/ARCHITECTURE.md` when the feature depends on another domain.
 7. Run the checks below.
 
+The `/add-feature` skill (`.claude/skills/add-feature/`) walks an agent through these steps.
+
 ## Checks
 
 ```sh
