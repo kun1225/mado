@@ -56,4 +56,4 @@ The folder has `library.json` at its top (see `export.spec.md`).
 - Importing the same plain folder twice makes copies, since plain files have no ids.
 - iPhone and iPad can't pick a folder.
 - No cancel button.
-- No component tests for the Data tab (the web app has no `@testing-library` yet).
+- No component tests for the Data tab (the web app has no `@testing-library` yet). The E2E test `apps/web/e2e/export-import.e2e.ts` imports an unzipped export into an empty library.

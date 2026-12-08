@@ -34,6 +34,8 @@ hooks/                        React hooks with no domain, named use-<name>.ts
 
 A domain may import another domain. Keep the arrows in the domain map in `apps/web/ARCHITECTURE.md` true.
 
+Browser tests live outside `src`, in `apps/web/e2e/`: one `<flow>.e2e.ts` per user flow, run by Playwright. See `apps/web/e2e/README.md`.
+
 ### API (`apps/api/src`)
 
 ```text
@@ -73,7 +75,7 @@ Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers t
 ## File Names
 
 - Use kebab-case.
-- A dot names the file's role, and a dash is part of the name: `<topic>.<role>.ts`. The roles are `actions`, `hooks`, `route`, `store`, `model`, `type`, `test` and `spec`.
+- A dot names the file's role, and a dash is part of the name: `<topic>.<role>.ts`. The roles are `actions`, `hooks`, `route`, `store`, `model`, `type`, `test`, `e2e` and `spec`.
 - A file with no role holds pure logic or helpers: `site-safe-fetch.ts`.
 - `<topic>` is what the file is about, usually the domain's noun. When a domain has two files with one role, the topic tells them apart: `sync.store.ts` and `sync-file.store.ts`.
 - A test sits next to its file and adds `.test`: `source.actions.test.ts`.
@@ -96,7 +98,10 @@ pnpm check-types
 pnpm lint
 pnpm --filter web test
 pnpm --filter api test
+pnpm --filter web e2e
 ```
+
+`e2e` runs the main user flows in headless Chromium against its own Vite on port 3299. The first time, install the browser with `pnpm --filter web exec playwright install chromium`.
 
 ## Code Organization
 
