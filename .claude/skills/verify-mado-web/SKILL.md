@@ -11,6 +11,14 @@ Drive it with **`playwright-cli`**, not Claude in Chrome. A new playwright-cli s
 
 All commands below run from the repo root (or the worktree root; the scripts find their own checkout).
 
+## First: run the E2E suite
+
+```bash
+pnpm --filter web e2e
+```
+
+It drives the main flows (add a source, tags and `?tags=`, collections, search, trash, export and import) in headless Chromium on its own Vite at port 3299, each from an empty library. Run it before driving by hand. When it passes and your change is inside one of those flows, you may only need to drive the new part. When it fails, open the trace it names. See `apps/web/e2e/README.md`.
+
 ## Launch
 
 ```bash

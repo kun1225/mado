@@ -82,4 +82,5 @@ mado-export-2026-10-19.zip
 - Chrome may leave an empty zip in the chosen folder when an export fails. Not checked yet.
 - Very deep nesting can still pass 260 characters on Windows; only each name is capped.
 - On Safari and Firefox, the zip takes disk space twice: once in OPFS, once in Downloads. The OPFS copy stays until an export at least an hour later.
+- The E2E test cannot drive Chrome's "Save as" window, so it removes `showSaveFilePicker` and takes the OPFS path. The picker path is checked by hand only.
 - Import reads an unzipped folder only, not the `.zip` itself (see `import.spec.md`).
