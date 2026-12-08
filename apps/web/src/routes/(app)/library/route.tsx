@@ -1,4 +1,8 @@
-import { Image01FreeIcons, TrashFreeIcons } from '@hugeicons/core-free-icons';
+import {
+  CanvasFreeIcons,
+  Image01FreeIcons,
+  TrashFreeIcons,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   createFileRoute,
@@ -25,11 +29,12 @@ export const Route = createFileRoute('/(app)/library')({
 });
 
 const DELETED_TAB = '/library/deleted';
+const CANVAS_TAB = '/library/canvas';
 const ALL_TAB = '/library';
 
 const LIBRARY_ADD_SOURCE = { collectionId: null };
 
-type TabPath = typeof ALL_TAB | typeof DELETED_TAB;
+type TabPath = typeof ALL_TAB | typeof CANVAS_TAB | typeof DELETED_TAB;
 
 function RouteComponent() {
   const navigate = useNavigate();
@@ -37,7 +42,7 @@ function RouteComponent() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const activeTab = pathname.startsWith(DELETED_TAB) ? DELETED_TAB : ALL_TAB;
+  const activeTab = toActiveTab(pathname);
 
   function handleTabChange(value: TabPath) {
     void navigate({ to: value });
@@ -52,6 +57,12 @@ function RouteComponent() {
             icon={<HugeiconsIcon icon={Image01FreeIcons} />}
           >
             All
+          </LiquidTabsTrigger>
+          <LiquidTabsTrigger
+            value={CANVAS_TAB}
+            icon={<HugeiconsIcon icon={CanvasFreeIcons} />}
+          >
+            Canvas
           </LiquidTabsTrigger>
           <LiquidTabsTrigger
             value={DELETED_TAB}
@@ -72,4 +83,11 @@ function RouteComponent() {
       )}
     </main>
   );
+}
+
+// *** toActiveTab ***
+function toActiveTab(pathname: string): TabPath {
+  if (pathname.startsWith(DELETED_TAB)) return DELETED_TAB;
+  if (pathname.startsWith(CANVAS_TAB)) return CANVAS_TAB;
+  return ALL_TAB;
 }

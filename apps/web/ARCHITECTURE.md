@@ -67,7 +67,8 @@ graph LR
   sync -->|is the flag on| flags
   sync -->|skip on desktop| desktop
   sync -->|the user's plan| auth
-  canvas -->|sources on the board, planned| sources
+  canvas -->|tags, palettes, card media, detail dialog| sources
+  canvas -->|theme choice| settings
 ```
 
 `pnpm lint` reads the arrows of this graph and fails when a domain imports a domain it has no arrow to. To add a dependency, add the arrow here and a row or a reason in the table below. Tests are exempt, so a test may wire several domains together.
@@ -89,6 +90,7 @@ graph LR
 | `legal`       | `landing`                                                                                                    | `/privacy` and `/terms` are static pages outside `(app)`, so they skip the session check. They read `LANDING_SITE_ORIGIN` for their canonical links                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `shortcuts`   | none                                                                                                         | Decides what a key press means (one pure function) and holds the list shown in Settings. The action dock (search), the source grid (select all, delete) and the settings dialog (`?`) listen through `useShortcuts`; it reads no data                                                                                                                                                                                                                                                                                                                                                          |
 | `sync`        | `storage`, `sources`, `collections`, `flags`, `desktop`, `auth`                                              | Reads and writes records through `getLibraryStore()` and keeps `SyncState` in the account's `sync` store; a pulled tombstone goes through `hardDeleteSources`, so files go too; reads and writes media files with `readMediaFile` and `writeMediaFile` to move them through R2; refreshes the sources and collections queries through `invalidateAfterSourceChange`; skips the desktop app, whose folder syncs later, and free accounts (`AuthUser.plan`)                                                                                                                                      |
+| `canvas`      | `sources`, `settings`                                                                                        | The tag canvas reads every source through `useAllSources`, groups tags with `countTags` and `groupTagCounts`, works out missing palettes with `readSourcePalette` and `useSaveSourcePalette`, shows thumbnails with `useMediaObjectUrl` and opens `SourceDetailDialog`. It reads the theme choice from `settings` for React Flow's color mode. It stores nothing of its own                                                                                                                                                                                                                    |
 
 **Known coupling:** `collections` and `sources` import each other, in both actions and hooks. It works because nesting rules (`collectBranchIds`) live in `sources`. If this grows, move the shared nesting helpers into `collections` or a small shared module.
 
@@ -172,6 +174,21 @@ Filter menu → useSourceTagFilter → ?tags=a,b in the URL
   → SourceGrid gets the filtered list, so the detail dialog's prev/next follow it
 detail panel shows a source with no palette → readMediaFile → computePalette (source-palette.ts, mediabunny for a video frame)
   → saveSourcePalette (skipped if storageKey changed meanwhile)      replacing the file clears palette
+```
+
+### Tag canvas
+
+```text
+/library/canvas → TagCanvas → useTagCanvas
+  → useAllSources → keep sources with tags
+  → layoutTagCanvas (pure, ids and tags only)       groupTagCounts(countTags) → a hub per group
+      → each tag: cards in rings around it (6, 12), first 12 by id, then "+N"
+      → tags on a ring around their hub, sized so no circle touches another → groups in rows
+  → withGradients: toLabelGradient(the palettes of each label's sources)   repaints, never moves
+  → <ReactFlow> no drag, no select; nodeOrigin at the center; hidden center handles for the lines
+useFillMissingPalettes(tagged sources): one at a time → readSourcePalette → useSaveSourcePalette
+  → sources refetch → the next missing one; unmount stops it
+card click → useSourceDetail ?source=id → SourceDetailDialog   ·   "+N" → /library?tags=<tag>
 ```
 
 ### Replace a source's file

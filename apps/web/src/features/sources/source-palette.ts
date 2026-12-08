@@ -1,6 +1,8 @@
 import { ALL_FORMATS, BlobSource, CanvasSink, Input } from 'mediabunny';
 
+import type { Source } from './source.type';
 import { isVideoMimeType } from './source.type';
+import { readMediaFile } from './source-media';
 import type {
   SourcePaletteColor,
   SourcePaletteRgb,
@@ -17,6 +19,19 @@ const MIN_COLOR_DISTANCE = 32;
 // Smaller than this is edge blur or noise, not a color of the image.
 const MIN_SHARE = 0.02;
 const MIN_ALPHA = 128;
+
+/** The palette of a saved source's media. One path for the detail panel and the canvas. */
+export async function readSourcePalette({
+  storageKey,
+  fileName,
+  mimeType,
+}: Pick<Source, 'fileName' | 'mimeType'> & {
+  storageKey: string;
+}): Promise<string[]> {
+  const stored = await readMediaFile(storageKey);
+  // OPFS keeps neither name nor type, and the palette needs the type to spot a video.
+  return computePalette(new File([stored], fileName, { type: mimeType }));
+}
 
 /** The main colors of an image or a video's first moments, most used first, as `#rrggbb`. */
 export async function computePalette(file: File): Promise<string[]> {
