@@ -1,3 +1,4 @@
+import { relations } from 'drizzle-orm';
 import {
   bigint,
   boolean,
@@ -69,6 +70,21 @@ export const account = pgTable(
   },
   (table) => [index('account_user_id_idx').on(table.userId)],
 );
+
+// Better Auth reads a session with its user in one query (`advanced.database.joins`),
+// and the Drizzle adapter builds that join from these relations.
+export const userRelations = relations(user, ({ many }) => ({
+  sessions: many(session),
+  accounts: many(account),
+}));
+
+export const sessionRelations = relations(session, ({ one }) => ({
+  user: one(user, { fields: [session.userId], references: [user.id] }),
+}));
+
+export const accountRelations = relations(account, ({ one }) => ({
+  user: one(user, { fields: [account.userId], references: [user.id] }),
+}));
 
 export const verification = pgTable(
   'verification',

@@ -117,9 +117,15 @@ export function createAuth({ database, config, mailer }: AuthDependencies) {
         '/request-password-reset': { window: 60, max: 3 },
         '/send-verification-email': { window: 60, max: 3 },
         '/sign-in/social': { window: 60, max: 10 },
+        // Every page load reads the session. Counting it cost two database
+        // round trips each time, and a guessed session token is not a risk.
+        '/get-session': false,
       },
     },
     advanced: {
+      // One query for a session and its user instead of two. Every sync request
+      // checks the session, and each query crosses to the database's region.
+      database: { joins: true },
       useSecureCookies: config.production,
       disableOriginCheck: false,
       disableCSRFCheck: false,

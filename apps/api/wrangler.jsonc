@@ -7,6 +7,10 @@
   // Why: pg, better-auth and node:net need Node APIs, and this also fills process.env.
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Every request makes several database queries in a row, and Postgres is in
+  // one region. Run the Worker near the database, so only the one request
+  // crosses the distance, not each query.
+  "placement": { "mode": "smart" },
   "workers_dev": false,
   // Same origin as the web app, so the auth cookie stays first-party.
   "routes": [

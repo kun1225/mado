@@ -360,6 +360,24 @@ describe('authentication integration', () => {
     expect(result!.headers.get('x-retry-after')).toBeTruthy();
   });
 
+  it('reads a session with its user in one query, and get-session skips the rate limiter', async () => {
+    const cookie = await verifiedAccount('one-query@example.com');
+    const query = vi.spyOn(postgres, 'query');
+
+    const session = await auth.api.getSession({
+      headers: new Headers({ cookie }),
+    });
+    expect(session?.user.email).toBe('one-query@example.com');
+    expect(query).toHaveBeenCalledTimes(1);
+
+    query.mockClear();
+    expect(await sessionUser(cookie)).toMatchObject({
+      email: 'one-query@example.com',
+    });
+    expect(query).toHaveBeenCalledTimes(1);
+    query.mockRestore();
+  });
+
   it('uses secure session cookies in production', async () => {
     const email = 'secure@example.com';
     await verifiedAccount(email);

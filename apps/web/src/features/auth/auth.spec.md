@@ -41,6 +41,8 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - **2026-11 — The session is cached in React Query for the page's life.** The settings panel lives in the URL, so every open and tab click re-ran `beforeLoad`, and a slow `get-session` froze the panel. Sign-in and sign-out reload the page, and `SignedInGuard` catches a switch in another tab, so a page-long cache misses nothing. _(AI, 2026-11-30)_
 - **2026-11 — The API checks a renamed name in a Better Auth `user.update.before` hook.** Better Auth saves any name `update-user` sends, so the client check alone could be skipped. _(AI, 2026-11-30)_
 - **2026-12 — The plan is one `plan` column on `user`, a Better Auth additional field with `input: false`.** One column is enough to gate sync now, and a payment webhook can set it later without changing the code that reads it. `input: false` keeps the plan out of every request a user can send. There is no admin role yet, because nothing only an admin can do exists. _(AI, 2026-12-06)_
+- **2026-12 — A session is read with its user in one query** (`advanced.database.joins`, with Drizzle relations in `auth.model.ts`). Every sync request checks the session, and the database is in one region, so each extra query added about 230 ms. _(AI, 2026-12-09)_
+- **2026-12 — `get-session` is not rate limited.** It runs on every page load, and the database-backed limiter added a read and a write each time. It sends no email and a session token can't be guessed, so a limit protects nothing there. _(AI, 2026-12-09)_
 - **2026-10 — In development, the app runs as a guest by default** (`VITE_DEV_AUTH_BYPASS`), so it works without the auth API. Set it to `false` to test real login. It can never be on in production.
 
 ## Known gaps
