@@ -3,8 +3,8 @@ import type { AuthConfig } from './auth/auth.type.js';
 import type { createDatabase } from './database/database.js';
 import { createFeedbackStore } from './feedback/feedback.store.js';
 import { readFlags } from './flags/flags.js';
-import type { SyncFiles } from './sync/sync.type.js';
 import { createSyncStore } from './sync/sync.store.js';
+import type { SyncFiles } from './sync/sync.type.js';
 
 type Database = ReturnType<typeof createDatabase>['db'];
 

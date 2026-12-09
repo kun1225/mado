@@ -117,7 +117,7 @@ pnpm --filter web e2e
 | `*.actions.ts` never imports React, React Query or a `.hooks` file                          | `apps/web/src`                        | `no-restricted-imports`         |
 | `packages/ui` never imports app code                                                        | `packages/ui/src`                     | `no-restricted-imports`         |
 
-Generated files (`routeTree.gen.ts`) are exempt, and route files may use TanStack Router names (`__root.tsx`, `$collectionId.tsx`). In `apps/api` and `packages/ui`, ESLint checks only these rules on TypeScript; the base rules still run on JavaScript only.
+Generated files (`routeTree.gen.ts`) are exempt, and route files may use TanStack Router names (`__root.tsx`, `$collectionId.tsx`). In `apps/api` and `packages/ui`, ESLint parses TypeScript with `typescript-eslint` and runs the base rules, import sorting and, in `packages/ui`, the React hooks rules on it, next to these rules.
 
 CI (`.github/workflows/ci.yml`) runs these checks on every push and pull request. Tests need no secrets and no local `.env`.
 

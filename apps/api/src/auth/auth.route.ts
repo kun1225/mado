@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 
 import type { AppGetClientIp } from '../app.type.js';
+
 import type { AuthInstance } from './auth.type.js';
 
 const CLIENT_IP_HEADER = 'x-mado-client-ip';

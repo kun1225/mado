@@ -1,6 +1,6 @@
-import type { RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { animate, useReducedMotion } from 'motion/react';
+import type { RefObject } from 'react';
 
 import { eases } from './motion';
 

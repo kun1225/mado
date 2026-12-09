@@ -1,4 +1,5 @@
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
+
 import { cn } from './cn';
 
 const createTooltipHandle = TooltipPrimitive.createHandle;
@@ -100,7 +101,7 @@ function TooltipContent({
 export {
   createTooltipHandle,
   Tooltip,
-  TooltipTrigger,
   TooltipContent,
   TooltipProvider,
+  TooltipTrigger,
 };

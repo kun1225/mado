@@ -1,11 +1,11 @@
-import type { ComponentProps } from 'react';
 import { useRef } from 'react';
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Command as CommandPrimitive, useCommandState } from 'cmdk';
-import { cn } from './cn';
+import type { ComponentProps } from 'react';
 
 import { useClipHighlight } from './clip-highlight';
+import { cn } from './cn';
 
 function Command({
   className,

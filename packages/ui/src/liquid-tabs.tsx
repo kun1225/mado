@@ -1,29 +1,30 @@
 'use client';
 
-import { Tabs as Primitive } from '@base-ui/react/tabs';
-import { eases, springs } from './motion';
-import { cn } from './cn';
 import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type HTMLMotionProps,
-  type MotionValue,
-} from 'motion/react';
-import {
+  type ComponentProps,
   createContext,
+  type ReactNode,
+  type Ref,
   use,
   useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type ComponentProps,
-  type ReactNode,
-  type Ref,
 } from 'react';
+import { Tabs as Primitive } from '@base-ui/react/tabs';
+import {
+  animate,
+  type HTMLMotionProps,
+  motion,
+  type MotionValue,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'motion/react';
+
+import { cn } from './cn';
+import { eases, springs } from './motion';
 
 const LEAD = { type: 'spring', visualDuration: 0.2, bounce: 0.16 } as const;
 const TRAIL = { type: 'spring', visualDuration: 0.4, bounce: 0.32 } as const;
@@ -82,7 +83,6 @@ function LiquidTabs({
   const left = useMotionValue(0);
   const right = useMotionValue(0);
   const placed = useRef(false);
-  const [isPlaced, setIsPlaced] = useState(false);
   const reduced = useReducedMotion() ?? false;
 
   // Switching tabs turns one off and one on in the same commit,
@@ -114,7 +114,6 @@ function LiquidTabs({
 
     settle(placed.current && !reduced);
     placed.current = true;
-    setIsPlaced(true);
 
     // ResizeObserver fires once right away with the size we just measured.
     // Skipping it keeps the stretch from being cut short.
@@ -140,7 +139,8 @@ function LiquidTabs({
     <LiquidRootContext value={context}>
       <Primitive.Root
         data-slot="liquid-tabs"
-        data-placed={isPlaced ? '' : undefined}
+        // The layout effect above moves the pill in this same commit, before paint.
+        data-placed={activeElement ? '' : undefined}
         orientation="horizontal"
         className={cn('group/liquid isolate flex flex-col gap-2', className)}
         {...props}
@@ -308,7 +308,9 @@ function LiquidTabSurface({
 
   // Base UI re-registers the item when the ref changes, so the callback must stay the same.
   const forwarded = useRef<Ref<HTMLButtonElement> | undefined>(ref);
-  forwarded.current = ref;
+  useLayoutEffect(() => {
+    forwarded.current = ref;
+  });
   const setRef = useCallback((element: HTMLButtonElement | null) => {
     elementRef.current = element;
     const next = forwarded.current;

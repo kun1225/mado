@@ -1,10 +1,10 @@
 'use client';
 
-import { AlertDialog as Primitive } from '@base-ui/react/alert-dialog';
-import { cn } from './cn';
 import * as React from 'react';
+import { AlertDialog as Primitive } from '@base-ui/react/alert-dialog';
 
 import { Button } from './button';
+import { cn } from './cn';
 
 function AlertDialog(props: Primitive.Root.Props) {
   return <Primitive.Root data-slot="alert-dialog" {...props} />;

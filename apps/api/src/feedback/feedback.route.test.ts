@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createApp } from '../app.js';
+
 import type { FeedbackEntry } from './feedback.type.js';
 
 const IP = '192.0.2.1';

@@ -1,18 +1,19 @@
 'use client';
 
-import { Accordion as Primitive } from '@base-ui/react/accordion';
-import { PlusSignIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { motion, type HTMLMotionProps } from 'motion/react';
 import {
+  type ComponentProps,
   createContext,
   use,
   useCallback,
   useLayoutEffect,
   useMemo,
   useState,
-  type ComponentProps,
 } from 'react';
+import { Accordion as Primitive } from '@base-ui/react/accordion';
+import { PlusSignIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { type HTMLMotionProps, motion } from 'motion/react';
+
 import { cn } from './cn';
 import { springs } from './motion';
 
@@ -318,6 +319,6 @@ function MorphAccordionPanel({
 export {
   MorphAccordion,
   MorphAccordionItem,
-  MorphAccordionTrigger,
   MorphAccordionPanel,
+  MorphAccordionTrigger,
 };

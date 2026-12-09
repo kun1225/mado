@@ -2,13 +2,14 @@ import { type Context, Hono } from 'hono';
 import { z } from 'zod';
 
 import { readJsonBody } from '../json-body.js';
-import { toObjectKey } from './sync-r2.js';
+
 import type {
   SyncFiles,
   SyncKind,
   SyncReadUser,
   SyncStore,
 } from './sync.type.js';
+import { toObjectKey } from './sync-r2.js';
 
 const ACCOUNT_HEADER = 'x-mado-account';
 const PAGE_SIZE = 500;

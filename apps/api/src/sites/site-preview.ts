@@ -1,12 +1,6 @@
 import * as cheerio from 'cheerio';
 
 import { getFramePolicy } from './site-frame-policy.js';
-import {
-  fetchSiteJson,
-  isRejectedUrlError,
-  safeFetch,
-  SafeFetchError,
-} from './site-safe-fetch.js';
 import type {
   SitePreview,
   SitePreviewDependencies,
@@ -15,6 +9,12 @@ import type {
   SitePreviewHtmlMetadata,
   SitePreviewVideo,
 } from './site-preview.type.js';
+import {
+  fetchSiteJson,
+  isRejectedUrlError,
+  safeFetch,
+  SafeFetchError,
+} from './site-safe-fetch.js';
 import { getXPostId, getXPostVideo } from './x-post.js';
 
 export async function getSitePreview(
@@ -145,7 +145,7 @@ function youtube(url: URL): string | null {
   const host = stripWww(url.hostname);
   const [, first, second] = url.pathname.split('/');
 
-  let id: string | null | undefined = null;
+  let id: string | null | undefined;
   if (host === 'youtu.be') id = first;
   else if (host === 'youtube.com') {
     id =

@@ -1,7 +1,6 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 
 import { libraryRecord } from './sync.model.js';
-import { trackFileUse } from './sync-file.store.js';
 import type {
   SyncAnchor,
   SyncChange,
@@ -10,6 +9,7 @@ import type {
   SyncRecord,
   SyncStore,
 } from './sync.type.js';
+import { trackFileUse } from './sync-file.store.js';
 
 const RECORD_COLUMNS = {
   id: libraryRecord.id,

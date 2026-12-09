@@ -1,6 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { brotliCompressSync, deflateSync, gzipSync } from 'node:zlib';
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { getFramePolicy } from './site-frame-policy.js';
@@ -9,13 +10,13 @@ import {
   getSitePreview,
   readHtmlMetadata,
 } from './site-preview.js';
+import type { SitePreviewFetchedPage } from './site-preview.type.js';
 import {
   fetchSiteImage,
   isPrivateAddress,
   safeFetch,
   SafeFetchError,
 } from './site-safe-fetch.js';
-import type { SitePreviewFetchedPage } from './site-preview.type.js';
 
 const APP = 'https://mado.app';
 

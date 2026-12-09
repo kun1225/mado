@@ -11,6 +11,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { user } from '../auth/auth.model.js';
+
 import type { SyncKind, SyncRecordData } from './sync.type.js';
 
 // One sequence for every user: a version only has to grow, not be dense.

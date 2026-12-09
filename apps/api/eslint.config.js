@@ -1,7 +1,11 @@
 import { config } from '@repo/eslint-config/base';
-import { withTypeScriptChecks } from '@repo/eslint-config/typescript-checks';
+import { conventionsPlugin } from '@repo/eslint-config/conventions';
 
-export default withTypeScriptChecks(config, {
-  files: ['src/**/*.ts'],
-  rules: { 'conventions/file-name': 'error' },
-});
+export default [
+  ...config,
+  {
+    files: ['src/**/*.ts'],
+    plugins: { conventions: conventionsPlugin },
+    rules: { 'conventions/file-name': 'error' },
+  },
+];

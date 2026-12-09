@@ -37,7 +37,7 @@ function post(overrides: Record<string, unknown> = {}) {
 }
 
 const getVideo = (url: string, body: unknown) => {
-  const fetchJson = vi.fn(async (_url: URL) => body);
+  const fetchJson = vi.fn<(url: URL) => Promise<unknown>>(async () => body);
   return { fetchJson, result: getXPostVideo(new URL(url), { fetchJson }) };
 };
 

@@ -1,9 +1,9 @@
 // From shadcn's base-vega Combobox, trimmed to the chips parts.
 // The select-style trigger, value and clear button are left out on purpose.
-import type * as React from 'react';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import type * as React from 'react';
 
 import { cn } from './cn';
 

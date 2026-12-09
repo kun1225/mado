@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { AuthUserPlan } from '../auth/auth.type.js';
+
+import { createSyncRouter } from './sync.route.js';
 import type {
   SyncAnchor,
   SyncChange,
@@ -10,7 +12,6 @@ import type {
   SyncReserveResult,
   SyncStore,
 } from './sync.type.js';
-import { createSyncRouter } from './sync.route.js';
 
 const USER = 'user-1';
 const SOURCE_ID = '7f0c8c59-6a3e-4c1e-9d6c-0a4c1e2b3d4f';

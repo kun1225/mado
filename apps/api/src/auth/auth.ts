@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { readFlags } from '../flags/flags.js';
 import type { ApiFlags } from '../flags/flags.type.js';
+
 import * as schema from './auth.model.js';
 import type { AuthConfig, AuthDependencies } from './auth.type.js';
 
