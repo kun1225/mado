@@ -72,6 +72,8 @@ export type SyncState = {
   records: Map<string, SyncSeenRecord>;
   /** `<storageKey>:<sizeBytes>` of each file known to be in R2. */
   files: Set<string>;
+  /** True once this device pulled every page, so an empty library here is really empty. */
+  hasPulled: boolean;
 };
 
 export type SyncLocalRecord = {

@@ -31,12 +31,14 @@ import {
   useSourceTagFilter,
 } from '#/features/sources/source-interaction.hooks';
 import { filterSourcesByTags } from '#/features/sources/source-tags';
+import { useIsFirstSyncRunning } from '#/features/sync/sync.hooks';
 
 export function LibraryView() {
   const navigate = useNavigate();
   const collectionsQuery = useChildCollections(null);
   const createCollectionMutation = useCreateCollection();
   const sourcesQuery = useAllSources();
+  const isFirstSyncRunning = useIsFirstSyncRunning();
   const pendingSites = usePendingSites();
   const tagFilter = useSourceTagFilter();
   const { activeId } = useSourceDetail();
@@ -65,7 +67,7 @@ export function LibraryView() {
           onClick={handleCreateCollection}
         />
 
-        {collectionsQuery.isPending ? (
+        {collectionsQuery.isPending || isFirstSyncRunning ? (
           <CollectionCardSkeletons />
         ) : (
           collectionsQuery.data?.map((collection) => (
@@ -85,8 +87,8 @@ export function LibraryView() {
         label="Library"
         className="flex flex-1 flex-col"
       >
-        {/* The store is browser-only, so show a skeleton instead of flashing "Nothing here yet". */}
-        {sourcesQuery.isPending ? (
+        {/* The store is browser-only, and a new device waits for its first sync, so show a skeleton instead of flashing "Nothing here yet". */}
+        {sourcesQuery.isPending || isFirstSyncRunning ? (
           <SourceGridSkeleton />
         ) : sourcesQuery.isError ? (
           <p className="flex flex-1 items-center justify-center py-6 t-b-3 text-danger">

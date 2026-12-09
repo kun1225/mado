@@ -63,6 +63,40 @@ const SYNC_KINDS = {
 
 const SYNC_KIND_NAMES = Object.keys(SYNC_KINDS) as SyncKind[];
 
+let running: Promise<boolean> | undefined;
+let queued: Promise<boolean> | undefined;
+
+/**
+ * Starts a sync, or joins the one already running. Only one runs at a time,
+ * across tabs too. Resolves true when records on this device changed.
+ */
+export function syncNow(api?: SyncApi): Promise<boolean> {
+  running ??= runSyncAcrossTabs(api).finally(() => {
+    running = undefined;
+  });
+  return running;
+}
+
+/**
+ * Like syncNow, but when a run is already going, runs once more after it.
+ * The running one may have listed local records before this edit was saved.
+ */
+export function syncAfterEdit(api?: SyncApi): Promise<boolean> {
+  if (!running) return syncNow(api);
+  queued ??= running
+    .catch(() => false)
+    .then(() => {
+      queued = undefined;
+      return syncNow(api);
+    });
+  return queued;
+}
+
+/** True until this device has pulled the account's library once, so an empty library here may not be the real one. */
+export async function isFirstSync(): Promise<boolean> {
+  return !(await readSyncState()).hasPulled;
+}
+
 /**
  * Pulls the server's changes, fetches files still missing here, uploads this
  * device's new files, then pushes its records. The server's copy wins (D1). Resolves true when records on this device changed, so the caller
@@ -78,6 +112,15 @@ export async function runSync(api?: SyncApi): Promise<boolean> {
   const uploaded = await uploadMissingFiles(syncApi, filled, saveSyncState);
   const pushed = await pushChanges(syncApi, uploaded);
   return pulled.changedLocally || pushed.changedLocally;
+}
+
+// *** runSyncAcrossTabs ***
+// Tabs share one sync state. Two runs at once would save over each other's
+// versions, and the next pull would then write old copies over newer edits.
+function runSyncAcrossTabs(api?: SyncApi): Promise<boolean> {
+  return navigator.locks.request(`mado-sync:${getStorageAccount()}`, () =>
+    runSync(api),
+  );
 }
 
 // *** canSync ***
@@ -104,6 +147,7 @@ async function readSyncState(): Promise<SyncState> {
     cursor: state?.cursor ?? 0,
     records: state?.records ?? new Map(),
     files: state?.files ?? new Set(),
+    hasPulled: state?.hasPulled ?? false,
   };
 }
 
@@ -119,7 +163,11 @@ async function pullChanges(api: SyncApi, state: SyncState) {
       continue;
     }
     const applied = await applyServerRecords(api, page.records, current);
-    current = { ...applied.state, cursor: page.cursor };
+    current = {
+      ...applied.state,
+      cursor: page.cursor,
+      hasPulled: current.hasPulled || !page.more,
+    };
     changedLocally ||= applied.changedLocally;
     await saveSyncState(current);
     if (!page.more) return { state: current, changedLocally };
@@ -146,6 +194,7 @@ async function startOver(): Promise<SyncState> {
     cursor: 0,
     records: new Map(),
     files: new Set(),
+    hasPulled: false,
   };
   await saveSyncState(fresh);
   return fresh;

@@ -38,6 +38,7 @@ import {
   useSourceTagFilter,
 } from '#/features/sources/source-interaction.hooks';
 import { filterSourcesByTags } from '#/features/sources/source-tags';
+import { useIsFirstSyncRunning } from '#/features/sync/sync.hooks';
 
 export const Route = createFileRoute('/(app)/collection/$collectionId')({
   component: CollectionPage,
@@ -54,13 +55,17 @@ function CollectionPage() {
   const createCollectionMutation = useCreateCollection();
   const childCollectionsQuery = useChildCollections(collectionId);
   const sourcesQuery = useSources(collectionId);
+  const isFirstSyncRunning = useIsFirstSyncRunning();
   const pendingSites = usePendingSites(collectionId);
   const tagFilter = useSourceTagFilter();
   const { activeId } = useSourceDetail();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  // The store is browser-only: show the page shape while it loads.
-  if (collectionQuery.isPending) return <CollectionPageSkeleton />;
+  // The store is browser-only, and on a new device the collection may still be
+  // on its way: show the page shape instead of "Collection not found".
+  if (collectionQuery.isPending || isFirstSyncRunning) {
+    return <CollectionPageSkeleton />;
+  }
   if (collectionQuery.isError) {
     return <CollectionMissing message="Unable to load this collection." />;
   }

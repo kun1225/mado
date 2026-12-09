@@ -226,17 +226,22 @@ right-click / long-press a CollectionCard
   → update the list and detail caches in place
 ```
 
-### Sync on page load
+### Sync
 
 ```text
-(app) route → useSyncOnLoad(authUser) → runSync      skipped: flag off, guest, free plan, or desktop
+(app) route → useLibrarySync(authUser)      skipped: guest or free plan
+  page load            → isFirstSync? then pages wait (useIsFirstSyncRunning → skeletons) → syncNow
+  a mutation settles   → syncAfterEdit (one more run after the running one)
+  window focus, tab visible, back online → syncNow (joins the running one)
+  → one run at a time, across tabs: navigator.locks "mado-sync:<account>"
+  → runSync      skipped: flag off, no account, or desktop
   → readSyncState (IndexedDB store sync)
   → pull: GET /sync/changes?since=cursor&anchor=newest known record, every page
       → reset (the database went back in time): empty SyncState, pull again from 0
       → skip versions this device already knows (its own pushes)
       → download missing files of pulled sources (signed GET, 4 at a time) → writeMediaFile   before the records
       → withLibraryLock: put live records · then hardDeleteSources / deleteCollections for tombstones
-      → saveSyncState after each page
+      → saveSyncState after each page; hasPulled once the last page is in
   → fill: every local source's file missing here or with another size → signed GET (only keys the cloud has) → writeMediaFile
   → upload: every local file not in SyncState.files (key:size) → signed PUT locked to its size → saveSyncState
       → 507 storage-full stops uploading

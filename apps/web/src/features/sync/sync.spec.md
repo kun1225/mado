@@ -2,13 +2,16 @@
 
 A signed-in person on the paid plan sees the same library on every device. Without sync, each library lives only in one browser's IndexedDB and OPFS, so no other device, app or extension can reach it.
 
-**Depends on:** `storage` (`getLibraryStore()`, the `sync` store), `sources` (`hardDeleteSources`, `readMediaFile`, `writeMediaFile`), `auth` (the signed-in account and its plan), `flags`, `desktop` (only to skip the desktop app). **Used by:** the `(app)` route, which syncs on page load. See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `storage` (`getLibraryStore()`, the `sync` store), `sources` (`hardDeleteSources`, `readMediaFile`, `writeMediaFile`), `auth` (the signed-in account and its plan), `flags`, `desktop` (only to skip the desktop app). **Used by:** the `(app)` route, which starts sync, and the library, collection, canvas and deleted pages, which wait for a new device's first sync. See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 
 Records and their files sync. Files live in Cloudflare R2, under one folder per account.
 
-- Sync runs once on every page load, only when the `sync` flag is on, someone is signed in on the paid plan, and the app is not the desktop app. Otherwise it sends no request. A free account keeps its library on this device only, like a guest (D23).
+- Sync runs only when the `sync` flag is on, someone is signed in on the paid plan, and the app is not the desktop app. Otherwise it sends no request. A free account keeps its library on this device only, like a guest (D23).
+- Sync runs when the page loads, after every edit (any mutation that ends, even a failed one), when the window gets focus or the tab becomes visible, and when the network comes back (D25).
+- Only one run goes at a time, across tabs too. A focus or load joins the run already going. An edit made during a run gets one more run after it, so the edit is pushed (D26).
+- On a device that never pulled this account's library, the library, collection, canvas and deleted pages show a skeleton until the first sync ends, not "Nothing here yet" or "Collection not found". A device that pulled once shows its library at once and syncs behind it. When the first sync fails, the pages show what is on the device (D27).
 - A run pulls, fetches missing files, uploads files, then pushes. It pulls every page of `GET /api/v1/sync/changes` since its cursor and writes each record over the local one. Then it downloads every file of a local source that is missing here or has another size, uploads every file R2 doesn't have yet, and pushes each new or changed record and a tombstone for each synced record gone from this device.
 - A pulled source's files are downloaded before the record is written, so a card never shows a missing file. A file the cloud doesn't have yet is skipped, the record is written anyway, and the next run tries the file again (D20).
 - Every device downloads every file, so the library works offline (D17). A file that reaches the cloud after its record arrives on the next run.
@@ -82,6 +85,7 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
   cursor    the highest version this device has pulled
   records   Map of id → { kind, version, hash } for each live record as of the last sync
   files     Set of "<storageKey>:<sizeBytes>" known to be in R2 (missing on older states)
+  hasPulled true once a pull reached its last page (missing on older states, read as false)
 ```
 
 ## Decisions
@@ -111,6 +115,10 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - **D23** Only the paid plan syncs. Free is local, paid is cloud (`docs/roadmap.md`), and sync is what puts the library in the cloud, so it costs us money per user. The API checks `user.plan` on every sync route, and the web skips sync for free accounts so they send no request that would fail. _(you, 2026-12-06)_
 - **D24** Every pull names the newest record the device knows (pulled or pushed) and its version then. If the server no longer has that record, or has an older version of it, the database went back in time, and the device starts over from an empty sync state. Comparing the cursor with the server's newest version was not enough: writes after a restore can bring the newest version back up, and the device's own pushes are not behind its cursor. A test caught each case. _(AI, 2026-12-06)_
 
+- **D25** Sync runs after every mutation and on focus, not only on page load. With load only, an edit waited until its own device loaded a page again, and the other device saw it only on its next load after that. Every library write goes through a React Query mutation, so the mutation cache is the one place that sees them all. Focus is watched on `window`, not only `visibilitychange`, because two windows side by side change focus but stay visible. _(AI, 2026-12-09)_
+- **D26** Runs are single-flight under the Web Lock `mado-sync:<account>`. Tabs share one `SyncState`; two runs at once would save over each other's versions, and the next pull would write old copies over newer edits. A run lists local records only at push time, so an edit saved after that needs its own run, which `syncAfterEdit` queues. _(AI, 2026-12-09)_
+- **D27** Only a device that never pulled waits for sync. Its empty library is not the real one, so showing it would flash "Nothing here yet" and then pop in. Everywhere else the device is where the library lives (D17), so it shows at once. `hasPulled`, not `cursor`, marks it, because an account with an empty server library keeps cursor 0. _(AI, 2026-12-09)_
+
 ## Known gaps
 
 - A 512 MB download is held in memory as one blob before it is written to OPFS.
@@ -120,7 +128,9 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - Compression frees no space in the count: the file keeps its bigger size until it is deleted.
 - A file that arrives after its card is on screen shows after the next page load.
 - When a pulled record gets a new `storageKey` (a replaced file, a removed font style), the old file stays in OPFS on that device.
-- Sync runs only on page load. Edits made later wait for the next load.
+- A window that stays focused gets other devices' edits only on its next trigger (an edit, focus, or load). The server can't push to it yet.
+- A new device's first sync waits for every file of the pulled sources, so a big library keeps the skeleton up until all its files are here.
+- A request that stalls holds every later run until the browser gives up on it. Sync requests have no timeout.
 - The desktop app doesn't sync.
 - A server tombstone deletes a source that a device restored from an old export with the same id. The server's copy wins (D1).
 
@@ -128,7 +138,7 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 
 Each step gets acceptance criteria when it is picked up.
 
-4. **Run sync at the right times and show its status** in Settings, Account, including when cloud storage is full. Only one run at a time across tabs.
+4. **Show sync status** in Settings, Account, including when cloud storage is full. (Running at the right times, one run across tabs, shipped: D25, D26.)
 5. **Move the guest library into the account** with a button. The guest copy stays (D16).
 6. **Sync the desktop library folder.** `SyncState` lives in the folder, and a folder belongs to one account.
    - [ ] What happens when someone signs in with another account while a linked folder is open?

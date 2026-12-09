@@ -13,6 +13,9 @@ import type {
 } from './sync.type';
 
 let runSync: typeof import('./sync.actions').runSync;
+let syncNow: typeof import('./sync.actions').syncNow;
+let syncAfterEdit: typeof import('./sync.actions').syncAfterEdit;
+let isFirstSync: typeof import('./sync.actions').isFirstSync;
 let planPush: typeof import('./sync.actions').planPush;
 let setStorageAccount: typeof import('#/features/storage/storage-account').setStorageAccount;
 let getLibraryStore: typeof import('#/features/storage/library-store').getLibraryStore;
@@ -218,7 +221,8 @@ beforeEach(async () => {
   indexedDB = new IDBFactory();
   media.files = new Map();
 
-  ({ runSync, planPush } = await import('./sync.actions'));
+  ({ runSync, planPush, syncNow, syncAfterEdit, isFirstSync } =
+    await import('./sync.actions'));
   ({ setStorageAccount } = await import('#/features/storage/storage-account'));
   ({ getLibraryStore } = await import('#/features/storage/library-store'));
   ({ hardDeleteSources, updateSource } =
@@ -700,10 +704,98 @@ describe('runSync with files', () => {
   });
 });
 
+describe('isFirstSync', () => {
+  it('stays true until the device pulled once, then false even for an empty library', async () => {
+    const server = createFakeServer();
+
+    await onDevice('a', async () => {
+      expect(await isFirstSync()).toBe(true);
+      await runSync(server.api);
+      expect(await isFirstSync()).toBe(false);
+    });
+  });
+
+  it('stays true when the pull fails before its last page', async () => {
+    const server = createFakeServer({ pageSize: 1 });
+    await onDevice('a', async () => {
+      await getLibraryStore().putSources([buildSource(SOURCE_A)]);
+      await getLibraryStore().putSources([buildSource(SOURCE_B)]);
+      await runSync(server.api);
+    });
+    let pages = 0;
+    const failing: SyncApi = {
+      ...server.api,
+      listChanges: (since, anchor) => {
+        pages += 1;
+        return pages === 1
+          ? server.api.listChanges(since, anchor)
+          : Promise.reject(new Error('offline'));
+      },
+    };
+
+    await onDevice('b', async () => {
+      await expect(runSync(failing)).rejects.toThrow('offline');
+      expect(await isFirstSync()).toBe(true);
+    });
+  });
+});
+
+describe('syncNow', () => {
+  it('joins the run already going instead of starting a second one', async () => {
+    const server = createFakeServer();
+
+    await onDevice('a', () =>
+      Promise.all([syncNow(server.api), syncNow(server.api)]),
+    );
+
+    expect(server.requests()).toBe(1);
+  });
+
+  it('pushes an edit saved after the running push had listed its records', async () => {
+    const server = createFakeServer();
+    const COLLECTION_B = '22222222-2222-4222-8222-222222222222';
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let pushStarted = () => {};
+    const pushing = new Promise<void>((resolve) => {
+      pushStarted = resolve;
+    });
+    const api: SyncApi = {
+      ...server.api,
+      push: async (changes) => {
+        pushStarted();
+        await held;
+        return server.api.push(changes);
+      },
+    };
+
+    await onDevice('a', async () => {
+      await getLibraryStore().putCollections([buildCollection(COLLECTION)]);
+      const first = syncNow(api);
+      await pushing;
+      await getLibraryStore().putCollections([buildCollection(COLLECTION_B)]);
+      const again = syncAfterEdit(api);
+      release();
+      await Promise.all([first, again]);
+    });
+
+    expect([...server.rows().keys()].sort()).toEqual(
+      [COLLECTION, COLLECTION_B].sort(),
+    );
+    expect(server.pushes().map((batch) => batch.map((c) => c.id))).toEqual([
+      [COLLECTION],
+      [COLLECTION_B],
+    ]);
+  });
+});
+
 describe('planPush', () => {
   const state: SyncState = {
     cursor: 5,
     files: new Set(),
+    hasPulled: true,
     records: new Map([
       [SOURCE_A, { kind: 'source', version: 3, hash: 'same' }],
       [COLLECTION, { kind: 'collection', version: 4, hash: 'old' }],

@@ -12,6 +12,7 @@ import {
   useRestoreSources,
 } from '#/features/sources/source.hooks';
 import type { Source } from '#/features/sources/source.type';
+import { useIsFirstSyncRunning } from '#/features/sync/sync.hooks';
 
 export const Route = createFileRoute('/(app)/library/deleted')({
   component: Deleted,
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/(app)/library/deleted')({
 
 function Deleted() {
   const deletedSourcesQuery = useDeletedSources();
+  const isFirstSyncRunning = useIsFirstSyncRunning();
   const hardDeleteSourcesMutation = useHardDeleteSources();
   const restoreSourcesMutation = useRestoreSources();
   // Keep the names after the dialog closes so they stay while it fades out.
@@ -26,8 +28,9 @@ function Deleted() {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   // The store is browser-only, so the first paint is empty.
-  // A skeleton beats flashing "nothing deleted" at someone with a full trash.
-  if (deletedSourcesQuery.isPending) {
+  // A skeleton beats flashing "nothing deleted" at someone with a full trash,
+  // or at a new device whose first sync is still bringing it.
+  if (deletedSourcesQuery.isPending || isFirstSyncRunning) {
     return (
       <div className="py-6">
         <SourceGridSkeleton />

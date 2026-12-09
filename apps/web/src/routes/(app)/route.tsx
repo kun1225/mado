@@ -7,7 +7,7 @@ import { loadPageSession } from '#/features/auth/auth-session';
 import { DesktopLibraryGate } from '#/features/desktop/components/desktop-library-gate';
 import { SettingsDialog } from '#/features/settings/components/settings-dialog';
 import { setStorageAccount } from '#/features/storage/storage-account';
-import { useSyncOnLoad } from '#/features/sync/sync.hooks';
+import { useLibrarySync } from '#/features/sync/sync.hooks';
 
 // One session check for every page under (app), so new pages get per-account storage for free.
 export const Route = createFileRoute('/(app)')({
@@ -20,7 +20,7 @@ function RouteComponent() {
   const { authUser } = Route.useRouteContext();
   // beforeLoad does not run in the browser after SSR, so set the account here too.
   if (authUser && typeof window !== 'undefined') setStorageAccount(authUser.id);
-  useSyncOnLoad(authUser);
+  useLibrarySync(authUser);
 
   return (
     <>
