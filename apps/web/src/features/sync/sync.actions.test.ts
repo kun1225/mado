@@ -21,6 +21,8 @@ let setStorageAccount: typeof import('#/features/storage/storage-account').setSt
 let getLibraryStore: typeof import('#/features/storage/library-store').getLibraryStore;
 let hardDeleteSources: typeof import('#/features/sources/source.actions').hardDeleteSources;
 let updateSource: typeof import('#/features/sources/source.actions').updateSource;
+let compressSource: typeof import('#/features/sources/source.actions').compressSource;
+let compressMedia: typeof import('#/features/sources/source-media').compressMedia;
 let deleteMediaFile: typeof import('#/features/sources/source-media').deleteMediaFile;
 
 const SOURCE_A = '7f0c8c59-6a3e-4c1e-9d6c-0a4c1e2b3d4f';
@@ -207,6 +209,25 @@ async function addSourceWithFile(id: string, bytes = 1024) {
 const fileOn = (device: string, key: string) =>
   media.files.get(`${device}/${key}`);
 
+/** Runs the real compression on this device, with a compressor that makes `bytes`. */
+async function compressOnDevice(id: string, bytes: number): Promise<Source> {
+  const source = await getLibraryStore().getSource(id);
+  if (!source) throw new Error(`No source ${id}`);
+  vi.mocked(compressMedia).mockResolvedValueOnce(
+    new File([new Uint8Array(bytes)], 'shot.webp', { type: 'image/webp' }),
+  );
+  vi.stubGlobal(
+    'Image',
+    class {
+      onload: (() => void) | null = null;
+      set src(_value: string) {
+        queueMicrotask(() => this.onload?.());
+      }
+    },
+  );
+  return compressSource(source);
+}
+
 async function sourceNames(device: string) {
   return onDevice(device, async () =>
     (await getLibraryStore().listSources())
@@ -225,9 +246,10 @@ beforeEach(async () => {
     await import('./sync.actions'));
   ({ setStorageAccount } = await import('#/features/storage/storage-account'));
   ({ getLibraryStore } = await import('#/features/storage/library-store'));
-  ({ hardDeleteSources, updateSource } =
+  ({ hardDeleteSources, updateSource, compressSource } =
     await import('#/features/sources/source.actions'));
-  ({ deleteMediaFile } = await import('#/features/sources/source-media'));
+  ({ compressMedia, deleteMediaFile } =
+    await import('#/features/sources/source-media'));
 });
 
 afterEach(() => {
@@ -575,19 +597,27 @@ describe('runSync with files', () => {
     expect(server.bucket().size).toBe(0);
   });
 
-  it('uploads a compressed file again, and the other device downloads it again', async () => {
+  it('uploads a compressed file under its new key, and the other device downloads it', async () => {
     const server = createFakeServer();
     await onDevice('a', () => addSourceWithFile(SOURCE_A, 1024));
     await onDevice('a', () => runSync(server.api));
     await onDevice('b', () => runSync(server.api));
 
-    // Compression keeps the storageKey and writes smaller bytes.
-    await onDevice('a', () => addSourceWithFile(SOURCE_A, 512));
+    const compressed = await onDevice('a', () =>
+      compressOnDevice(SOURCE_A, 512),
+    );
     await onDevice('a', () => runSync(server.api));
     await onDevice('b', () => runSync(server.api));
 
-    expect(server.bucket().get(SOURCE_A)?.size).toBe(512);
-    expect(fileOn('b', SOURCE_A)?.size).toBe(512);
+    const key = compressed.storageKey ?? '';
+    expect(key).not.toBe(SOURCE_A);
+    expect(server.bucket().get(key)?.size).toBe(512);
+    expect(server.rows().get(SOURCE_A)?.data).toMatchObject({
+      storageKey: key,
+      sizeBytes: 512,
+    });
+    expect(fileOn('b', key)?.size).toBe(512);
+    expect(fileOn('a', SOURCE_A)).toBeUndefined();
   });
 
   it('uploads files of records that synced before files did, once', async () => {
@@ -650,14 +680,12 @@ describe('runSync with files', () => {
 
   it('never pushes a compressed record before its smaller file', async () => {
     const server = createFakeServer();
-    let compressed = false;
+    let compressed: Source | undefined;
     const compressesDuringUpload: SyncApi = {
       ...server.api,
       uploadFile: async (url, file) => {
         await server.api.uploadFile(url, file);
-        if (compressed) return;
-        compressed = true;
-        await addSourceWithFile(SOURCE_A, 512);
+        compressed ??= await compressOnDevice(SOURCE_A, 512);
       },
     };
     await onDevice('a', () => addSourceWithFile(SOURCE_A, 1024));
@@ -667,8 +695,12 @@ describe('runSync with files', () => {
 
     await onDevice('a', () => runSync(server.api));
     await onDevice('b', () => runSync(server.api));
-    expect(server.rows().get(SOURCE_A)?.data).toMatchObject({ sizeBytes: 512 });
-    expect(fileOn('b', SOURCE_A)?.size).toBe(512);
+    const key = compressed?.storageKey ?? '';
+    expect(server.rows().get(SOURCE_A)?.data).toMatchObject({
+      storageKey: key,
+      sizeBytes: 512,
+    });
+    expect(fileOn('b', key)?.size).toBe(512);
   });
 
   it('downloads a file that reached the cloud after its record', async () => {

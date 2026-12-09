@@ -85,8 +85,9 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 
 - After a file is added or replaced, it is shrunk in the background, one file at a time.
 - Animated and vector images are never compressed.
-- While a video is compressing, the viewer shows a spinner instead of the video.
-- If the source was deleted or its file was replaced while compressing, the compressed result is thrown away.
+- The smaller file is saved under a new `storageKey`, and the original is deleted once the record points at the new one. The record and its file always match.
+- While a video is compressing, the card and the viewer show a spinner instead of the video. The original may be a format the browser can't play, and its file is deleted when the compressed one takes over.
+- If the source was deleted or its file was replaced while compressing, the compressed file is deleted and the record is left alone.
 
 ### Detail dialog
 
@@ -129,7 +130,8 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 
 - **2026-10 — Replace writes the new file under a new `storageKey`.** If the save fails, the old file is still there. Also, `useMediaObjectUrl` reloads even when the new file is the same size.
 - **2026-10 — The replace kind is decided inside the save transaction**, not from an earlier read. Another replace or compression could change the record in between.
-- **2026-10 — Compression does not block replace.** `runCompression` checks that the `storageKey` is still the same before it writes, so a stale result is dropped.
+- **2026-10 — Compression does not block replace.** A stale result is dropped (see the 2026-12 decision below).
+- **2026-12 — Compression writes the smaller file under a new `storageKey`, like replace.** Inside the lock it swaps in the new key, size, name, type and metadata only if the record still uses the original key, then deletes whichever file lost. Before, it wrote over the same key and checked after: a reader (export, sync, a card) could get new bytes with the old type and size, and a failed save left the bytes and the record apart for good.
 - **2026-10 — The replace drop zone does not use react-dropzone's `disabled`.** `disabled` removes the drag handlers, so the drop would bubble up to the library zone and be added as a new source. Busy state is checked in `onDrop` instead.
 - **2026-10 — The drop highlight also needs recent drag events (`useIsDragOver`).** react-dropzone reads the dragged files after `dragenter`. If that finishes after the drop, it sets the active state again and the "Drop to add" overlay never goes away. The highlight now shows only while `dragenter`/`dragover` fired in the last 500 ms, and a drop clears it at once.
 - **2026-10 — The iframe drop overlay shows when a file drag starts anywhere in the window (`useIsDraggingFile`).** An iframe swallows drag events, so the overlay has to be in place before the drag reaches it.

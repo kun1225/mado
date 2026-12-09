@@ -17,7 +17,7 @@ Records and their files sync. Files live in Cloudflare R2, under one folder per 
 - Every device downloads every file, so the library works offline (D17). A file that reaches the cloud after its record arrives on the next run.
 - A record is pushed only when each of its files is in R2 or not on this device at all (D6). This is checked right before the push, so a source added or compressed while files upload waits for the next run.
 - A downloaded file whose size isn't the record's is not written. The cloud still has older bytes, and the next run tries again.
-- A compressed file, rewritten under the same `storageKey` with a smaller size, uploads again, and other devices download it again (D19).
+- A compressed file gets a new `storageKey`, so it uploads as a new file and other devices download it. When its record is pushed, the server marks the original unused (D28).
 - Files of records that synced before files did upload on the next run, from whichever device has them.
 - An edit that keeps the file, like a rename, uploads nothing.
 - When an upload would pass a storage limit, the API answers `507 storage-full`. The run stops uploading, logs it, and pushes only records whose files are already in R2 (D21).
@@ -108,7 +108,7 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - **D16** Moving the guest library into the account keeps the guest copy, and a button starts the move instead of it happening on its own. A kept copy is a backup if the move goes wrong, and the guest library is still there after sign-out. _(you, 2026-11-30)_
 - **D17** Every device downloads every file, not only the files it opens. The library works offline, and the device stays the place the library lives. _(you, 2026-12-05)_
 - **D18** R2 deletes a file 30 days after no record uses it, so a wrong delete can be undone for a month. The server marks the file when an accepted push drops it from a record, and an hourly cron in the API Worker deletes it. _(you, 2026-12-05)_
-- **D19** The device remembers which files are in R2 by `storageKey:sizeBytes`. Compression rewrites a file under the same key and always makes it smaller, so a new size means new bytes. It also uploads files of records that synced before files did, with no special step. _(AI, 2026-12-05)_
+- **D19** The device remembers which files are in R2 by `storageKey:sizeBytes`. Compression rewrites a file under the same key and always makes it smaller, so a new size means new bytes. It also uploads files of records that synced before files did, with no special step. _(AI, 2026-12-05)_ _Replaced by D28._
 - **D20** Files are downloaded before their record is written, the same rule as D6 on the other side. A file the cloud doesn't have is skipped, so one lost file never blocks sync, and every run looks again across all local sources, so a late file still arrives. The API offers download URLs only for keys in `stored_file`, so a file no device uploaded costs no R2 request. _(AI, 2026-12-05, after a review)_
 - **D21** R2 has no spending cap, so the API keeps it inside the free tier. It counts bytes in `stored_file` before signing an upload, and signs `content-length` so R2 refuses any other size. A test against R2 confirmed a different size gets `403`. _(you, 2026-12-05)_
 - **D22** The API signs with the S3 API (`aws4fetch`), not an R2 binding. Local dev runs the API on Node, where there is no binding, and the same code then works in both places. _(AI, 2026-12-05)_
@@ -118,6 +118,7 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - **D25** Sync runs after every mutation and on focus, not only on page load. With load only, an edit waited until its own device loaded a page again, and the other device saw it only on its next load after that. Every library write goes through a React Query mutation, so the mutation cache is the one place that sees them all. Focus is watched on `window`, not only `visibilitychange`, because two windows side by side change focus but stay visible. _(AI, 2026-12-09)_
 - **D26** Runs are single-flight under the Web Lock `mado-sync:<account>`. Tabs share one `SyncState`; two runs at once would save over each other's versions, and the next pull would write old copies over newer edits. A run lists local records only at push time, so an edit saved after that needs its own run, which `syncAfterEdit` queues. _(AI, 2026-12-09)_
 - **D27** Only a device that never pulled waits for sync. Its empty library is not the real one, so showing it would flash "Nothing here yet" and then pop in. Everywhere else the device is where the library lives (D17), so it shows at once. `hasPulled`, not `cursor`, marks it, because an account with an empty server library keeps cursor 0. _(AI, 2026-12-09)_
+- **D28** Compression writes the smaller file under a new `storageKey`, like a replace, so sync treats it as a new file: it uploads under the new key, other devices download it, and the push that drops the old key marks it unused, so it is deleted after 30 days (D18). The device still remembers files in R2 by `storageKey:sizeBytes`, which also uploads files of records that synced before files did, with no special step. The size stays in the marker and in the download check because records compressed in place by older versions still arrive, and saved sync states already hold such markers. _(AI, 2026-12-09)_
 
 ## Known gaps
 
@@ -125,9 +126,9 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - Deleting a user deletes their `stored_file` rows but not their R2 files.
 - A signed upload that never finishes still counts against the limits until the file is uploaded or deleted.
 - A file whose upload was signed but whose record never arrives is never marked unused, so the cleanup job doesn't delete it.
-- Compression frees no space in the count: the file keeps its bigger size until it is deleted.
+- A compressed file's original, if it reached R2 before compression ended, still counts against the limits for 30 days, until the cleanup deletes it. Until then both files count.
 - A file that arrives after its card is on screen shows after the next page load.
-- When a pulled record gets a new `storageKey` (a replaced file, a removed font style), the old file stays in OPFS on that device.
+- When a pulled record gets a new `storageKey` (a replaced or compressed file, a removed font style), the old file stays in OPFS on that device.
 - A window that stays focused gets other devices' edits only on its next trigger (an edit, focus, or load). The server can't push to it yet.
 - A new device's first sync waits for every file of the pulled sources, so a big library keeps the skeleton up until all its files are here.
 - A request that stalls holds every later run until the browser gives up on it. Sync requests have no timeout.

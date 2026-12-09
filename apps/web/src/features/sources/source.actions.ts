@@ -303,6 +303,11 @@ export function waitForCompressions(): Promise<void> {
 }
 
 // *** runCompression ***
+/**
+ * Writes the smaller file under a new key, like a replace, so the stored file
+ * always matches its record: readers never see new bytes with old metadata,
+ * and a failed save leaves the original untouched.
+ */
 async function runCompression(source: Source): Promise<Source> {
   const { storageKey } = source;
   if (!storageKey) return source;
@@ -319,38 +324,67 @@ async function runCompression(source: Source): Promise<Source> {
     compressed,
     toMediaKind(compressed.type),
   );
+  const compressedKey = crypto.randomUUID();
 
-  await writeMediaFile(storageKey, compressed);
+  await writeMediaFile(compressedKey, compressed);
 
-  return withLibraryLock(async () => {
-    const store = getLibraryStore();
-    const existing = await store.getSource(source.id);
-
-    if (!existing || existing.storageKey !== storageKey) {
-      // The source was deleted or replaced while compressing, so nothing uses this file now.
-      await deleteMediaFile(storageKey);
-      return existing ?? source;
-    }
-
-    const updated: Source = {
-      ...existing,
+  const { source: saved, isSwapped } = await saveCompressedFile(
+    source,
+    storageKey,
+    {
       fileName: compressed.name,
       mimeType: compressed.type,
       sizeBytes: compressed.size,
       ...metadata,
-      updatedAt: new Date().toISOString(),
-    };
-
-    await store.putSources([updated]);
-
-    return updated;
+      storageKey: compressedKey,
+    },
+  ).catch(async (error: unknown) => {
+    await deleteMediaFile(compressedKey);
+    throw error;
   });
+
+  // Whichever file the record does not use now only wastes space.
+  const unusedKey = isSwapped ? storageKey : compressedKey;
+  await deleteMediaFile(unusedKey).catch((error: unknown) => {
+    console.error(`Failed to delete unused media file: ${unusedKey}`, error);
+  });
+
+  return saved;
 }
 
 // *** toMediaKind ***
 // The kind can't tell: a website or text keeps an image or a video as its thumbnail.
 function toMediaKind(mimeType: string): MediaKind {
   return isVideoMimeType(mimeType) ? 'video' : 'image';
+}
+
+// *** saveCompressedFile ***
+// Swaps only when the record still uses the original, because a replace or a
+// delete while compressing means the compressed file belongs to nothing.
+async function saveCompressedFile(
+  source: Source,
+  originalKey: string,
+  fields: MediaMetadata &
+    Pick<Source, 'fileName' | 'mimeType' | 'sizeBytes' | 'storageKey'>,
+): Promise<{ source: Source; isSwapped: boolean }> {
+  return withLibraryLock(async () => {
+    const store = getLibraryStore();
+    const existing = await store.getSource(source.id);
+
+    if (!existing || existing.storageKey !== originalKey) {
+      return { source: existing ?? source, isSwapped: false };
+    }
+
+    const updated: Source = {
+      ...existing,
+      ...fields,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await store.putSources([updated]);
+
+    return { source: updated, isSwapped: true };
+  });
 }
 
 function toVisibleSources(sources: Source[]): Source[] {

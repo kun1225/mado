@@ -520,7 +520,8 @@ function SourceDetailViewer({
   mediaRef: (media: HTMLElement | null) => void;
 }) {
   const hasDesktopBridge = useDesktopBridge() !== undefined;
-  // Compression swaps the stored file, which breaks a video that is playing.
+  // The original may be a format this browser can't play, and its file is
+  // deleted the moment the compressed one takes over.
   const isCompressing = useCompressingSourceIds().has(source.id);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [isEmbedLoaded, setIsEmbedLoaded] = useState(false);

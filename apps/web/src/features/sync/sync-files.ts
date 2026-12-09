@@ -28,8 +28,8 @@ export async function uploadMissingFiles(
     (file) => !state.files.has(toFileMarker(file)),
   );
   const local = await findLocalFiles(wanted);
-  // A file whose size differs from its record is being rewritten (compression).
-  // The next run uploads it with its record.
+  // R2 refuses a size other than the signed one. Only an older version, which
+  // compressed files in place, leaves a file and its record apart like this.
   const ready = local.filter(({ file, body }) => body.size === file.sizeBytes);
   logRewrittenFiles(
     local.filter(({ file, body }) => body.size !== file.sizeBytes),
@@ -94,7 +94,7 @@ export async function downloadMissingFiles(
 
 /**
  * Keeps the changes whose files are all in R2, or not on this device at all
- * (D6). It checks right before the push, so a file added or rewritten while
+ * (D6). It checks right before the push, so a file added or compressed while
  * files were uploading makes its record wait for the next run.
  */
 export async function keepReadyChanges<TChange extends SyncChange>(
@@ -138,7 +138,7 @@ function toSourceFiles(data: SyncRecordData): SyncFile[] {
 }
 
 // *** toFileMarker ***
-// The size is part of it, because compression rewrites a file under the same key.
+// The size is part of it, because older versions compressed a file under the same key.
 function toFileMarker(file: SyncFile): string {
   return `${file.key}:${file.sizeBytes}`;
 }
@@ -182,8 +182,9 @@ async function mapWithLimit<T, TResult>(
 }
 
 // *** downloadFile ***
-// A size other than the record's means the cloud still holds older bytes (a
-// compression not uploaded yet). Writing them would hide the gap, so it waits.
+// A size other than the record's means the cloud still holds older bytes (an
+// older version's in-place compression not uploaded yet). Writing them would
+// hide the gap, so it waits.
 async function downloadFile(
   api: SyncApi,
   url: string,

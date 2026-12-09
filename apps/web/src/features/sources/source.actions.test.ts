@@ -1105,7 +1105,8 @@ describe('compressSource', () => {
 
     const result = await compressSource(source);
 
-    expect(writeMediaFile).toHaveBeenCalledWith('a', smaller);
+    expect(result.storageKey).not.toBe('a');
+    expect(writeMediaFile).toHaveBeenCalledWith(result.storageKey, smaller);
     expect(result).toMatchObject({
       fileName: 'shot.webp',
       mimeType: 'image/webp',
@@ -1116,6 +1117,7 @@ describe('compressSource', () => {
     expect((await fetchAllSources())[0]).toMatchObject({
       fileName: 'shot.webp',
       sizeBytes: 1,
+      storageKey: result.storageKey,
     });
   });
 
@@ -1134,7 +1136,9 @@ describe('compressSource', () => {
 
     await compressSource(buildSource({ id: 'gone' }));
 
-    expect(deleteMediaFile).toHaveBeenCalledWith('gone');
+    const [[compressedKey]] = vi.mocked(writeMediaFile).mock.calls;
+    expect(deleteMediaFile).toHaveBeenCalledWith(compressedKey);
+    expect(deleteMediaFile).not.toHaveBeenCalledWith('gone');
   });
 
   it('shrinks a website thumbnail and keeps it a website', async () => {
@@ -1144,7 +1148,7 @@ describe('compressSource', () => {
 
     const result = await compressSource(source);
 
-    expect(writeMediaFile).toHaveBeenCalledWith('w', smaller);
+    expect(writeMediaFile).toHaveBeenCalledWith(result.storageKey, smaller);
     expect(result).toMatchObject({
       kind: 'website',
       mimeType: 'image/webp',
@@ -1476,6 +1480,7 @@ describe('compressSource after a replace', () => {
   });
 
   it('drops its result when the file was replaced meanwhile', async () => {
+    vi.mocked(writeMediaFile).mockClear();
     vi.mocked(writeMediaFile).mockResolvedValue(undefined);
     vi.mocked(deleteMediaFile).mockClear();
     vi.mocked(readMediaFile).mockResolvedValue(new File(['original'], 'a'));
@@ -1496,8 +1501,111 @@ describe('compressSource after a replace', () => {
 
     const result = await compressSource(buildSource({ id: 'a' }));
 
-    expect(deleteMediaFile).toHaveBeenCalledWith('a');
+    const [[compressedKey]] = vi.mocked(writeMediaFile).mock.calls;
+    expect(deleteMediaFile).toHaveBeenCalledWith(compressedKey);
+    expect(deleteMediaFile).not.toHaveBeenCalledWith('a');
     expect(result).toEqual(replaced);
     expect((await fetchAllSources())[0]).toEqual(replaced);
+  });
+});
+
+describe('compressSource with files on the device', () => {
+  const files = new Map<string, File>();
+  const original = new File(['original bytes'], 'shot.png', {
+    type: 'image/png',
+  });
+  const compressed = new File(['small'], 'shot.webp', { type: 'image/webp' });
+  const photo = new File(['new photo'], 'new.jpg', { type: 'image/jpeg' });
+
+  beforeEach(async () => {
+    files.clear();
+    vi.mocked(readMediaFile).mockImplementation((key) => {
+      const file = files.get(key);
+      return file
+        ? Promise.resolve(file)
+        : Promise.reject(new DOMException(key, 'NotFoundError'));
+    });
+    vi.mocked(writeMediaFile).mockImplementation((key, file) => {
+      files.set(key, file);
+      return Promise.resolve();
+    });
+    vi.mocked(deleteMediaFile).mockImplementation((key) => {
+      files.delete(key);
+      return Promise.resolve();
+    });
+    vi.mocked(compressMedia).mockResolvedValue(compressed);
+    vi.stubGlobal(
+      'Image',
+      class {
+        naturalWidth = 1280;
+        naturalHeight = 960;
+        onload: (() => void) | null = null;
+        set src(_value: string) {
+          queueMicrotask(() => this.onload?.());
+        }
+      },
+    );
+    await seedSources([buildSource({ id: 'a', sizeBytes: original.size })]);
+    files.set('a', original);
+  });
+
+  // The media mocks are shared with the other tests, so put the defaults back.
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.mocked(readMediaFile).mockReset();
+    vi.mocked(writeMediaFile).mockReset();
+    vi.mocked(writeMediaFile).mockResolvedValue(undefined);
+    vi.mocked(deleteMediaFile).mockReset();
+    vi.mocked(deleteMediaFile).mockResolvedValue(undefined);
+    vi.mocked(compressMedia).mockReset();
+    vi.mocked(compressMedia).mockImplementation((file: File) =>
+      Promise.resolve(file),
+    );
+  });
+
+  it('moves the smaller bytes to a new key and deletes the old file', async () => {
+    const result = await compressSource(
+      buildSource({ id: 'a', sizeBytes: original.size }),
+    );
+
+    expect(result.storageKey).not.toBe('a');
+    expect(result).toMatchObject({
+      sizeBytes: compressed.size,
+      fileName: 'shot.webp',
+      mimeType: 'image/webp',
+    });
+    expect((await fetchAllSources())[0]).toEqual(result);
+    expect([...files.keys()]).toEqual([result.storageKey]);
+    expect(files.get(result.storageKey ?? '')).toBe(compressed);
+  });
+
+  it('keeps the replacement when the file is replaced while compressing', async () => {
+    let replaced: Source | undefined;
+    vi.mocked(compressMedia).mockImplementation(async () => {
+      replaced = await replaceSourceFile('a', photo);
+      return compressed;
+    });
+
+    const result = await compressSource(
+      buildSource({ id: 'a', sizeBytes: original.size }),
+    );
+
+    expect(replaced?.storageKey).not.toBe('a');
+    expect(result).toEqual(replaced);
+    expect((await fetchAllSources())[0]).toEqual(replaced);
+    expect([...files.keys()]).toEqual([replaced?.storageKey]);
+    expect(files.get(replaced?.storageKey ?? '')).toBe(photo);
+  });
+
+  it('leaves no file behind when the source is deleted for good while compressing', async () => {
+    vi.mocked(compressMedia).mockImplementation(async () => {
+      await hardDeleteSources(['a']);
+      return compressed;
+    });
+
+    await compressSource(buildSource({ id: 'a', sizeBytes: original.size }));
+
+    expect(await fetchAllSources()).toEqual([]);
+    expect(files.size).toBe(0);
   });
 });

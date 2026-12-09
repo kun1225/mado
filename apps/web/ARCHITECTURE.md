@@ -140,7 +140,7 @@ drop / paste / action dock
   → useCreateSources → createSources              each file saved on its own
       → writeMediaFile (OPFS) → put record (IDB)
   → onSuccess: compressSource, queued one at a time
-      → runCompression: skip if the storageKey changed or the record is gone
+      → runCompression: write a new key, swap it in only if the record still has the old one, delete the loser
   → invalidate sources + collections queries      counts and previews update
 ```
 
@@ -272,7 +272,7 @@ Settings → Data → Export
       Chrome/Edge: showSaveFilePicker → the user's file
       others:      remove zips over an hour old → new random-named zip in the account's exports/
   → exportLibrary
-      → waitForCompressions                        compression rewrites files in place
+      → waitForCompressions                        a compression ending later deletes the file a record names
       → fetchAllCollections + fetchAllSources     one snapshot, trash left out
       → buildExportLayout                          pure: folders, safe unique names, library.json
       → makeZip(readZipEntries).pipeTo(file)       one file at a time; a missing file is skipped and listed

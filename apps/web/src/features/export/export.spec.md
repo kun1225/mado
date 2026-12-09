@@ -64,7 +64,7 @@ mado-export-2026-10-19.zip
 - **2026-10 — The save picker first, an OPFS file as the fallback.** The picker writes into the user's file with no second copy. Without it, an OPFS file stays on disk, where a blob this big could fill the memory.
 - **2026-10 — Each OPFS zip gets a random name, and zips older than an hour are removed at the next export,** not after their download. Removing one right away can break a download that is still running, and a unique name keeps two exports from touching the same file. A zip that can't be removed (another tab is writing it) is left alone.
 - **2026-10 — `networkMode: 'always'`.** Export never uses the network. React Query's default pauses mutations offline and resumes them later without a click, when the picker is no longer allowed.
-- **2026-10 — Wait for the compression queue first.** Compression rewrites files in place. Reading one while it is rewritten fails the whole zip, and the record would still name the old type.
+- **2026-10 — Wait for the compression queue first.** Since 2026-12, a compression writes a new file and deletes the old one when it ends, so one that ends after the records are read would make a just-added file missing. (Before, it rewrote files in place, which could fail the whole zip.)
 - **2026-10 — Progress lives outside React** (`useSyncExternalStore`), so the bar survives the Data tab unmounting.
 - **2026-10 — Names are cut to 60 characters,** so nested folders stay under the 260-character path limit of Windows Explorer.
 - **2026-10 — The picker opens before any database read.** Browsers only allow it right after a click.
@@ -78,7 +78,7 @@ mado-export-2026-10-19.zip
 ## Known gaps
 
 - No cancel button. Closing the tab or signing out stops it with no message.
-- A compression that starts during the export (a file added mid-export) can still make it fail with the general error.
+- A compression that ends during the export (a file added mid-export) deletes the file the export's records name. The export lists it in `missingFiles`, or can fail with the general error if it was reading that very file.
 - Chrome may leave an empty zip in the chosen folder when an export fails. Not checked yet.
 - Very deep nesting can still pass 260 characters on Windows; only each name is capped.
 - On Safari and Firefox, the zip takes disk space twice: once in OPFS, once in Downloads. The OPFS copy stays until an export at least an hour later.

@@ -27,8 +27,8 @@ export async function exportLibrary(
   onProgress: (progress: ExportProgress) => void,
 ): Promise<ExportResult> {
   try {
-    // Compression rewrites files in place. Reading one mid-rewrite fails the
-    // whole zip, and the records would name the old type.
+    // A compression that ends after the records are read deletes the file they
+    // name, so a just-added source would come out missing.
     await waitForCompressions();
     const [collections, sources] = await Promise.all([
       fetchAllCollections(),

@@ -335,7 +335,8 @@ function SourceCardFile({
   const fileKey = `${source.storageKey}:${source.sizeBytes}`;
   const [failedFileKey, setFailedFileKey] = useState<string | null>(null);
 
-  // Compression swaps the file, which would break a playing video.
+  // The original may be a format this browser can't play, and its file is
+  // deleted the moment the compressed one takes over.
   if (isCompressing && isVideoMimeType(source.mimeType)) {
     return <div className="size-full animate-pulse bg-muted" />;
   }

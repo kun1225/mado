@@ -462,8 +462,9 @@ export function useMediaObjectUrl(
       setObjectUrl(null);
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
-    // The size changes when compression swaps the stored bytes in place, which
-    // would leave the old blob URL pointing at a file that no longer exists.
+    // Sync rewrites a file under the same key when a record compressed in place
+    // by an older version arrives with a smaller size. The old blob URL would
+    // then point at bytes that no longer exist.
   }, [storageKey, mimeType, sizeBytes]);
 
   return objectUrl;
