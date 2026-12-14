@@ -54,6 +54,9 @@ Collections group sources. They can nest: a collection inside another one is cal
 - The collections are marked in one write first, and their sources go to the trash after. If the app stops in between, the next collection list sends those sources to the trash (`finishPendingDeletes`).
 - A source that was only in the deleted collections goes to the trash. If it's restored, it comes back to the library.
 - A source that is also in another collection just loses the deleted one and stays visible.
+- A new folder and a delete of its parent wait for each other (`withLibraryLock`). A folder made during the delete is deleted with it, or not made at all.
+- A live folder inside a deleted one (sync can bring one from another device) is deleted on the next collection list, and its sources go to the trash. A folder whose parent is missing is left alone, because sync may bring the parent later.
+- A parent loop (A in B, B in A) can't freeze the page: `collectBranchIds` visits each folder once.
 
 ## Decisions
 
@@ -72,6 +75,7 @@ Collections group sources. They can nest: a collection inside another one is cal
 - **2026-10 — The collection page remounts when the collection changes.** A parent and its folders share sources. A reused page made the masonry slide those shared cards from their old spots, so moving between a folder and its parent looked like a jump.
 - **2026-11 — Book is a look option, not a new way to browse.** Decided from a prototype with 8 directions. We kept the small book card. We rejected a shelf of spines, face-out covers, an always-open book, 3D page turns, notebooks with taped clippings, and paper pages behind a collection. Those change how people browse and manage collections, which is a product change, too big for a look option.
 - **2026-11 — The folder look is saved per browser, not per account.** It is about how the app looks, like the theme, not about the account's data. "Include sub-folder sources" stays per account because it changes what a page shows.
+- **2026-12 — A folder found inside a deleted one is deleted too, not moved to the top.** The delete was the last clear choice for that branch, and its sources still go to the trash, so nothing is lost for good. Moving it to the top would bring back, on this device, a folder the user just deleted on another. _(AI, 2026-12-09)_
 - **2026-10 — Changing the color keeps `updatedAt`.** Lists sort by `updatedAt`, so the card would jump away right after you colored it. Renaming still moves it to the front, as before.
 
 ## Known gaps

@@ -25,7 +25,7 @@ The folder has `library.json` at its top (see `export.spec.md`).
 - An image or video whose file is gone is skipped. A website without its thumbnail is kept as a link card.
 - A text source reads its body from its `text` file, so an edit made to that file before importing is kept. A text source whose text file is gone is skipped; one whose thumbnail is gone is kept without it. A text file that is empty or over 1 MB counts as "could not be saved".
 - A font gets new storage keys for its styles. A style whose file is gone is left out (and the cover goes back to the default when it was that style); a font with no style file left is skipped.
-- A link to a collection that is nowhere (not in the file, not in the library) is dropped. A collection whose parent is gone moves to the top.
+- A link to a collection that is nowhere (not in the file, not in the library) is dropped. A collection whose parent is gone moves to the top. A parent loop from a hand-edited file (A in B, B in A) is broken: the first collection of the loop moves to the top.
 - Files are not compressed again. They were compressed before the export.
 - A `library.json` that is broken or from a newer version falls back to the plain-folder rule, and the toast says so. Versions 1, 2 and 3 all import.
 

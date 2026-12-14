@@ -127,13 +127,8 @@ body {
   --xy-background-color: transparent;
   --xy-edge-stroke: var(--color-muted-fg);
   --xy-edge-stroke-width: 1;
-  --xy-attribution-background-color: transparent;
 }
 
 .react-flow__edge-path {
   opacity: 0.5;
-}
-
-.react-flow__attribution a {
-  color: var(--color-muted-fg);
 }

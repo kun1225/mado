@@ -416,10 +416,15 @@ export async function fetchSourcesByCollection(
 // *** collectBranchIds ***
 export function collectBranchIds(all: Collection[], rootId: string): string[] {
   const ids = [rootId];
+  // A parent loop from synced or hand-edited data would otherwise never end and freeze the page.
+  const seen = new Set(ids);
 
   for (const id of ids) {
     for (const collection of all) {
-      if (collection.parentId === id) ids.push(collection.id);
+      if (collection.parentId === id && !seen.has(collection.id)) {
+        seen.add(collection.id);
+        ids.push(collection.id);
+      }
     }
   }
 

@@ -18,8 +18,8 @@ import { updateCollectionSchema, WITH_FOLDER_SOURCES } from './collection.type';
 export async function fetchAllCollections(
   options: CollectionSourceOptions = WITH_FOLDER_SOURCES,
 ): Promise<Collection[]> {
-  const collections = (await getLibraryStore().listCollections()).map(
-    normalizeCollection,
+  const collections = await deleteOrphans(
+    (await getLibraryStore().listCollections()).map(normalizeCollection),
   );
   await finishPendingDeletes(collections);
   const counts = await countSourcesByCollection(options);
@@ -61,16 +61,19 @@ export async function createCollection(
     deletedAt: null,
   };
 
-  if (collection.parentId) {
-    const parent = await getLiveCollection(collection.parentId);
+  // Locked like deleteCollection, so a parent deleted meanwhile can't end up holding a live folder.
+  return withLibraryLock(async () => {
+    if (collection.parentId) {
+      const parent = await getLiveCollection(collection.parentId);
 
-    if (!parent)
-      throw new Error(`Collection not found: ${collection.parentId}`);
-  }
+      if (!parent)
+        throw new Error(`Collection not found: ${collection.parentId}`);
+    }
 
-  await getLibraryStore().putCollections([collection]);
+    await getLibraryStore().putCollections([collection]);
 
-  return collection;
+    return collection;
+  });
 }
 
 export async function updateCollection(
@@ -140,6 +143,59 @@ async function markBranchDeleted(id: string) {
   );
 
   return { existing, branchIds: [...branchIds] };
+}
+
+// *** deleteOrphans ***
+async function deleteOrphans(collections: Collection[]): Promise<Collection[]> {
+  if (findOrphanIds(collections).size === 0) return collections;
+
+  return withLibraryLock(async () => {
+    const store = getLibraryStore();
+    const fresh = (await store.listCollections()).map(normalizeCollection);
+    const orphanIds = findOrphanIds(fresh);
+    const now = new Date().toISOString();
+    const healed = fresh.map((collection) =>
+      orphanIds.has(collection.id)
+        ? { ...collection, deletedAt: now, updatedAt: now }
+        : collection,
+    );
+
+    await store.putCollections(
+      healed.filter((collection) => orphanIds.has(collection.id)),
+    );
+    return healed;
+  });
+}
+
+// *** findOrphanIds ***
+// A missing parent is left alone: sync may not have brought it yet.
+function findOrphanIds(collections: Collection[]): Set<string> {
+  const byId = new Map(
+    collections.map((collection) => [collection.id, collection]),
+  );
+
+  return new Set(
+    collections
+      .filter(isLive)
+      .filter((collection) => hasDeletedAncestor(collection, byId))
+      .map(({ id }) => id),
+  );
+}
+
+// *** hasDeletedAncestor ***
+function hasDeletedAncestor(
+  collection: Collection,
+  byId: Map<string, Collection>,
+): boolean {
+  const seen = new Set([collection.id]);
+  let parent = byId.get(collection.parentId ?? '');
+
+  while (parent && !seen.has(parent.id)) {
+    if (!isLive(parent)) return true;
+    seen.add(parent.id);
+    parent = byId.get(parent.parentId ?? '');
+  }
+  return false;
 }
 
 // *** finishPendingDeletes ***

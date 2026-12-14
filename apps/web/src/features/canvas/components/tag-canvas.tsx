@@ -29,6 +29,7 @@ const NODE_TYPES = {
 const NODE_ORIGIN: [number, number] = [0.5, 0.5];
 // A string: React Flow 13 reads a bare number as pixels.
 const FIT_VIEW_OPTIONS = { padding: '48px', maxZoom: 1 } as const;
+const PRO_OPTIONS = { hideAttribution: true } as const;
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 2;
 
@@ -99,6 +100,7 @@ function TagCanvasBoard({
           panOnScroll
           zoomOnDoubleClick={false}
           forceColorMode={preference === 'system' ? undefined : preference}
+          proOptions={PRO_OPTIONS}
         >
           <Background
             variant={BackgroundVariant.Dots}

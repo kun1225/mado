@@ -34,22 +34,15 @@ It builds every `library.json` with 1 to 4 collections where each collection's `
 
 A loop is never passed to `collectBranchIds` without a guard: the check counts its steps (budget 10,000, a real walk needs under 16) so a loop fails the test and does not freeze it.
 
-## Current result (at the sync commit)
+## Current result
 
-**Expected: 5 pass, 1 fails.** The failing test is "never saves a parent loop". That is a real bug, not a modeling error:
+**Expected: all 6 pass.** Before the fix, "never saves a parent loop" failed with:
 
 ```text
 c0.parent=c1 c1.parent=c0 -> loop c0 -> c1 -> c0; collectBranchIds(c0) never stops
 ```
 
-In words: a `library.json` where folder A says its parent is B and folder B says its parent is A. `exportManifestSchema` only checks that `parentId` is a string or null. `toCollectionRecord` in `import-plan.ts` only drops a parent that is the collection itself, or unknown. So both are saved with the loop. 374 of the 2,646 manifests in the bound do this. Export never writes a loop, so it takes a hand-edited or shared `library.json`.
-
-The fix is not done here (the check never changes product code). Two places can fix it, and doing both is safest:
-
-- `toCollectionRecord` / `toManifestPlan` drop a parent that would close a loop.
-- `collectBranchIds` skips ids it already has.
-
-When the fix lands, all 6 must pass. Then change "Expected" above.
+In words: a `library.json` where folder A says its parent is B and folder B says its parent is A. 374 of the 2,646 manifests in the bound did this. Export never writes a loop, so it takes a hand-edited or shared `library.json`. Now `withoutParentLoops` in `import-plan.ts` moves the first collection of a loop to the top, and `collectBranchIds` skips ids it already has.
 
 ## Real bug or modeling error?
 
@@ -60,14 +53,14 @@ When the fix lands, all 6 must pass. Then change "Expected" above.
 
 ## Scope
 
-Verified: every case in the bound above, through the real functions. A pass says nothing about 5 or more collections, but a loop needs at most 2 (the failing case is 2), so a bigger bound adds shapes and no new kinds of loop.
+Verified: every case in the bound above, through the real functions. A pass says nothing about 5 or more collections, but a loop needs at most 2 (the old failing case had 2), so a bigger bound adds shapes and no new kinds of loop.
 
 Not covered:
 
 - Collections made with `createCollection` (it checks the parent exists, and a new collection can't be its own ancestor), and `updateCollection` (it can't change `parentId` today: see `collections.spec.md`, known gaps). If folders become movable, add a "move" case here: every move of one collection onto another.
 - `deleteCollection`: it uses `collectBranchIds`, so it is covered only for the walk, not for the trash and detach rules.
 - IndexedDB, OPFS and timing. The media-file lifecycle (replace, compression and hard delete running together) is a separate check; see "A close second target".
-- An existing library that already holds a loop (saved before a fix). Nothing repairs it.
+- An existing library that already holds a loop (saved before the fix). Nothing repairs the data, but `collectBranchIds` no longer freezes on it.
 
 ## Coverage record
 

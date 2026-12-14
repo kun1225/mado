@@ -39,6 +39,7 @@ A board that shows the library as a picture instead of a grid. Today it is the t
 - **D13** Cards are square crops at one size, so the rings stay even whatever the image shape. The detail dialog shows the whole image. _(AI, 2026-12-08)_
 - **D14** Scroll pans and pinch or Cmd/Ctrl + scroll zooms, the same as the planned project canvas below. _(AI, 2026-12-08)_
 - **D15** Only React Flow's `base.css` loads, and the app tokens style the rest. React Flow 13 has no `colorMode` prop; `forceColorMode` gets the Light or Dark choice, and System is left to the page. _(AI, 2026-12-08)_
+- **D16** Hide the React Flow attribution in the corner (`proOptions.hideAttribution`). It is noise on a small board, and the MIT license allows it, though React Flow asks for a Pro subscription in return. _(you, 2026-12-14)_
 
 ## Known gaps
 
@@ -48,7 +49,6 @@ A board that shows the library as a picture instead of a grid. Today it is the t
 - Each card reads its full original file for a 96 px crop, once per copy. Zoomed far out on a big library, that is many full images at once.
 - A group with very many tags (about 80 or more, most likely "No group") makes one huge ring, which can't fit on screen at the lowest zoom (5%).
 - A tag stored outside the tag rules (an agent's file edit) gives a "+N" link the library filter cleans or drops, so it shows the wrong cards.
-- The React Flow attribution shows in the corner. Hiding it is allowed by the MIT license, but React Flow asks for a Pro subscription in return.
 
 ## Planned
 

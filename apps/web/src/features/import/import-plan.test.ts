@@ -247,6 +247,38 @@ describe('buildImportPlan with library.json', () => {
     ]);
   });
 
+  it('breaks a parent loop from a hand-edited file, so the tree stays a tree', () => {
+    const folder = (id: string, parentId: string) => ({
+      id,
+      name: id,
+      parentId,
+      color: null,
+      path: id,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    });
+    const manifest = buildManifest({
+      collections: [folder('a', 'b'), folder('b', 'a'), folder('c', 'b')],
+      sources: [],
+    });
+
+    const plan = buildImportPlan({
+      files: [],
+      manifest,
+      existing: NO_IDS,
+      newId: counter(),
+      now: NOW,
+    });
+
+    expect(
+      plan.collections.map(({ id, parentId }) => ({ id, parentId })),
+    ).toEqual([
+      { id: 'a', parentId: null },
+      { id: 'b', parentId: 'a' },
+      { id: 'c', parentId: 'b' },
+    ]);
+  });
+
   it('drops links to collections that are nowhere', () => {
     const manifest = buildManifest({
       collections: [

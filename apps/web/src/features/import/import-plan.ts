@@ -96,9 +96,13 @@ function toManifestPlan(
   });
 
   return {
-    collections: manifest.collections
-      .filter((collection) => !existing.collectionIds.has(collection.id))
-      .map((collection) => toCollectionRecord(collection, knownCollectionIds)),
+    collections: withoutParentLoops(
+      manifest.collections
+        .filter((collection) => !existing.collectionIds.has(collection.id))
+        .map((collection) =>
+          toCollectionRecord(collection, knownCollectionIds),
+        ),
+    ),
     items,
     existingCount: manifest.sources.length - newSources.length,
     skippedCount: newSources.length - items.length,
@@ -235,6 +239,36 @@ function toCollectionRecord(
     updatedAt: collection.updatedAt,
     deletedAt: null,
   };
+}
+
+// *** withoutParentLoops ***
+// `library.json` can be edited by hand. The first folder of a loop moves to the top, so the rest stays a tree.
+function withoutParentLoops(collections: Collection[]): Collection[] {
+  const parentById = new Map(
+    collections.map(({ id, parentId }) => [id, parentId]),
+  );
+
+  return collections.map((collection) => {
+    if (!isInParentLoop(collection.id, parentById)) return collection;
+    parentById.set(collection.id, null);
+    return { ...collection, parentId: null };
+  });
+}
+
+// *** isInParentLoop ***
+function isInParentLoop(
+  id: string,
+  parentById: Map<string, string | null>,
+): boolean {
+  const seen = new Set<string>();
+  let current = parentById.get(id) ?? null;
+
+  while (current !== null && !seen.has(current)) {
+    if (current === id) return true;
+    seen.add(current);
+    current = parentById.get(current) ?? null;
+  }
+  return false;
 }
 
 // *** toFolderPlan ***

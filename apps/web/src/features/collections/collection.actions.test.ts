@@ -147,6 +147,23 @@ describe('createCollection', () => {
   });
 });
 
+describe('createCollection while its parent is deleted', () => {
+  it('never leaves a live folder inside the deleted parent', async () => {
+    const parent = await createCollection({ name: 'Parent' });
+
+    // One tick later is the window where the delete has read the tree but not written it yet.
+    const results = await Promise.allSettled([
+      deleteCollection(parent.id),
+      Promise.resolve().then(() => createCollection({ parentId: parent.id })),
+    ]);
+
+    const created = results[1];
+    if (created.status === 'fulfilled') {
+      expect((await readCollection(created.value.id)).deletedAt).not.toBeNull();
+    }
+  });
+});
+
 describe('fetchAllCollections', () => {
   it('returns collections sorted by updatedAt descending', async () => {
     await createCollection({ name: 'First' });
@@ -468,6 +485,47 @@ describe('a delete that stopped half-way', () => {
 
     expect(source.deletedAt).not.toBeNull();
     expect(source.collectionIds).toEqual([]);
+  });
+});
+
+describe('a live folder inside a deleted one', () => {
+  // Sync can bring a folder made on another device into one deleted here.
+  it('is deleted on the next list, and its saves go to the trash', async () => {
+    await seedCollection({ id: 'gone', deletedAt: '2026-01-02T00:00:00.000Z' });
+    await seedCollection({ id: 'child', parentId: 'gone', deletedAt: null });
+    await seedCollection({
+      id: 'grandchild',
+      parentId: 'child',
+      deletedAt: null,
+    });
+    await seedSource('grandchild', 'inside');
+
+    expect(await fetchAllCollections()).toEqual([]);
+
+    expect((await readCollection('child')).deletedAt).not.toBeNull();
+    expect((await readCollection('grandchild')).deletedAt).not.toBeNull();
+    expect((await readSource('inside')).deletedAt).not.toBeNull();
+  });
+
+  it('is left alone when its parent is missing, since sync may bring it later', async () => {
+    await seedCollection({ id: 'child', parentId: 'not-yet', deletedAt: null });
+
+    expect((await fetchAllCollections()).map(({ id }) => id)).toEqual([
+      'child',
+    ]);
+  });
+});
+
+describe('collectBranchIds', () => {
+  it('stops on a parent loop instead of running forever', async () => {
+    const { collectBranchIds } =
+      await import('#/features/sources/source.actions');
+    const loop = [
+      { id: 'a', parentId: 'b' },
+      { id: 'b', parentId: 'a' },
+    ] as Collection[];
+
+    expect(collectBranchIds(loop, 'a')).toEqual(['a', 'b']);
   });
 });
 
