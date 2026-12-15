@@ -156,6 +156,20 @@ describe('moveGuestLibrary', () => {
     expect(await filesIn('account-alice/')).toEqual(GUEST_FILES);
   });
 
+  it('keeps fields this code does not know, so a new one is never lost', async () => {
+    const source = { ...buildSource('new'), addedLater: 'kept' };
+    const collection = { ...buildCollection('new'), addedLater: 'kept' };
+    await seedGuest({ collections: [collection], sources: [source] });
+    setStorageAccount('alice');
+
+    await moveGuestLibrary(() => {});
+
+    expect(await readAccount()).toEqual({
+      collections: [collection],
+      sources: [source],
+    });
+  });
+
   it('leaves the guest records and files as they were', async () => {
     await seedGuest();
     setStorageAccount('alice');
