@@ -251,8 +251,28 @@ export function useSaveSourcePalette() {
       storageKey: string;
       palette: string[];
     }) => saveSourcePalette(id, storageKey, palette),
-    onSuccess: () => invalidateAfterSourceChange(queryClient),
+    // Not a refetch: the canvas saves hundreds in a row, and each one would read the whole library again.
+    onSuccess: (_result, { id, storageKey, palette }) =>
+      queryClient.setQueriesData<Source[]>(
+        { queryKey: sourceKeys.all },
+        (sources) => sources && withPalette(sources, id, storageKey, palette),
+      ),
   });
+}
+
+// *** withPalette ***
+// The save skips a source whose file was replaced meanwhile, so the cached copy must too.
+function withPalette(
+  sources: Source[],
+  id: string,
+  storageKey: string,
+  palette: string[],
+): Source[] {
+  return sources.map((source) =>
+    source.id === id && source.storageKey === storageKey
+      ? { ...source, palette }
+      : source,
+  );
 }
 
 export function useChangeTagGroup() {
@@ -470,4 +490,4 @@ export function useMediaObjectUrl(
   return objectUrl;
 }
 
-export { toPendingSites, toTrashMessage };
+export { toPendingSites, toTrashMessage, withPalette };

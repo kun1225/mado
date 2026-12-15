@@ -76,6 +76,9 @@ export function SourceCard({
       // Only the open trigger shrinks the card, not the checkbox or delete.
       'has-[[data-slot=source-open]:active]:scale-[0.97]',
       selection.isSelected && 'ring-2 ring-fg ring-offset-2 ring-offset-bg',
+      // The browser skips drawing a card off screen, but Tab and find in page still reach it.
+      // Not for text: its height comes from its content, which a skipped card does not have.
+      !source.text && '[content-visibility:auto]',
     ),
   };
 
@@ -124,7 +127,7 @@ export function SourceCard({
         aria-label={`Delete ${source.name}`}
         disabled={deletion.isPending}
         onClick={deletion.onDelete}
-        className="absolute top-1 right-1 z-20 border-bg/80 bg-fg/40 text-bg/80 opacity-0 backdrop-blur-xs transition-[opacity,background-color] group-hover:opacity-100 hover:bg-bg/70 hover:text-danger focus-visible:opacity-100 pointer-coarse:pointer-events-none"
+        className="absolute top-1 right-1 z-20 border-bg/80 bg-fg/40 text-bg/80 opacity-0 transition-[opacity,background-color,backdrop-filter] delay-[0s,0s,150ms] duration-[150ms,150ms,0s] group-hover:opacity-100 group-hover:backdrop-blur-xs group-hover:delay-0 hover:bg-bg/70 hover:text-danger focus-visible:opacity-100 focus-visible:backdrop-blur-xs focus-visible:delay-0 pointer-coarse:pointer-events-none"
       >
         <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.5} />
       </Button>
@@ -147,7 +150,8 @@ export function SourceCard({
       {/* A font card's footer already shows its name, so the hover caption would cover it twice. */}
       {!source.font && (
         <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-4">
-          <SourceCardProgressBlur />
+          {/* Decoration only, so a far card goes without: it is a third of the card's elements. */}
+          {isNear && <SourceCardProgressBlur />}
 
           <div className="relative px-2 pt-1 pb-1.5 opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100 group-hover:opacity-100">
             <p className="truncate t-l-3 text-bg">{source.name}</p>
@@ -532,12 +536,15 @@ function SourceCardCheckbox({
       onClick={(event) => onToggle({ isRange: event.shiftKey })}
       className={cn(
         'absolute top-1 left-1 z-20 mt-0.5 flex size-7 items-center justify-center rounded-full border outline-none',
-        'transition-[opacity,background-color,border-color,color] duration-base ease-standard',
-        'focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50',
+        'transition-[opacity,background-color,border-color,color,backdrop-filter] ease-standard',
+        'delay-[0s,0s,0s,0s,var(--poise-duration-base)] duration-[var(--poise-duration-base),var(--poise-duration-base),var(--poise-duration-base),var(--poise-duration-base),0s]',
+        'group-hover:delay-0 focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:delay-0',
         isSelected
           ? 'border-fg bg-fg text-bg'
-          : 'border-bg/70 bg-fg/40 text-transparent backdrop-blur-xs hover:bg-bg/40',
-        isSelectionMode ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+          : 'border-bg/70 bg-fg/40 text-transparent group-hover:backdrop-blur-xs hover:bg-bg/40 focus-visible:backdrop-blur-xs',
+        isSelectionMode
+          ? cn('opacity-100', !isSelected && 'backdrop-blur-xs delay-0')
+          : 'opacity-0 group-hover:opacity-100',
       )}
     >
       <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.5} />
@@ -551,16 +558,19 @@ function SourceCardCheckbox({
  * blurry, so the label stays readable without a hard edge across the media.
  */
 const BLUR_LAYERS = [
-  'backdrop-blur-[1px] [mask-image:linear-gradient(to_bottom,transparent_0%,black_16.7%)]',
-  'backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,transparent_16.7%,black_33.3%)]',
-  'backdrop-blur-[4px] [mask-image:linear-gradient(to_bottom,transparent_33.3%,black_50%)]',
-  'backdrop-blur-[6px] [mask-image:linear-gradient(to_bottom,transparent_50%,black_66.7%)]',
-  'backdrop-blur-[8px] [mask-image:linear-gradient(to_bottom,transparent_66.7%,black_83.3%)]',
-  'backdrop-blur-[12px] [mask-image:linear-gradient(to_bottom,transparent_83.3%,black_100%)]',
+  'group-focus-within:backdrop-blur-[1px] group-hover:backdrop-blur-[1px] [mask-image:linear-gradient(to_bottom,transparent_0%,black_16.7%)]',
+  'group-focus-within:backdrop-blur-[2px] group-hover:backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,transparent_16.7%,black_33.3%)]',
+  'group-focus-within:backdrop-blur-[4px] group-hover:backdrop-blur-[4px] [mask-image:linear-gradient(to_bottom,transparent_33.3%,black_50%)]',
+  'group-focus-within:backdrop-blur-[6px] group-hover:backdrop-blur-[6px] [mask-image:linear-gradient(to_bottom,transparent_50%,black_66.7%)]',
+  'group-focus-within:backdrop-blur-[8px] group-hover:backdrop-blur-[8px] [mask-image:linear-gradient(to_bottom,transparent_66.7%,black_83.3%)]',
+  'group-focus-within:backdrop-blur-[12px] group-hover:backdrop-blur-[12px] [mask-image:linear-gradient(to_bottom,transparent_83.3%,black_100%)]',
 ];
 
+// The blur is on only while a layer shows: Chrome keeps a GPU layer per blurred element, even at
+// opacity 0, and a full grid had thousands. The delay keeps it until the fade out ends.
+// The checkbox and the delete button do the same.
 const LAYER_BASE =
-  'duration-base ease-standard absolute inset-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100';
+  'ease-standard absolute inset-0 opacity-0 transition-[opacity,backdrop-filter] delay-[0s,var(--poise-duration-base)] duration-[var(--poise-duration-base),0s] group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:opacity-100 group-hover:delay-0';
 
 /**
  * Change these and the gradient rebuilds itself.

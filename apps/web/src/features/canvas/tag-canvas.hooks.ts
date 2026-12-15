@@ -10,6 +10,7 @@ import { readSourcePalette } from '#/features/sources/source-palette';
 import type { TagCanvasNode } from './tag-canvas.type';
 import { toLabelGradient } from './tag-canvas-gradient';
 import { layoutTagCanvas } from './tag-canvas-layout';
+import { loadTagCanvasImage } from './tag-canvas-thumbnail';
 
 const NO_SOURCES: Source[] = [];
 
@@ -116,4 +117,34 @@ export function useFillMissingPalettes(sources: Source[]) {
 // A font has no media file, so it never gets a palette.
 function needsPalette(source: Source): boolean {
   return source.palette === undefined && source.storageKey !== null;
+}
+
+/** The picture a card shows: a small copy, or the original file when it must (see `loadTagCanvasImage`). */
+export function useTagCanvasMediaUrl(source: Source): string | null {
+  const { storageKey, mimeType, sizeBytes, width, height } = source;
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (storageKey === null) return;
+    let createdUrl: string | undefined;
+    let isCancelled = false;
+
+    loadTagCanvasImage({ storageKey, mimeType, sizeBytes, width, height })
+      .then((image) => {
+        if (isCancelled) return;
+        createdUrl = URL.createObjectURL(image);
+        setObjectUrl(createdUrl);
+      })
+      .catch((error: unknown) => {
+        console.error(`Failed to read media file: ${storageKey}`, error);
+      });
+
+    return () => {
+      isCancelled = true;
+      setObjectUrl(null);
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [storageKey, mimeType, sizeBytes, width, height]);
+
+  return objectUrl;
 }

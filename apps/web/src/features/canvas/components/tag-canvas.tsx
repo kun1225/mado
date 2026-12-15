@@ -12,6 +12,7 @@ import { useSourceDetail } from '#/features/sources/source-interaction.hooks';
 
 import { useFillMissingPalettes, useTagCanvas } from '../tag-canvas.hooks';
 import type { TagCanvasEdge, TagCanvasNode } from '../tag-canvas.type';
+import { TAG_CANVAS_MAX_ZOOM } from '../tag-canvas-layout';
 
 import { TagCanvasEmpty } from './tag-canvas-empty';
 import { TagCanvasLabel } from './tag-canvas-label-node';
@@ -31,7 +32,6 @@ const NODE_ORIGIN: [number, number] = [0.5, 0.5];
 const FIT_VIEW_OPTIONS = { padding: '48px', maxZoom: 1 } as const;
 const PRO_OPTIONS = { hideAttribution: true } as const;
 const MIN_ZOOM = 0.05;
-const MAX_ZOOM = 2;
 
 /** Every tagged source, grouped by tag. Look only: pan and zoom, nothing moves or saves. */
 export function TagCanvas() {
@@ -95,7 +95,7 @@ function TagCanvasBoard({
           fitView
           fitViewOptions={FIT_VIEW_OPTIONS}
           minZoom={MIN_ZOOM}
-          maxZoom={MAX_ZOOM}
+          maxZoom={TAG_CANVAS_MAX_ZOOM}
           // Like the planned project canvas: scroll pans, pinch or Cmd/Ctrl + scroll zooms.
           panOnScroll
           zoomOnDoubleClick={false}

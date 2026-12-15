@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import type MasonryLayout from 'masonry-layout';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { cn } from '@repo/ui/cn';
 
-const ITEM_CLASS = 'masonry-item';
-const COLUMN_SIZER_CLASS = 'masonry-column-sizer';
+import type { MasonryPlacer } from './masonry.type';
+import { createMasonryPlacer } from './masonry-placer';
 
-const TRANSITION_DURATION = 400;
+const ENTER_DELAY = 267;
 
 const GUTTER = 10;
 
@@ -26,20 +25,16 @@ export function Masonry<TItem>({
   children,
   columnClassName = COLUMN_CLASS,
   gutter = GUTTER,
-  layoutKey,
 }: {
   items: TItem[];
   getKey: (item: TItem) => string;
   children: (item: TItem) => ReactNode;
   columnClassName?: string;
   gutter?: number;
-  /** Change it when every item's height changes, so the columns are laid out again. */
-  layoutKey?: string;
 }) {
   const containerRef = useRef<HTMLUListElement>(null);
   const sizerRef = useRef<HTMLLIElement>(null);
-  const masonryRef = useRef<MasonryLayout | null>(null);
-  const [isLaidOut, setIsLaidOut] = useState(false);
+  const placerRef = useRef<MasonryPlacer | null>(null);
 
   const keys = items.map(getKey);
   const [seenKeys, setSeenKeys] = useState<ReadonlySet<string>>(
@@ -53,91 +48,39 @@ export function Masonry<TItem>({
   useEffect(() => {
     if (enteringKeys.length === 0) return;
 
-    const timer = setTimeout(
-      () => {
-        setSeenKeys((seen) => new Set([...seen, ...enteringKeys]));
-      },
-      (TRANSITION_DURATION * 2) / 3,
-    );
+    const timer = setTimeout(() => {
+      setSeenKeys((seen) => new Set([...seen, ...enteringKeys]));
+    }, ENTER_DELAY);
 
     return () => clearTimeout(timer);
   }, [enteringSignature]);
 
-  // `masonry-layout` reads `window` when it loads, so import it only in the browser.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = containerRef.current;
     const sizer = sizerRef.current;
-
     if (!container || !sizer) return;
 
-    let isCancelled = false;
-    let observer: ResizeObserver | undefined;
+    const placer = createMasonryPlacer(container, sizer, gutter);
+    placerRef.current = placer;
 
-    import('masonry-layout')
-      .then(({ default: MasonryLayout }) => {
-        if (isCancelled) return;
-
-        const masonry = new MasonryLayout(container, {
-          itemSelector: `.${ITEM_CLASS}`,
-          columnWidth: `.${COLUMN_SIZER_CLASS}`,
-          percentPosition: true,
-          gutter,
-          horizontalOrder: true,
-          transitionDuration: TRANSITION_DURATION,
-          resize: false,
-        });
-
-        masonryRef.current = masonry;
-        setIsLaidOut(true);
-
-        observer = new ResizeObserver(() => {
-          masonry.option?.({ transitionDuration: 0 });
-          masonry.layout?.();
-          masonry.option?.({ transitionDuration: TRANSITION_DURATION });
-        });
-        observer.observe(sizer);
-      })
-      .catch((error: unknown) => {
-        console.error('Failed to load the masonry layout.', error);
-        setIsLaidOut(true);
-      });
-
-    return () => {
-      isCancelled = true;
-      observer?.disconnect();
-      masonryRef.current?.destroy?.();
-      masonryRef.current = null;
-    };
+    return () => placer.destroy();
   }, [gutter]);
 
-  useEffect(() => {
-    masonryRef.current?.reloadItems?.();
-    masonryRef.current?.layout?.();
-  }, [items, layoutKey]);
+  // After the effect above, which makes a new placer that knows no items yet.
+  useLayoutEffect(() => placerRef.current?.update(), [items, gutter]);
 
   return (
     <ul
       ref={containerRef}
-      className={cn(
-        'transition-opacity duration-slow ease-standard',
-        isLaidOut ? 'opacity-100' : 'opacity-0',
-      )}
+      className="relative transition-opacity duration-slow ease-standard starting:opacity-0"
     >
-      <li
-        ref={sizerRef}
-        aria-hidden
-        className={cn(COLUMN_SIZER_CLASS, columnClassName)}
-      />
+      <li ref={sizerRef} aria-hidden className={columnClassName} />
 
       {items.map((item) => {
         const key = getKey(item);
 
         return (
-          <li
-            key={key}
-            style={{ marginBottom: gutter }}
-            className={cn(ITEM_CLASS, columnClassName)}
-          >
+          <li key={key} className={cn('absolute', columnClassName)}>
             <div
               className={cn(
                 'transition-[opacity,filter] duration-slow ease-standard',

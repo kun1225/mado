@@ -15,6 +15,8 @@ import type {
   TagCanvasPoint,
 } from './tag-canvas.type';
 
+/** How far the board zooms in, so also how sharp a card's thumbnail must be. */
+export const TAG_CANVAS_MAX_ZOOM = 2;
 export const TAG_CANVAS_CARD_SIZE = 96;
 export const TAG_CANVAS_TAG_LABEL_SIZE = 104;
 export const TAG_CANVAS_GROUP_LABEL_SIZE = 152;
