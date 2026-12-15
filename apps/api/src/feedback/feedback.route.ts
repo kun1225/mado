@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import type { AppGetClientIp } from '../app.type.js';
 import { readJsonBody } from '../json-body.js';
+import { toLoggable } from '../log-error.js';
 
 import type { FeedbackRateLimit, FeedbackStore } from './feedback.type.js';
 
@@ -45,7 +46,7 @@ export function createFeedbackRouter({
       }
       return c.json({ ok: true }, 201);
     } catch (error) {
-      console.error('Saving feedback failed:', error);
+      console.error('Saving feedback failed:', toLoggable(error));
       return c.json(
         { error: 'internal', message: 'Could not save feedback' },
         500,

@@ -15,6 +15,11 @@ async function setup() {
   const handlers = new Map();
   const views = [];
   const children = new Set();
+  // Electron gives every view of one partition the same session.
+  const session = Object.assign(new EventEmitter(), {
+    setPermissionRequestHandler() {},
+    setPermissionCheckHandler() {},
+  });
   const sender = new EventEmitter();
   sender.getZoomFactor = () => 2;
   const win = {
@@ -29,10 +34,7 @@ async function setup() {
       this.options = options;
       this.webContents = new EventEmitter();
       this.webContents.isDestroyed = () => !!this.closed;
-      this.webContents.session = {
-        setPermissionRequestHandler() {},
-        setPermissionCheckHandler() {},
-      };
+      this.webContents.session = session;
       this.webContents.setWindowOpenHandler = (handler) => {
         this.popup = handler;
       };
@@ -72,7 +74,7 @@ async function setup() {
     url: 'https://example.com/',
     bounds: { x: 10, y: 20, width: 300, height: 200 },
   };
-  return { call, request, views, children, sender, handlers };
+  return { call, request, views, children, sender, handlers, session };
 }
 
 test('loads isolated content hidden, applies zoom, and closes without leaking listeners', async () => {
@@ -136,4 +138,17 @@ test('failed loading and renderer navigation release native content', async () =
   sender.emit('did-start-navigation');
   assert.equal(children.size, 0);
   assert.equal(views[1].closed, true);
+});
+
+test('a website cannot start a download, and reopening adds no listeners', async () => {
+  const { call, request, session } = await setup();
+  for (const id of ['first', 'second']) void call('open', { ...request, id });
+  let prevented = false;
+  session.emit('will-download', {
+    preventDefault: () => {
+      prevented = true;
+    },
+  });
+  assert.equal(prevented, true);
+  assert.equal(session.listenerCount('will-download'), 1);
 });

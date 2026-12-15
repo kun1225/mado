@@ -18,6 +18,19 @@ const MAX_FILES = 100;
 // Matches MAX_FILE_MB in the web app.
 const MAX_FILE_BYTES = 512 * 1024 * 1024;
 
+// *** arrayOf ***
+// `z.array` checks every item and keeps an issue for each bad one, even past
+// `.max()`, so a 4 MB body of bad items took 30 seconds and 2 GB. This stops at
+// the first problem.
+function arrayOf<T extends z.ZodType>(item: T, max = Infinity) {
+  return z.custom<z.output<T>[]>(
+    (value) =>
+      Array.isArray(value) &&
+      value.length <= max &&
+      value.every((entry) => item.safeParse(entry).success),
+  );
+}
+
 // Only the fields every client relies on. Loose objects keep the rest, so a
 // field added by a newer client survives a trip through the server.
 const RECORD_SCHEMAS = {
@@ -25,8 +38,8 @@ const RECORD_SCHEMAS = {
     id: z.uuid(),
     name: z.string(),
     kind: z.string(),
-    collectionIds: z.array(z.uuid()),
-    tags: z.array(z.string()),
+    collectionIds: arrayOf(z.uuid()),
+    tags: arrayOf(z.string()),
     createdAt: z.string(),
     updatedAt: z.string(),
     deletedAt: z.string().nullable(),
@@ -56,7 +69,7 @@ const changeSchema = z
   );
 
 const pushBodySchema = z.object({
-  changes: z.array(changeSchema).max(MAX_CHANGES),
+  changes: arrayOf(changeSchema, MAX_CHANGES),
 });
 
 const sinceSchema = z.coerce.number().int().min(0).default(0);
@@ -77,21 +90,19 @@ const anchorSchema = z
 const storageKeySchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 
 const uploadUrlsSchema = z.object({
-  files: z
-    .array(
-      z.object({
-        key: storageKeySchema,
-        sizeBytes: z.number().int().min(1).max(MAX_FILE_BYTES),
-      }),
-    )
-    .max(MAX_FILES)
-    .refine(
-      (files) => new Set(files.map((file) => file.key)).size === files.length,
-    ),
+  files: arrayOf(
+    z.object({
+      key: storageKeySchema,
+      sizeBytes: z.number().int().min(1).max(MAX_FILE_BYTES),
+    }),
+    MAX_FILES,
+  ).refine(
+    (files) => new Set(files.map((file) => file.key)).size === files.length,
+  ),
 });
 
 const downloadUrlsSchema = z.object({
-  keys: z.array(storageKeySchema).max(MAX_FILES),
+  keys: arrayOf(storageKeySchema, MAX_FILES),
 });
 
 export function createSyncRouter({

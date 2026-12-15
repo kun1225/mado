@@ -376,6 +376,26 @@ describe('getFramePolicy', () => {
 describe('readHtmlMetadata', () => {
   const base = new URL('https://example.com/blog/post');
 
+  // 200 KB held the server for over 20 seconds when the parser built a tree.
+  it.each([
+    ['nested tags', '<div>'.repeat(40_000)],
+    ['sibling tags', '<b></b>'.repeat(40_000)],
+    [
+      'attributes on one tag',
+      `<div ${Array.from({ length: 80_000 }, (_, i) => `a${i}`).join(' ')}>`,
+    ],
+  ])('reads a page with very many %s quickly', (_, filler) => {
+    const start = performance.now();
+    const result = readHtmlMetadata(`<title>Hi</title>${filler}`, base);
+    expect(result.title).toBe('Hi');
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('reads the first title only, with entities decoded', () => {
+    const html = '<title>A &amp; B</title><svg><title>Logo</title></svg>';
+    expect(readHtmlMetadata(html, base).title).toBe('A & B');
+  });
+
   it('prefers Open Graph values', () => {
     const html = `<html><head>
       <title>Plain title</title>
@@ -634,6 +654,13 @@ describe('safeFetch', () => {
     const port = new URL(base).port;
     await expect(
       safeFetch(new URL(`http://localhost:${port}/html`)),
+    ).rejects.toMatchObject({ code: 'blocked-address' });
+  });
+
+  it('refuses localhost written with a trailing dot', async () => {
+    const port = new URL(base).port;
+    await expect(
+      safeFetch(new URL(`http://localhost.:${port}/html`)),
     ).rejects.toMatchObject({ code: 'blocked-address' });
   });
 

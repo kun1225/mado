@@ -31,6 +31,16 @@ export type SitePreviewHtmlMetadata = {
   ogImage: string | null;
 };
 
+/** The first value of each tag, as the page wrote it. */
+export type SitePreviewHtmlTags = {
+  /** `<meta property>` to its content. */
+  properties: Map<string, string | undefined>;
+  /** `<meta name>` to its content. */
+  names: Map<string, string | undefined>;
+  iconHref: string | undefined;
+  title: string | undefined;
+};
+
 export type SitePreviewImage = {
   type: string;
   body: Uint8Array<ArrayBuffer>;

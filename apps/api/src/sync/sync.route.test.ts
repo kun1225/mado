@@ -262,6 +262,27 @@ describe('sync routes', () => {
     expect(await response.json()).toMatchObject({ error: 'invalid-sync' });
     expect(pushed).toEqual([]);
   });
+
+  // Zod keeps an issue for every bad item, so 4 MB of them took 30 s and 2 GB.
+  it.each([
+    ['changes', (bad: unknown[]) => bad],
+    [
+      'collectionIds',
+      (bad: unknown[]) => [
+        {
+          id: SOURCE_ID,
+          kind: 'source',
+          baseVersion: null,
+          data: { ...sourceData, collectionIds: bad },
+        },
+      ],
+    ],
+  ])('rejects a huge list of bad %s quickly', async (_, toChanges) => {
+    const changes = toChanges(Array.from({ length: 1_000_000 }, () => ({})));
+    const start = performance.now();
+    expect((await push({ changes })).status).toBe(400);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
 });
 
 const MISSING_KEY = 'never-uploaded';

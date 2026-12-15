@@ -245,6 +245,19 @@ describe('createSyncFileStore', () => {
       expect(keys.sort()).toEqual(['recent', 'used']);
     });
 
+    it('keeps a file that is being uploaded again', async () => {
+      await files.reserve(ALICE, [{ key: 'a', sizeBytes: 10 }], LIMITS);
+      await database
+        .update(storedFile)
+        .set({ unusedAt: new Date('2026-01-01T00:00:00Z') });
+
+      await files.reserve(ALICE, [{ key: 'a', sizeBytes: 10 }], LIMITS);
+
+      expect(
+        await files.listUnused(new Date('2026-11-01T00:00:00Z'), 10),
+      ).toEqual([]);
+    });
+
     it('keeps a file that a record used again after it was listed', async () => {
       await files.reserve(ALICE, [{ key: 'a', sizeBytes: 10 }], LIMITS);
       const unused = [{ userId: ALICE, storageKey: 'a' }];

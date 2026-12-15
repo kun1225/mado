@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { readFlags } from '../flags/flags.js';
 import type { ApiFlags } from '../flags/flags.type.js';
+import { toLoggable } from '../log-error.js';
 
 import * as schema from './auth.model.js';
 import type { AuthConfig, AuthDependencies } from './auth.type.js';
@@ -38,6 +39,11 @@ export function createAuth({ database, config, mailer }: AuthDependencies) {
     baseURL: config.baseUrl,
     trustedOrigins: [config.webOrigin],
     disabledPaths: config.emailPassword ? [] : EMAIL_ONLY_PATHS,
+    // The default logger would print session tokens when a query fails.
+    logger: {
+      log: (level, ...details) =>
+        console[level]('[Better Auth]', ...details.map(toLoggable)),
+    },
     onAPIError: { errorURL: `${config.webOrigin}/library?settings=account` },
     database: drizzleAdapter(database, {
       provider: 'pg',

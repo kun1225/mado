@@ -343,6 +343,14 @@ describe('authentication integration', () => {
     ).toBe(403);
   });
 
+  it('refuses a body over 100 KB before Better Auth reads it', async () => {
+    const response = await post('sign-in/social', {
+      provider: 'google',
+      scopes: ['a'.repeat(200 * 1024)],
+    });
+    expect(response.status).toBe(413);
+  });
+
   it('limits repeated sign-in attempts even when the client spoofs the internal IP header', async () => {
     let result: Response | undefined;
     for (let attempt = 0; attempt < 6; attempt++) {

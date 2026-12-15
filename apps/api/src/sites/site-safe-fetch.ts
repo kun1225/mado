@@ -147,7 +147,8 @@ function assertAllowedUrl(url: URL, allowPrivate: boolean): void {
       `Cannot fetch ${url.protocol}`,
     );
   }
-  const host = url.hostname.replace(/^\[|\]$/g, '');
+  // `localhost.` is the same host as `localhost`.
+  const host = url.hostname.replace(/^\[|\]$|\.$/g, '');
   if (!allowPrivate && isPrivateHost(host)) {
     throw new SafeFetchError(
       'blocked-address',
