@@ -14,7 +14,7 @@ export function getShortcutAction(
   // A dialog or an open menu owns the keyboard, so the library behind it must not react.
   if (context.isOverlayOpen) return null;
 
-  const action = matchKey(event, context.hasSelection);
+  const action = matchKey(event, context);
   if (action === null) return null;
 
   // A text field needs its own keys. Cmd/Ctrl+K is the one exception, because it types nothing.
@@ -27,7 +27,7 @@ export function getShortcutAction(
 // *** matchKey ***
 function matchKey(
   event: ShortcutKeyEvent,
-  hasSelection: boolean,
+  { hasSelection, hasTextSelection }: ShortcutContext,
 ): ShortcutAction | null {
   const key = event.key.toLowerCase();
 
@@ -36,6 +36,9 @@ function matchKey(
     if (event.altKey || event.shiftKey) return null;
     if (key === 'k') return 'focus-search';
     if (key === 'a') return 'select-all';
+    if (key === 'c' && hasSelection && !hasTextSelection) {
+      return 'copy-selected';
+    }
     return null;
   }
 
@@ -85,6 +88,7 @@ export function hasOpenOverlay(page: {
 export const SHORTCUT_LIST: readonly ShortcutListItem[] = [
   { label: 'Search', keys: ['/', 'Cmd/Ctrl + K'] },
   { label: 'Select all saves', keys: ['Cmd/Ctrl + A'] },
+  { label: 'Copy the selected image', keys: ['Cmd/Ctrl + C'] },
   { label: 'Delete selected saves', keys: ['Delete', 'Backspace'] },
   { label: 'Keep the save in Review', keys: ['K'] },
   { label: 'Delete the save in Review', keys: ['Delete', 'Backspace'] },

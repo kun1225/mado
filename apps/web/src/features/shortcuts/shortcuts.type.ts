@@ -2,6 +2,7 @@ export type ShortcutAction =
   | 'focus-search'
   | 'show-shortcuts'
   | 'select-all'
+  | 'copy-selected'
   | 'delete-selected'
   | 'keep-selected';
 
@@ -17,6 +18,8 @@ export type ShortcutTarget = {
 
 export type ShortcutContext = {
   hasSelection: boolean;
+  /** Page text is highlighted, so Cmd/Ctrl+C belongs to the browser. */
+  hasTextSelection: boolean;
   isTyping: boolean;
   isOverlayOpen: boolean;
 };

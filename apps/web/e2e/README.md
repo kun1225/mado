@@ -19,6 +19,7 @@ Playwright starts its own Vite on port 3299 and stops it at the end. It fails if
 | `tags.e2e.ts`          | A tag added in the detail dialog filters the library through `?tags=`          |
 | `collections.e2e.ts`   | A new collection, renamed, holds a source added from the detail dialog         |
 | `search.e2e.ts`        | Search finds a source by its name, and Enter opens it                          |
+| `copy-image.e2e.ts`    | Cmd/Ctrl+C and "Copy image" put a PNG on the clipboard, read back as pixels    |
 | `trash.e2e.ts`         | A deleted source goes to the trash and comes back with "Put back"              |
 | `review.e2e.ts`        | Review shows one source at a time; Keep stays in the library, Delete leaves it |
 | `export-import.e2e.ts` | An exported zip, unzipped, imports into an empty library with its collection   |
@@ -40,6 +41,7 @@ Playwright starts its own Vite on port 3299 and stops it at the end. It fails if
 - **D5** The export test removes `window.showSaveFilePicker` before the page loads. Headless Chromium cannot drive Chrome's "Save as" window, so the test takes the OPFS path that Safari and Firefox use. _(AI, 2026-12-08)_
 - **D6** The export test unzips with the `unzip` command, which macOS and the GitHub Ubuntu runners have, instead of adding a zip library. _(AI, 2026-12-08)_
 - **D7** A `warm-up` setup project opens the library once before the flows, with its own 3-minute timeout. Vite compiles the client on the first visit, and on a busy machine that alone passed one test's 60 seconds. _(AI, 2026-12-08)_
+- **D8** The blocked-clipboard test fakes the refusal, because headless Chromium shows no permission prompt to refuse. _(AI, 2026-12-15)_
 
 ## Known gaps
 

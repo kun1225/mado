@@ -5,10 +5,10 @@ import type {
   SourcePaletteColor,
   SourcePaletteRgb,
 } from './source-palette.type';
+import { readVideoFrame } from './source-video-frame';
 
 // Small on purpose: main colors survive the shrink, and it keeps the work under a few ms.
 const SAMPLE_SIDE = 64;
-const VIDEO_FRAME_SECONDS = 0.5;
 const MAX_COLORS = 5;
 // 16 levels per channel: close shades share a bucket, and 4,096 buckets stay cheap.
 const BUCKET_SHIFT = 4;
@@ -56,29 +56,12 @@ async function readImagePixels(file: File): Promise<Uint8ClampedArray> {
 
 // *** readVideoPixels ***
 async function readVideoPixels(file: File): Promise<Uint8ClampedArray> {
-  // Loaded on first use, so pages without a video palette skip its download.
-  const { ALL_FORMATS, BlobSource, CanvasSink, Input } =
-    await import('mediabunny');
-  const input = new Input({
-    formats: ALL_FORMATS,
-    source: new BlobSource(file),
+  const frame = await readVideoFrame(file, {
+    width: SAMPLE_SIDE,
+    height: SAMPLE_SIDE,
+    fit: 'fill',
   });
-
-  try {
-    const track = await input.getPrimaryVideoTrack();
-    if (!track) return new Uint8ClampedArray();
-
-    const sink = new CanvasSink(track, {
-      width: SAMPLE_SIDE,
-      height: SAMPLE_SIDE,
-      fit: 'fill',
-    });
-    // Skip the very first frame, which is often black or a fade in.
-    const frame = await sink.getCanvas(VIDEO_FRAME_SECONDS);
-    return frame ? readCanvasPixels(frame.canvas) : new Uint8ClampedArray();
-  } finally {
-    input.dispose();
-  }
+  return frame ? readCanvasPixels(frame) : new Uint8ClampedArray();
 }
 
 // *** readCanvasPixels ***
