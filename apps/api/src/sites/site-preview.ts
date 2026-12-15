@@ -1,4 +1,4 @@
-import * as cheerio from 'cheerio';
+import { Parser } from 'htmlparser2';
 
 import { getFramePolicy } from './site-frame-policy.js';
 import type {
@@ -7,6 +7,7 @@ import type {
   SitePreviewEmbed,
   SitePreviewFetchedPage,
   SitePreviewHtmlMetadata,
+  SitePreviewHtmlTags,
   SitePreviewVideo,
 } from './site-preview.type.js';
 import {
@@ -75,34 +76,88 @@ export function readHtmlMetadata(
   const MAX_TITLE = 300;
   const MAX_DESCRIPTION = 1000;
 
-  const $ = cheerio.load(html);
-  const readMetaContent = (selector: string) =>
-    $(selector).first().attr('content');
-
-  const faviconHref = $('link[rel~="icon"]').first().attr('href');
+  const { properties, names, iconHref, title } = readHtmlTags(html);
 
   return {
     title: cleanText(
-      readMetaContent('meta[property="og:title"]') ??
-        readMetaContent('meta[name="twitter:title"]') ??
-        $('title').first().text(),
+      properties.get('og:title') ?? names.get('twitter:title') ?? title,
       MAX_TITLE,
     ),
     description: cleanText(
-      readMetaContent('meta[property="og:description"]') ??
-        readMetaContent('meta[name="description"]') ??
-        readMetaContent('meta[name="twitter:description"]'),
+      properties.get('og:description') ??
+        names.get('description') ??
+        names.get('twitter:description'),
       MAX_DESCRIPTION,
     ),
     favicon:
-      resolveHttpUrl(faviconHref, pageUrl) ??
+      resolveHttpUrl(iconHref, pageUrl) ??
       new URL('/favicon.ico', pageUrl).href,
     ogImage: resolveHttpUrl(
-      readMetaContent('meta[property="og:image"]') ??
-        readMetaContent('meta[name="twitter:image"]'),
+      properties.get('og:image') ?? names.get('twitter:image'),
       pageUrl,
     ),
   };
+}
+
+// Browsers stop nesting at 512 too, so a real page never gets this deep.
+const MAX_TAG_DEPTH = 512;
+
+// *** readHtmlTags ***
+/**
+ * Reads the tags as a stream and builds no tree. Anyone can send us a page, and
+ * building a tree from 1 MB of nested tags took minutes of CPU. The parser's own
+ * list of open tags gets slow the same way, so reading stops at a depth limit.
+ */
+function readHtmlTags(html: string): SitePreviewHtmlTags {
+  const properties = new Map<string, string | undefined>();
+  const names = new Map<string, string | undefined>();
+  let iconHref: string | undefined;
+  let hasIcon = false;
+  let title: string | undefined;
+  let isInTitle = false;
+  let depth = 0;
+
+  const parser = new Parser({
+    onopentag(tag, attributes) {
+      depth += 1;
+      if (depth > MAX_TAG_DEPTH) parser.pause();
+
+      if (tag === 'meta') {
+        setFirst(properties, attributes.property, attributes.content);
+        setFirst(names, attributes.name, attributes.content);
+      } else if (tag === 'link' && !hasIcon && isIconRel(attributes.rel)) {
+        hasIcon = true;
+        iconHref = attributes.href;
+      } else if (tag === 'title' && title === undefined) {
+        title = '';
+        isInTitle = true;
+      }
+    },
+    ontext(text) {
+      if (isInTitle) title += text;
+    },
+    onclosetag(tag) {
+      depth -= 1;
+      if (tag === 'title') isInTitle = false;
+    },
+  });
+  parser.end(html);
+
+  return { properties, names, iconHref, title };
+}
+
+// *** setFirst ***
+function setFirst(
+  values: Map<string, string | undefined>,
+  key: string | undefined,
+  value: string | undefined,
+): void {
+  if (key !== undefined && !values.has(key)) values.set(key, value);
+}
+
+// *** isIconRel ***
+function isIconRel(rel: string | undefined): boolean {
+  return rel?.toLowerCase().split(/\s+/).includes('icon') ?? false;
 }
 
 // *** cleanText ***

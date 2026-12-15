@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
 
 import { createAuthRouter } from './auth/auth.route.js';
 import type { AuthInstance } from './auth/auth.type.js';
@@ -10,6 +11,7 @@ import { createSitesRouter } from './sites/site-preview.route.js';
 import { createSyncRouter } from './sync/sync.route.js';
 import type { SyncFiles, SyncStore } from './sync/sync.type.js';
 import type { AppGetClientIp } from './app.type.js';
+import { toLoggable } from './log-error.js';
 
 // Matches the limit Express's JSON parser had, so big bodies stay rejected.
 const MAX_BODY_BYTES = 100 * 1024;
@@ -35,12 +37,22 @@ export function createApp({
 } = {}) {
   const app = new Hono().basePath('/api');
 
+  // Hono's own handler logs the whole error, and a database error holds user data.
+  app.onError((error, c) => {
+    if (error instanceof HTTPException) return error.getResponse();
+    console.error('Request failed:', toLoggable(error));
+    return c.json({ error: 'internal', message: 'Something went wrong' }, 500);
+  });
+
   app.use(cors({ origin: webOrigin, credentials: true }));
+
+  const smallBody = bodyLimit({ maxSize: MAX_BODY_BYTES });
+  // Before the auth routes, because Better Auth reads a body of any size.
+  app.use('/auth/*', smallBody);
   if (auth) app.route('/', createAuthRouter(auth, getClientIp));
 
   app.get('/health', (c) => c.json({ status: 'ok' }));
 
-  const smallBody = bodyLimit({ maxSize: MAX_BODY_BYTES });
   const syncBody = bodyLimit({ maxSize: SYNC_MAX_BODY_BYTES });
   app.use('/v1/*', (c, next) =>
     (c.req.path.startsWith('/api/v1/sync/') ? syncBody : smallBody)(c, next),

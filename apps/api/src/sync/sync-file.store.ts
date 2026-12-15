@@ -112,6 +112,9 @@ async function recordFiles(
       target: [storedFile.userId, storedFile.storageKey],
       set: {
         sizeBytes: sql`greatest(${storedFile.sizeBytes}, excluded.size_bytes)`,
+        // Or the cleanup job could delete the new upload before its record
+        // arrives, and bytes uploaded after that would count for nobody.
+        unusedAt: null,
       },
     });
 }

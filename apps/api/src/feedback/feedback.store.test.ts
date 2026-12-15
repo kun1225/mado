@@ -58,6 +58,22 @@ describe('createFeedbackStore', () => {
     expect(await saveFrom('192.0.2.2')).toBe(true);
   });
 
+  it('counts every address of one IPv6 network together', async () => {
+    for (let index = 0; index < LIMIT.max; index += 1) {
+      await saveFrom(`2001:db8:1:2::${index + 1}`);
+    }
+    expect(await saveFrom('2001:db8:1:2:aaaa:bbbb:cccc:dddd')).toBe(false);
+    expect(await saveFrom('2001:db8:1:3::1')).toBe(true);
+  });
+
+  it('keeps IPv4 addresses inside IPv6 apart', async () => {
+    for (let index = 0; index < LIMIT.max; index += 1) {
+      await saveFrom('::ffff:192.0.2.1');
+    }
+    expect(await saveFrom('192.0.2.1')).toBe(false);
+    expect(await saveFrom('::ffff:192.0.2.2')).toBe(true);
+  });
+
   it('does not count rows older than the window', async () => {
     for (let index = 0; index < LIMIT.max; index += 1) {
       await saveFrom('192.0.2.1');

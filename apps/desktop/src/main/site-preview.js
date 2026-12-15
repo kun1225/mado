@@ -83,7 +83,16 @@ function createView() {
     (_contents, _permission, callback) => callback(false),
   );
   view.webContents.session.setPermissionCheckHandler(() => false);
+  // Every view shares one session, so a listener from an earlier view goes first.
+  view.webContents.session.off('will-download', blockDownload);
+  view.webContents.session.on('will-download', blockDownload);
   return view;
+}
+
+// *** blockDownload ***
+// A page can start a download without a click, and the save dialog would look like Mado's own.
+function blockDownload(event) {
+  event.preventDefault();
 }
 
 // *** closeWhenRendererLeaves ***

@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { isIPv6 } from 'node:net';
 
 import { and, count, eq, gt, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
@@ -14,7 +15,7 @@ export function createFeedbackStore(
 ): FeedbackStore {
   return {
     saveWithinLimit: (entry, ip, limit) => {
-      const ipHash = hashIp(ip, secret);
+      const ipHash = hashIp(toIpNetwork(ip), secret);
       return database.transaction(async (tx) => {
         await lockIp(tx, ipHash);
         if ((await countRecent(tx, ipHash, limit.windowMs)) >= limit.max) {
@@ -25,6 +26,24 @@ export function createFeedbackStore(
       });
     },
   };
+}
+
+// *** toIpNetwork ***
+// One IPv6 customer gets a whole /64, so counting single addresses would let
+// them send without a limit. Better Auth's limiter groups them the same way.
+function toIpNetwork(ip: string): string {
+  if (!isIPv6(ip)) return ip;
+  const ipv4 = /^::ffff:([\d.]+)$/i.exec(ip)?.[1];
+  if (ipv4) return ipv4;
+
+  const [left = [], right = []] = ip
+    .split('::')
+    .map((side) => side.split(':').filter(Boolean));
+  const zeros = Array<string>(8 - left.length - right.length).fill('0');
+  return [...left, ...zeros, ...right]
+    .slice(0, 4)
+    .map((group) => Number.parseInt(group, 16).toString(16))
+    .join(':');
 }
 
 // *** hashIp ***
