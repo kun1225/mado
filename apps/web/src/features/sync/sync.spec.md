@@ -30,6 +30,7 @@ Records and their files sync. Files live in Cloudflare R2, under one folder per 
 - A source deleted for good on one device is deleted on the other, with its files.
 - `saveCount` never syncs (D8), so a new count alone pushes nothing.
 - Pushes go out in batches of at most 100 records and 2 MB. Files move 4 at a time.
+- Signing in doesn't sync the guest library. Settings, Account has a button that copies it into the account (D16, see `import.spec.md`), and the copies then sync like any other save.
 
 ### The server
 
@@ -133,15 +134,14 @@ Device SyncState, one per account (IndexedDB store `sync`, key `state`)
 - A new device's first sync waits for every file of the pulled sources, so a big library keeps the skeleton up until all its files are here.
 - A request that stalls holds every later run until the browser gives up on it. Sync requests have no timeout.
 - The desktop app doesn't sync.
-- A server tombstone deletes a source that a device restored from an old export with the same id. The server's copy wins (D1).
+- A server tombstone deletes a source that a device restored from an old export with the same id. The server's copy wins (D1). The same happens when someone copies the guest library again after deleting a copied source for good: the copy shows, then the next sync removes it.
 
 ## Planned
 
 Each step gets acceptance criteria when it is picked up.
 
 4. **Show sync status** in Settings, Account, including when cloud storage is full. (Running at the right times, one run across tabs, shipped: D25, D26.)
-5. **Move the guest library into the account** with a button. The guest copy stays (D16).
-6. **Sync the desktop library folder.** `SyncState` lives in the folder, and a folder belongs to one account.
+5. **Sync the desktop library folder.** `SyncState` lives in the folder, and a folder belongs to one account.
    - [ ] What happens when someone signs in with another account while a linked folder is open?
 
 ### Open for the whole feature

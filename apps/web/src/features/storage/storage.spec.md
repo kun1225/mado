@@ -13,6 +13,7 @@ The local database under every feature. On the web, records go in IndexedDB and 
 - `getAccountDirectory()` returns that OPFS folder. Inside it, `media/` holds source files (see `sources`) and `exports/` holds export zips on browsers without a save picker, removed by a later export once they are an hour old (see `export`).
 - `readStorageUsage()` returns the bytes this site uses and the most it may use (`quota`, null if the browser gives none) from `navigator.storage.estimate()`, or null if the browser can't say. The numbers cover the whole site, not one account, and the browser rounds it. `formatBytes()` turns bytes into B, KB, MB, GB or TB (see `settings`).
 - Records are read and written only through `getLibraryStore()`, which returns a `LibraryStore` (`library-store.type.ts`): list, get, put and delete collections and sources, list the sources of one collection, and `addSource`, which fails if the id exists. On the web it is `indexedDbLibraryStore`. In the desktop app it is the bridge's `library`, so there is no IndexedDB there.
+- `guestLibraryStore` and `getGuestDirectory()` read the guest library while an account is open, for the copy in `import.spec.md`. The store has only list and get, so nothing can write to the guest library from inside an account.
 - `withLibraryLock(task)` runs a read-then-write as one step. It uses the Web Locks API, so a second tab waits too, and falls back to a queue where that API is missing. Never call a locked function from inside another one.
 - Stores: `collections`, `sources` and `sync`. `sources` has a multi-entry index on `collectionIds`. `sync` holds one `SyncState` under the key `state` (see `sync.spec.md`).
 - If the browser has no IndexedDB or OPFS, the app shows a "storage unsupported" notice instead of breaking.
@@ -35,8 +36,10 @@ The local database under every feature. On the web, records go in IndexedDB and 
 
 - **2026-11 — v4 adds the `sync` store.** It holds what sync knew at its last run, so it lives in the account's database next to the records. It is not a library record, so it skips `LibraryStore`, and the desktop app does not have it yet.
 
+- **2026-12 — The guest library is read by name, not by switching the account** _(AI)_. `setStorageAccount` is shared by the whole page, so switching it for a moment would send another save, or a sync, to the wrong library.
+
 ## Rules for changes
 
 - Changing a store or index means raising `DATABASE_VERSION` and adding a migration step guarded by `event.oldVersion`.
-- Never read data across accounts. Records go through `getLibraryStore()`, and the web's IndexedDB code goes through `openDatabase()` and `getAccountDirectory()`.
+- Never read data across accounts. The one exception is the guest library, read only, through `guestLibraryStore` and `readGuestMediaFile`. Records go through `getLibraryStore()`, and the web's IndexedDB code goes through `openDatabase()` and `getAccountDirectory()`.
 - A new store operation must be added to `LibraryStore`, the IndexedDB store, and the main process (`apps/desktop/src/main/library-records.js`, plus the method lists in `ipc.js` and `preload.cjs`).

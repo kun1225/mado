@@ -856,7 +856,7 @@ export async function hardDeleteSources(ids: string[]): Promise<Source[]> {
 
 // *** toStorageKeys ***
 // A font keeps one file per style, and no main file.
-function toStorageKeys(source: Source): string[] {
+export function toStorageKeys(source: Source): string[] {
   return [
     ...(source.storageKey ? [source.storageKey] : []),
     ...(source.font?.faces.map((face) => face.storageKey) ?? []),

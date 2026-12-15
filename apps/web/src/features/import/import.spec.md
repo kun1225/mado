@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Bring a folder of images, videos, text and font files into the library, or rebuild a library from an unzipped export.
+Bring a folder of images, videos, text and font files into the library, rebuild a library from an unzipped export, or copy the guest library into an account.
 
-**Depends on:** `collections` (types), `export` (the `library.json` schema), `sources`, `storage`. **Used by:** `settings` (the Data tab). See `apps/web/ARCHITECTURE.md`.
+**Depends on:** `collections` (types), `export` (the `library.json` schema), `sources`, `storage`, `desktop` (only to skip the guest library there). **Used by:** `settings` (the Data and Account tabs). See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 
@@ -38,6 +38,19 @@ The folder has `library.json` at its top (see `export.spec.md`).
 - Font files in one folder that share a family name become one font source, like a drop. Fonts over 30 MB are skipped and counted. A style the browser can't read is left out, and its family is counted once as failed, so the result says something went wrong while the good styles still import.
 - Folder names are cut to 100 characters (never inside an emoji).
 
+### The guest library
+
+- **Settings → Account → Copy to my account** copies the guest library on this device into the signed-in account. It starts only from this button (D16 in `sync.spec.md`), and works the same for free and paid accounts, also offline.
+- The section shows only when someone is signed in and the guest library has a source (trash included) or a collection. The desktop app never shows it, because it has one library folder and no accounts.
+- Everything is copied as it is: collections with their nesting, sources with tags, notes, colors and dates, the trash, and each main file, thumbnail and font style. Ids stay the same.
+- The guest library is only read. It stays, and shows again after sign-out.
+- **An id the account already has is skipped,** trash included, so a record in the account is never overwritten and a second run makes no copies. It picks up only what the guest saved since.
+- A collection that was deleted in the account stays deleted. New guest sources in it arrive without that collection, and its folders move to the top, instead of going to the trash.
+- A source that can't be saved is counted ("1 source could not be copied. Please try again.") and the rest go on. A full disk stops it. Running it again finishes the rest.
+- When the guest library itself lost a file, the source is still copied, and the toast counts the missing file.
+- With sync on, the copies sync when the run ends, like any other save.
+- Each account on this device can take its own copy.
+
 ## Decisions
 
 - **2026-10 — A folder, not a `.zip`.** `<input webkitdirectory>` works in every desktop browser and hands over files that stay on disk until read. Reading a big zip would need a streaming unzip library first.
@@ -48,6 +61,10 @@ The folder has `library.json` at its top (see `export.spec.md`).
 - **2026-10 — The plan is a pure function (`buildImportPlan`).** Every rule is tested without IndexedDB or OPFS.
 - **2026-10 — Its own domain,** like `export`. It touches both `collections` and `sources`. Inside either one, it would add to the coupling between them.
 
+- **2026-12 — Copying the guest library lives here, not in `sync`** _(AI)_. It works without sync, and it is an import: same save step (`saveSourceWithFiles`), same rule of skipping known ids.
+- **2026-12 — The guest copy keeps its storage keys,** unlike an import _(AI)_. Each account has its own media folder, so keys can't clash, and a run cut short by a closed tab writes over its leftover file instead of leaving one nobody can find. It needs a Web Lock: a second tab's failed save would clean up the file the first tab just saved under the same key.
+- **2026-12 — The trash is copied too** _(AI)_. Leaving it out would lose saves the user could still put back.
+
 ## Known gaps
 
 - No drag and drop of a folder onto the library yet (see `sources.spec.md`).
@@ -56,3 +73,6 @@ The folder has `library.json` at its top (see `export.spec.md`).
 - Importing the same plain folder twice makes copies, since plain files have no ids.
 - iPhone and iPad can't pick a folder.
 - No cancel button.
+- Copying the guest library uses its space twice on this device, because the guest copy stays.
+- A copied source that was deleted for good in the account comes back when the copy runs again. With sync on, the next sync removes it again (see `sync.spec.md`).
+- The guest button stays after everything is copied. Pressing it then says so.

@@ -12,7 +12,7 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 - **Google is the only way in.** "Continue with Google" → choose a Google account → back to the same page, signed in. A first-time user gets a Mado account in the same step. The button says "Connecting…" and ignores more clicks until the browser leaves. If Back restores the page, the button works again.
 - A verified email user who signs in with Google using the same email keeps the same user ID and local library.
 - If Google sign-in fails or is canceled, the same page reopens the account panel with fixed copy: "Google sign-in was canceled", "This email already has an unfinished Mado account. Contact support." (an unverified email user), or a generic retry message. Raw provider text is never shown.
-- Signing in with Google does not move guest saves into the account.
+- Signing in with Google does not move guest saves into the account. When this device has guest saves, Settings, Account shows a button that copies them (see `import.spec.md`). The guest library stays, and shows again after sign-out.
 - **Email and password (paused, off by default).** With the switch on: sign up → a verification email → its link opens the panel with "Your email is verified" → sign in. Signing in before verifying offers to resend the link, at most once a minute. Forgot password → a reset link → the link opens the panel on "Choose a new password" → the form switches to sign-in. With it off, the API rejects email sign-in and sign-up, and the reset and verification routes return 404, so nothing can send an email.
 - After sign-in, the current page fully reloads without the settings params, but only if it's a safe `/library…` or `/collection…` path. Otherwise it goes to `/library`.
 - A 429 reply shows "Too many tries. Please wait a minute."
@@ -47,7 +47,7 @@ Signing in is optional. Guests use the app fully with data on this device. An ac
 
 ## Known gaps
 
-- There's no way yet to move guest data into an account after signing up.
+- After sign-in, the library page doesn't say where the guest saves went. Only Settings, Account does.
 - A user who signed in earlier sees the guest library while sign-in is off. Their account data stays on the device and comes back when sign-in is on again.
 - An unverified email user can't get in while email is paused. Neither can an email user whose Google account uses another email. Mado has no real users yet, so no one is locked out.
 - Verify and reset links sent before the switch return 404. They expire within an hour.

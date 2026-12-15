@@ -155,7 +155,7 @@ In `apps/web`, `*.test.ts` runs in Node and `*.test.tsx` runs in jsdom with Test
 | [`apps/web/src/features/storage/storage.spec.md`](apps/web/src/features/storage/storage.spec.md)                 | IndexedDB and OPFS per account, migrations, rules for schema changes                                          |
 | [`apps/web/src/features/export/export.spec.md`](apps/web/src/features/export/export.spec.md)                     | Export all sources as a zip: folder layout, file names, `library.json` for import                             |
 | [`apps/web/src/features/flags/flags.spec.md`](apps/web/src/features/flags/flags.spec.md)                         | Feature flags in the web app and API: how to add, read and remove one                                         |
-| [`apps/web/src/features/import/import.spec.md`](apps/web/src/features/import/import.spec.md)                     | Import a folder or an unzipped export: ids, skipped files, the folder-to-collection rule                      |
+| [`apps/web/src/features/import/import.spec.md`](apps/web/src/features/import/import.spec.md)                     | Import a folder or an unzipped export, or copy the guest library into an account: ids, skipped files          |
 | [`apps/web/src/features/feedback/feedback.spec.md`](apps/web/src/features/feedback/feedback.spec.md)             | The Feedback tab in settings and `POST /api/v1/feedback`: fields, rate limit, why not Google Sheets           |
 | [`apps/web/src/features/landing/landing.spec.md`](apps/web/src/features/landing/landing.spec.md)                 | The landing page at `/`: sections, the intro, word reveal, the real library in a "try it" frame               |
 | [`apps/web/src/features/legal/legal.spec.md`](apps/web/src/features/legal/legal.spec.md)                         | The Privacy Policy at `/privacy` and Terms of Service at `/terms`: what they promise, and when to update them |
@@ -164,7 +164,7 @@ In `apps/web`, `*.test.ts` runs in Node and `*.test.tsx` runs in jsdom with Test
 | [`apps/desktop/desktop.spec.md`](apps/desktop/desktop.spec.md)                                                   | The macOS Electron app: the library folder, files Finder and AI agents can edit, and the bridge               |
 | [`apps/web/src/features/projects/projects.spec.md`](apps/web/src/features/projects/projects.spec.md)             | (Planned) Brand projects: brief, picked sources, canvases                                                     |
 | [`apps/web/src/features/canvas/canvas.spec.md`](apps/web/src/features/canvas/canvas.spec.md)                     | The tag canvas (the library's Canvas tab), React Flow, and the planned project canvas                         |
-| [`apps/web/src/features/sync/sync.spec.md`](apps/web/src/features/sync/sync.spec.md)                             | One library on every device: records sync now, files in R2 and the guest library move are planned             |
+| [`apps/web/src/features/sync/sync.spec.md`](apps/web/src/features/sync/sync.spec.md)                             | One library on every device: records and files in R2 sync; sync status and the desktop folder are planned     |
 
 ### Spec format
 

@@ -2,7 +2,10 @@ import { downloadZip } from 'client-zip';
 
 import { getDesktopBridge } from '#/features/desktop/desktop-bridge';
 import type { MadoDesktopBridge } from '#/features/desktop/desktop-bridge.type';
-import { getAccountDirectory } from '#/features/storage/storage-directory';
+import {
+  getAccountDirectory,
+  getGuestDirectory,
+} from '#/features/storage/storage-directory';
 
 import { FONT_FILE_ACCEPT } from './font-source';
 import type { FontSourceContent, FontSourceFace } from './font-source.type';
@@ -132,6 +135,14 @@ export async function readMediaFile(key: string): Promise<File> {
   if (getDesktopBridge()) return readDesktopMediaFile(key);
 
   const directory = await getMediaDirectory();
+  const handle = await directory.getFileHandle(key);
+  return handle.getFile();
+}
+
+/** Reads a guest's file while an account is open. Never creates the folder, so the guest library stays as it was. */
+export async function readGuestMediaFile(key: string): Promise<File> {
+  const guest = await getGuestDirectory();
+  const directory = await guest.getDirectoryHandle(MEDIA_DIRECTORY);
   const handle = await directory.getFileHandle(key);
   return handle.getFile();
 }
