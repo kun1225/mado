@@ -5,6 +5,7 @@ import type { ShortcutContext, ShortcutKeyEvent } from './shortcuts.type';
 
 const IDLE: ShortcutContext = {
   hasSelection: false,
+  hasTextSelection: false,
   isTyping: false,
   isOverlayOpen: false,
 };
@@ -87,6 +88,38 @@ describe('getShortcutAction', () => {
     });
   });
 
+  describe('copy', () => {
+    const selecting = { ...IDLE, hasSelection: true };
+    const copy = press('c', { metaKey: true });
+
+    it('copies the selection on Cmd+C and Ctrl+C', () => {
+      expect(getShortcutAction(copy, selecting)).toBe('copy-selected');
+      expect(getShortcutAction(press('c', { ctrlKey: true }), selecting)).toBe(
+        'copy-selected',
+      );
+    });
+
+    it('leaves the key to the browser when nothing is selected', () => {
+      expect(getShortcutAction(copy, IDLE)).toBeNull();
+    });
+
+    it('leaves the key to the browser when page text is highlighted', () => {
+      expect(
+        getShortcutAction(copy, { ...selecting, hasTextSelection: true }),
+      ).toBeNull();
+    });
+
+    it('ignores a plain c, and C with extra modifiers', () => {
+      expect(getShortcutAction(press('c'), selecting)).toBeNull();
+      expect(
+        getShortcutAction(
+          press('c', { metaKey: true, shiftKey: true }),
+          selecting,
+        ),
+      ).toBeNull();
+    });
+  });
+
   describe('delete', () => {
     it('deletes the selection on Delete and Backspace', () => {
       const selecting = { ...IDLE, hasSelection: true };
@@ -124,6 +157,9 @@ describe('getShortcutAction', () => {
       expect(
         getShortcutAction(press('a', { metaKey: true }), typing),
       ).toBeNull();
+      expect(
+        getShortcutAction(press('c', { metaKey: true }), typing),
+      ).toBeNull();
       expect(getShortcutAction(press('Delete'), typing)).toBeNull();
       expect(getShortcutAction(press('Backspace'), typing)).toBeNull();
     });
@@ -145,6 +181,9 @@ describe('getShortcutAction', () => {
       ).toBeNull();
       expect(
         getShortcutAction(press('a', { metaKey: true }), inDialog),
+      ).toBeNull();
+      expect(
+        getShortcutAction(press('c', { metaKey: true }), inDialog),
       ).toBeNull();
       expect(getShortcutAction(press('Delete'), inDialog)).toBeNull();
     });

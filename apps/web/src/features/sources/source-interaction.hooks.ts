@@ -15,6 +15,7 @@ import {
 } from './source.hooks';
 import type { Source } from './source.type';
 import { MAX_FILE_BYTES, MAX_FILE_MB, updateSourceSchema } from './source.type';
+import { writeSourceImage } from './source-clipboard';
 import { detectPastedContent, isEditablePasteTarget } from './source-media';
 import { parseTagList } from './source-tags';
 import { TEXT_FILE_ACCEPT } from './text-source';
@@ -226,6 +227,20 @@ export function getSelectedSources(
   selectedIds: ReadonlySet<string>,
 ): Source[] {
   return sources.filter((source) => selectedIds.has(source.id));
+}
+
+/** Pass the video the user is looking at, so the copy is the frame on screen. */
+export function copySourceImage(
+  source: Source,
+  video: HTMLVideoElement | null,
+) {
+  toast.promise(writeSourceImage(source, video), {
+    success: 'Copied',
+    error: (error: Error) => {
+      console.error(`Failed to copy "${source.name}"`, error);
+      return error.message;
+    },
+  });
 }
 
 type TextField = 'name' | 'url' | 'note';

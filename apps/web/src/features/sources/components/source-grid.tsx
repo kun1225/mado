@@ -11,7 +11,9 @@ import {
   useDeleteSources,
 } from '#/features/sources/source.hooks';
 import type { Source } from '#/features/sources/source.type';
+import { findCopyableSource } from '#/features/sources/source-clipboard';
 import {
+  copySourceImage,
   useSourceDetail,
   useSourceSelection,
 } from '#/features/sources/source-interaction.hooks';
@@ -65,6 +67,7 @@ export function SourceGrid({
   );
 
   const selectedIds = selection.selectedSources.map((source) => source.id);
+  const copyableSource = findCopyableSource(selection.selectedSources);
   const isPending = isBulkPending ?? deleteSourcesMutation.isPending;
 
   function handleBulkDelete() {
@@ -76,6 +79,11 @@ export function SourceGrid({
     {
       // With nothing to select, leave Cmd/Ctrl+A to the browser.
       'select-all': sources.length > 0 ? selection.selectAll : undefined,
+      // With no single picture to copy, leave Cmd/Ctrl+C to the browser.
+      'copy-selected': copyableSource
+        ? () =>
+            copySourceImage(copyableSource, findCardVideo(copyableSource.id))
+        : undefined,
       'delete-selected': () => {
         if (!isPending) handleBulkDelete();
       },
@@ -155,6 +163,14 @@ export function SourceGrid({
         />
       )}
     </>
+  );
+}
+
+// *** findCardVideo ***
+// The card owns its video and unmounts it far from the screen, so it is looked up at the key press.
+function findCardVideo(sourceId: string): HTMLVideoElement | null {
+  return document.querySelector(
+    `[data-source-card="${CSS.escape(sourceId)}"] video`,
   );
 }
 

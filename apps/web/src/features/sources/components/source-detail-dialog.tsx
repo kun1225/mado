@@ -3,6 +3,7 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
+  Copy01Icon,
   Delete02Icon,
   Download01Icon,
   ImageUpload01Icon,
@@ -37,7 +38,9 @@ import {
 } from '#/features/sources/source.hooks';
 import type { Source } from '#/features/sources/source.type';
 import { canEmbedSite, isVideoMimeType } from '#/features/sources/source.type';
+import { hasPicture } from '#/features/sources/source-clipboard';
 import {
+  copySourceImage,
   resolveSourceDetail,
   useIsDraggingFile,
   useReplaceSourceDropzone,
@@ -236,6 +239,12 @@ export function SourceDetailDialog({
     });
   }
 
+  function handleCopyImage() {
+    if (source === undefined) return;
+
+    copySourceImage(source, media instanceof HTMLVideoElement ? media : null);
+  }
+
   function handleDownload() {
     if (source === undefined) return;
 
@@ -272,6 +281,7 @@ export function SourceDetailDialog({
             onReplace={replace.open}
             replaceLabel={replaceLabel}
             isReplacing={replace.isBusy}
+            onCopyImage={hasPicture(source) ? handleCopyImage : undefined}
             onDownload={source.kind === 'website' ? undefined : handleDownload}
             onDelete={handleDelete}
             isDeleting={deleteSourceMutation.isPending}
@@ -391,6 +401,7 @@ function SourceDetailToolbar({
   onReplace,
   replaceLabel,
   isReplacing,
+  onCopyImage,
   onDownload,
   onDelete,
   isDeleting,
@@ -405,6 +416,7 @@ function SourceDetailToolbar({
   onReplace: () => void;
   replaceLabel: string;
   isReplacing: boolean;
+  onCopyImage?: () => void;
   onDownload?: () => void;
   onDelete: () => void;
   isDeleting: boolean;
@@ -424,7 +436,7 @@ function SourceDetailToolbar({
           disabled={!onPrevious}
           onClick={onPrevious}
         />
-        <span className="t-b-4 tabular-nums">
+        <span className="t-b-4 whitespace-nowrap tabular-nums">
           {position} / {total}
         </span>
         <SourceDetailToolbarButton
@@ -435,7 +447,7 @@ function SourceDetailToolbar({
         />
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2 max-sm:gap-0">
         {onEdit && (
           <SourceDetailToolbarButton
             icon={PencilEdit02Icon}
@@ -451,6 +463,14 @@ function SourceDetailToolbar({
           disabled={isReplacing}
           onClick={onReplace}
         />
+        {onCopyImage && (
+          <SourceDetailToolbarButton
+            icon={Copy01Icon}
+            aria-label="Copy image"
+            title="Copy image"
+            onClick={onCopyImage}
+          />
+        )}
         {onDownload && (
           <SourceDetailToolbarButton
             icon={Download01Icon}

@@ -29,6 +29,16 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 - The circle on a card selects it. Shift-clicking another circle selects the range between them. **Cmd/Ctrl+A** selects every source in the grid, and **Esc** clears the selection.
 - **Delete** or **Backspace** deletes the selection, the same as the Delete button: to the trash with an Undo toast, or, in the trash, for good after a question. See `shortcuts.spec.md`.
 
+### Copying an image
+
+- **Cmd/Ctrl+C** with one selected card, or **Copy image** in the detail dialog's toolbar, puts the picture on the clipboard as a PNG, ready to paste in Figma, Slack, Keynote or Docs. A toast says "Copied".
+- The PNG is drawn from the stored file at its full size, not from the small picture in the grid. JPEG and WebP become PNG, and transparency is kept.
+- A video copies the frame on screen at the moment of the press. With no frame on screen (the card is far away or still loading), it copies the frame at 0.5 s.
+- A website copies its preview image, and a text copies its thumbnail. An animated GIF copies its first frame.
+- A source with no stored picture (a font, a text or website with no thumbnail) has no **Copy image** button, and Cmd/Ctrl+C does nothing for it.
+- Cmd/Ctrl+C stays with the browser when several cards are selected, when page text is highlighted, in a text field, and while a dialog or a menu is open.
+- If the browser blocks the clipboard, the toast says so. If the file can't be read, the toast says that instead.
+
 ### Text sources
 
 - The text lives in the record (`text: { body, format, fileName }`), not in OPFS. Like a website, its `storageKey` and media fields describe its optional **thumbnail**, an image or a video.
@@ -128,6 +138,10 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 
 ## Decisions
 
+- **D1** The clipboard gets the `ClipboardItem` right inside the click or key press, with a promise of the PNG. Safari refuses a clipboard write that comes after an `await`.
+- **D2** One rule says what can be copied: exactly one source, with a stored file. So a text with a thumbnail copies the thumbnail, and fonts never copy. _(AI, 2026-12-15)_
+- **D3** Several selected cards copy nothing. The clipboard holds one image, and picking one of them would be a guess. How to copy several to Figma is an open question in `canvas.spec.md`. _(AI, 2026-12-15)_
+- **D4** A video with no frame on screen copies the frame at 0.5 s, the same one its colors come from (`source-video-frame.ts`). The very first frame is often black. _(AI, 2026-12-15)_
 - **2026-10 — Replace writes the new file under a new `storageKey`.** If the save fails, the old file is still there. Also, `useMediaObjectUrl` reloads even when the new file is the same size.
 - **2026-10 — The replace kind is decided inside the save transaction**, not from an earlier read. Another replace or compression could change the record in between.
 - **2026-10 — Compression does not block replace.** A stale result is dropped (see the 2026-12 decision below).
@@ -143,7 +157,7 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 - **2026-10 — `useInView` shares one `IntersectionObserver` per option set**, because hundreds of cards each owning one is much slower.
 - **2026-10 — Drop feedback is "Stage": the grid sinks, a card steps forward.** Picked from a prototype round. Scale `0.96` from the center of the visible part, veil `bg/55` with a 4px blur, card scales `0.96 → 1`; enter `duration-slow`, exit `duration-base`, `ease-out-quart`. The spacing between the collection bar and the grid is the bar's `mb-5`, not padding on the drop zone, so the veil hugs the grid. Rejected: the old dashed border (it sat on the card edges and its pill covered the action dock), a cursor-following chip (easy to miss while looking at the grid), a top pill or label row (covered the first row of cards, and never says the size limit).
 - **2026-10 — The drop veil covers one screen, not the whole grid.** The veil sticks to the top of the screen inside a box the size of the grid, so the blur never covers more than one screen, even in a very tall library. The blur is only on while dragging, because an idle `backdrop-filter` still keeps a GPU layer alive. The file count is read on `dragenter` of the drop zone only until the drag is active, not on every element in the window. The card and the scale origin follow scroll once per frame while dragging.
-- **2026-10 — SVG is drawn only with `<img>`.** An SVG can contain scripts, and `<img>` never runs them. Never inline it, put it in an `<iframe>` or `<object>`, or open its blob URL in a tab. When files move to the cloud (R2), serve SVG with its own content type, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`. Any later "copy image" feature must also load it through `<img>` before it draws it on a canvas.
+- **2026-10 — SVG is drawn only with `<img>`.** An SVG can contain scripts, and `<img>` never runs them. Never inline it, put it in an `<iframe>` or `<object>`, or open its blob URL in a tab. When files move to the cloud (R2), serve SVG with its own content type, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`. "Copy image" also loads it through `<img>` before it draws it on a canvas.
 - **2026-10 — No SVG size parsing.** We expected browsers to report `0` for an SVG with only a `viewBox`. Chromium and WebKit report the `viewBox` size (300×100 for `viewBox="0 0 300 100"`), so the cards are already right. Rejected: reading the root tag ourselves. Build it only if a browser stores `0`.
 - **2026-10 — Text lives in the record, not in OPFS.** A text source needs the one file slot for its thumbnail, like a website. The card can show its first sentence on first paint with no file read, which `masonry-layout` needs for the right height. Search can read it later, and when sources move to the cloud (Postgres + R2), the text goes into a Postgres column and only the thumbnail goes to R2.
 - **2026-10 — "Add markdown" builds a `.md` File and uses the normal add path (`toNoteFile`).** A typed note is then the same as a dropped file: same validation, same record, same errors, and no new storage code. Rejected: creating an empty source and opening the editor, because empty text can't be saved and a blank card shows no first sentence.
@@ -169,6 +183,9 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 
 ## Known gaps
 
+- Copy image: a paste into Figma and a real clipboard write in Safari, Firefox and the desktop app were not checked. The PNG itself was checked in Chromium and WebKit.
+- Copy image: an SVG is copied at the size the browser reports, so a small icon gives a small PNG. Chromium and WebKit report different sizes when an SVG has only a `viewBox`.
+- Copy image: Cmd/Ctrl+C does not copy from inside the detail dialog. Use its button.
 - Fonts: the family, weight and style are guessed from the file name. `font-final-v2.otf` becomes the family "font-final-v2", and a wrong weight can't be changed in the app; remove the style and rename the file.
 - Fonts: a later drop never joins an existing family. Use **+ Add styles** on that font.
 - Fonts: variable fonts get 100–900; their real axes are not read, and there is no weight slider.
@@ -196,10 +213,4 @@ Everything stays in the browser: the record in IndexedDB, the file in OPFS.
 - **Text sources, later:** search inside the text, a way to remove a thumbnail, and files that are not UTF-8 (today they show broken letters).
 - **Drop a folder.** Dropping a folder on the library runs the same import as Settings → Data (see `import.spec.md`). It needs `webkitGetAsEntry` to read the folder from the drop.
 - **A more fun embed loading state.** While an embedded site loads in the detail dialog, show something friendly and human instead of a plain wait. Idea: two drawn eyes that look around, as if searching for the page.
-- **Copy an image to paste in Figma** (roadmap phase 0, small enough to ship before or with the launch). Cmd/Ctrl+C on a selected card, or a "Copy image" button in the detail dialog, puts the image on the clipboard. Pasting in Figma (or Slack, Keynote, Docs) gives the picture.
-  - Why: designers collect in Mado but design in Figma. Copy and paste is the shortest bridge, and it needs no Figma plugin or account.
-  - The clipboard gets a PNG made from the original file in OPFS, not the grid thumbnail. Browsers only allow `image/png` for images on the clipboard, so JPEG and WebP are turned into PNG. PNG keeps transparency.
-  - Video: copies the frame on screen. Website: copies its preview image. An animated GIF: copies the first frame (the clipboard can't hold animation).
-  - Safari needs the `ClipboardItem` made right inside the click or key press, so pass it a promise of the PNG instead of waiting for the PNG first.
-  - A toast says "Copied". If the browser blocks the clipboard, the toast says so.
 - **Colors, what's left** (roadmap phase 1). Filter by color, and palette cards on the canvas. AI suggestions for tags start on desktop (see `docs/roadmap.md`).

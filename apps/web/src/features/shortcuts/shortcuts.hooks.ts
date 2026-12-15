@@ -15,6 +15,7 @@ export function useShortcuts(handlers: ShortcutHandlers, hasSelection = false) {
 
       const action = getShortcutAction(event, {
         hasSelection,
+        hasTextSelection: Boolean(window.getSelection()?.toString()),
         isTyping: isTypingTarget(event.target as ShortcutTarget | null),
         isOverlayOpen: hasOpenOverlay(document),
       });
