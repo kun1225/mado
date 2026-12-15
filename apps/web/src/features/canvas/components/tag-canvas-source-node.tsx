@@ -1,10 +1,10 @@
 import type { NodeProps } from '@xyflow/react';
 
-import { useMediaObjectUrl } from '#/features/sources/source.hooks';
 import type { Source } from '#/features/sources/source.type';
 import { isVideoMimeType } from '#/features/sources/source.type';
 import { useSourceDetail } from '#/features/sources/source-interaction.hooks';
 
+import { useTagCanvasMediaUrl } from '../tag-canvas.hooks';
 import type { TagCanvasSourceNode } from '../tag-canvas.type';
 
 /** A square crop of the source. A click opens the same detail dialog as the library grid. */
@@ -29,11 +29,7 @@ export function TagCanvasSourceCard({
 
 // *** TagCanvasThumbnail ***
 function TagCanvasThumbnail({ source }: { source: Source }) {
-  const objectUrl = useMediaObjectUrl(
-    source.storageKey,
-    source.mimeType,
-    source.sizeBytes,
-  );
+  const objectUrl = useTagCanvasMediaUrl(source);
 
   if (objectUrl === null) {
     return (

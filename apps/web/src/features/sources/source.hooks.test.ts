@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { toPendingSites, toTrashMessage } from './source.hooks';
+import { toPendingSites, toTrashMessage, withPalette } from './source.hooks';
+import type { Source } from './source.type';
 
 describe('toTrashMessage', () => {
   it('names a single source', () => {
@@ -46,5 +47,25 @@ describe('toPendingSites', () => {
         undefined,
       ),
     ).toEqual([{ id: 'site-3', kind: 'pending-site', domain: 'nope' }]);
+  });
+});
+
+describe('withPalette', () => {
+  const saved = { id: 'a', storageKey: 'file-1' } as Source;
+  const other = { id: 'b', storageKey: 'file-2' } as Source;
+
+  it('changes only the source that got its colors', () => {
+    const [changed, untouched] = withPalette([saved, other], 'a', 'file-1', [
+      '#112233',
+    ]);
+
+    expect(changed).toEqual({ ...saved, palette: ['#112233'] });
+    expect(untouched).toBe(other);
+  });
+
+  it('leaves a source whose file was replaced meanwhile', () => {
+    const [source] = withPalette([saved], 'a', 'old-file', ['#112233']);
+
+    expect(source).toBe(saved);
   });
 });

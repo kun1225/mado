@@ -40,13 +40,16 @@ A board that shows the library as a picture instead of a grid. Today it is the t
 - **D14** Scroll pans and pinch or Cmd/Ctrl + scroll zooms, the same as the planned project canvas below. _(AI, 2026-12-08)_
 - **D15** Only React Flow's `base.css` loads, and the app tokens style the rest. React Flow 13 has no `colorMode` prop; `forceColorMode` gets the Light or Dark choice, and System is left to the page. _(AI, 2026-12-08)_
 - **D16** Hide the React Flow attribution in the corner (`proOptions.hideAttribution`). It is noise on a small board, and the MIT license allows it, though React Flow asks for a Pro subscription in return. _(you, 2026-12-14)_
+- **D17** A card shows a small square copy of its image (384 px: the card at full zoom on a dense screen), drawn in the browser once per source and kept in memory for the session, 16 at a time. Decoding the full files took about 3 GB for 450 cards and froze every pan. Nothing is stored. GIFs, SVGs, other moving images, images already small and videos show the original file, so nothing loses motion or sharpness. _(AI, 2026-12-16)_
+- **D18** A palette save updates the cached source and does not refetch the library, so filling many palettes does not read every record each time. _(AI, 2026-12-16)_
 
 ## Known gaps
 
 - The dialog fades in instead of flying from the card. The fly-in finds a card by `data-source-card`, and a source on the canvas can have several copies.
 - There is no zoom control or minimap. Pinch and Cmd/Ctrl + scroll are the only zoom, so a keyboard user can reach only the cards on screen: cards off screen are not rendered (`onlyRenderVisibleElements`).
-- Every palette save refetches all sources and redraws the board. Fine for a few missing palettes; a big old library fills them one refetch at a time. A palette read that never settles (a broken video) stops the fill for that visit.
-- Each card reads its full original file for a 96 px crop, once per copy. Zoomed far out on a big library, that is many full images at once.
+- A palette read that never settles (a broken video) stops the fill for that visit.
+- A video card still loads its original file, once per copy.
+- The small copies are drawn again in each session, so on a big library the last pictures take a second or two to show the first time.
 - A group with very many tags (about 80 or more, most likely "No group") makes one huge ring, which can't fit on screen at the lowest zoom (5%).
 - A tag stored outside the tag rules (an agent's file edit) gives a "+N" link the library filter cleans or drops, so it shows the wrong cards.
 

@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { cn } from '@repo/ui/cn';
 
 import { ActionDockSelection } from '#/components/action-dock/action-dock-selection';
@@ -10,7 +12,11 @@ import {
   useDeleteSource,
   useDeleteSources,
 } from '#/features/sources/source.hooks';
-import type { Source } from '#/features/sources/source.type';
+import type {
+  Source,
+  SourceCaptionPosition,
+} from '#/features/sources/source.type';
+import type { ToggleSelectOptions } from '#/features/sources/source-interaction.hooks';
 import {
   useSourceDetail,
   useSourceSelection,
@@ -98,13 +104,12 @@ export function SourceGrid({
         <Masonry
           items={[...hideSavedSites(pendingSites, sources), ...sources]}
           getKey={(item) => item.id}
-          layoutKey={sourceCaption}
         >
           {(source) =>
             source.kind === 'pending-site' ? (
               <SourcePendingCard site={source} />
             ) : (
-              <SourceCard
+              <SourceGridCard
                 source={source}
                 isCompressing={compressingIds.has(source.id)}
                 captionPosition={sourceCaption}
@@ -116,21 +121,12 @@ export function SourceGrid({
                         .join(', ') || undefined
                     : undefined
                 }
-                onOpen={
-                  canOpenDetail
-                    ? () => detail.setActiveId(source.id)
-                    : undefined
-                }
-                deletion={{
-                  isPending: pendingIds.has(source.id),
-                  onDelete: () =>
-                    (onDelete ?? deleteSourceMutation.mutate)(source.id),
-                }}
-                selection={{
-                  isSelected: selection.isSelected(source.id),
-                  isActive: selection.isSelectionMode,
-                  onToggle: (options) => selection.toggle(source.id, options),
-                }}
+                isDeleting={pendingIds.has(source.id)}
+                isSelected={selection.isSelected(source.id)}
+                isSelectionMode={selection.isSelectionMode}
+                onOpen={canOpenDetail ? detail.setActiveId : undefined}
+                onDelete={onDelete ?? deleteSourceMutation.mutate}
+                onToggle={selection.toggle}
               />
             )
           }
@@ -157,6 +153,53 @@ export function SourceGrid({
     </>
   );
 }
+
+// *** SourceGridCard ***
+// One selection click re-renders the grid, and only the cards that changed may follow. So every prop
+// must keep its identity between renders: pass ids and shared callbacks, never an inline function.
+// The React Compiler keeps the callbacks from the hooks stable.
+const SourceGridCard = memo(function SourceGridCard({
+  source,
+  collectionName,
+  captionPosition,
+  isCompressing,
+  isDeleting,
+  isSelected,
+  isSelectionMode,
+  onOpen,
+  onDelete,
+  onToggle,
+}: {
+  source: Source;
+  collectionName?: string;
+  captionPosition: SourceCaptionPosition;
+  isCompressing: boolean;
+  isDeleting: boolean;
+  isSelected: boolean;
+  isSelectionMode: boolean;
+  onOpen?: (id: string) => void;
+  onDelete: (id: string) => void;
+  onToggle: (id: string, options: ToggleSelectOptions) => void;
+}) {
+  return (
+    <SourceCard
+      source={source}
+      isCompressing={isCompressing}
+      captionPosition={captionPosition}
+      collectionName={collectionName}
+      onOpen={onOpen && (() => onOpen(source.id))}
+      deletion={{
+        isPending: isDeleting,
+        onDelete: () => onDelete(source.id),
+      }}
+      selection={{
+        isSelected,
+        isActive: isSelectionMode,
+        onToggle: (options) => onToggle(source.id, options),
+      }}
+    />
+  );
+});
 
 // *** hideSavedSites ***
 // The list refetches before the add settles, so for a moment both share an id.
