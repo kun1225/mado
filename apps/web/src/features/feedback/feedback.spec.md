@@ -21,10 +21,10 @@ Lets anyone, guest or signed in, send a short message to the Mado team from Sett
 `POST /api/v1/feedback` with `{ message, email }`, in `apps/api/src/feedback/`.
 
 - `message` is trimmed and must be 1–2000 characters. `email` is trimmed and must be a valid address. Anything else gets `400 invalid-feedback`. The body is checked before the rate limit, so junk never reaches the database.
-- Each address (IP) can send 5 messages in any 60 minutes (a sliding window). The 6th gets `429 rate-limited`.
+- Each address (IP) can send 5 messages in any 60 minutes (a sliding window). The 6th gets `429 rate-limited`. All IPv6 addresses of one /64 network count as one, because one customer gets the whole /64.
 - A saved message answers `201`. A failed save answers `500 internal` and logs the error.
 - Rows go into the Postgres table `feedback` (`id`, `message`, `email`, `ip_hash`, `created_at`). Read them with SQL. There is no admin page.
-- `ip_hash` is an HMAC-SHA256 of the IP keyed with `BETTER_AUTH_SECRET`. Rows from before 2026-11 have no `ip_hash`, and some have no `email`.
+- `ip_hash` is an HMAC-SHA256 of the IP (for IPv6, its /64 network) keyed with `BETTER_AUTH_SECRET`. Rows from before 2026-11 have no `ip_hash`, and some have no `email`.
 
 ## Decisions
 

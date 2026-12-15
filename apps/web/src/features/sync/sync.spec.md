@@ -55,6 +55,7 @@ POST /api/v1/sync/files/download-urls { keys: [key] }   at most 100
 - Every request names the account whose library the device holds, in the `x-mado-account` header. When it is missing or is not the signed-in user, every route answers `409 account-mismatch` and does nothing (D15).
 - A file key is letters, numbers, `-` and `_` only, and a size is from 1 byte to 512 MB. The object key is `users/<session user>/<key>`, so one user can't sign a URL for another's files.
 - The limits are 8 GB for everyone together and 2 GB per user, set by `R2_MAX_TOTAL_BYTES` and `R2_MAX_USER_BYTES`. A file uploaded again counts only how much it grew. A smaller size never lowers the count, because signing it proves nothing was uploaded. One lock covers every reserve, so two users at once can't both slip under the total.
+- Signing an upload for a file marked unused clears the mark, so the cleanup job can't delete the new upload before its record arrives.
 - The same key twice in one upload request is a `400 invalid-sync`.
 - With the `sync` flag on but an R2 setting missing, the Worker logs `File sync is off:` and serves everything else; the file routes don't exist.
 - `data: null` is a tombstone. `baseVersion` is null for a record the server never had.
