@@ -20,3 +20,9 @@ export type LibraryStore = {
   putSources: (sources: Source[]) => Promise<void>;
   deleteSources: (ids: string[]) => Promise<void>;
 };
+
+/** No writes, so nothing can change the guest library from inside an account. */
+export type GuestLibraryStore = Pick<
+  LibraryStore,
+  'listCollections' | 'listSources' | 'getSource'
+>;

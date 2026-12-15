@@ -3,12 +3,13 @@ import type { Source } from '#/features/sources/source.type';
 
 import {
   openDatabase,
+  openGuestDatabase,
   SOURCES_COLLECTION_INDEX,
   STORES,
   toCompletion,
   toPromise,
 } from './database';
-import type { LibraryStore } from './library-store.type';
+import type { GuestLibraryStore, LibraryStore } from './library-store.type';
 
 /** The web app's records, in the browser's IndexedDB. */
 export const indexedDbLibraryStore: LibraryStore = {
@@ -23,6 +24,14 @@ export const indexedDbLibraryStore: LibraryStore = {
   addSource,
   putSources: (sources) => writeAll(STORES.sources, sources),
   deleteSources: (ids) => removeAll(STORES.sources, ids),
+};
+
+/** Reads the guest library without switching the account, so every write still goes to the account. */
+export const guestLibraryStore: GuestLibraryStore = {
+  listCollections: () =>
+    readAll<Collection>(STORES.collections, openGuestDatabase),
+  listSources: () => readAll<Source>(STORES.sources, openGuestDatabase),
+  getSource: (id) => readOne<Source>(STORES.sources, id, openGuestDatabase),
 };
 
 // *** listSourcesInCollection ***
@@ -51,8 +60,11 @@ async function addSource(source: Source): Promise<void> {
 }
 
 // *** readAll ***
-async function readAll<T>(storeName: string): Promise<T[]> {
-  const database = await openDatabase();
+async function readAll<T>(
+  storeName: string,
+  open = openDatabase,
+): Promise<T[]> {
+  const database = await open();
 
   return toPromise<T[]>(
     database.transaction(storeName, 'readonly').objectStore(storeName).getAll(),
@@ -63,8 +75,9 @@ async function readAll<T>(storeName: string): Promise<T[]> {
 async function readOne<T>(
   storeName: string,
   id: string,
+  open = openDatabase,
 ): Promise<T | undefined> {
-  const database = await openDatabase();
+  const database = await open();
 
   return toPromise<T | undefined>(
     database.transaction(storeName, 'readonly').objectStore(storeName).get(id),

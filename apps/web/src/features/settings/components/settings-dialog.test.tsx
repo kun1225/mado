@@ -12,6 +12,11 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthUser } from '#/features/auth/auth.type';
+import {
+  openGuestDatabase,
+  STORES,
+  toCompletion,
+} from '#/features/storage/database';
 import { setStorageAccount } from '#/features/storage/storage-account';
 
 import { SettingsDialog } from './settings-dialog';
@@ -215,6 +220,24 @@ describe('settings.spec.md: Account, signed in', () => {
   });
 });
 
+describe('settings.spec.md: Account, Guest library', () => {
+  it('shows the copy button to a signed-in user, never to a guest', async () => {
+    await saveAsGuest();
+    const { unmount } = await renderSettings('/library?settings=account');
+    await screen.findByRole('button', { name: 'Continue with Google' });
+    expect(
+      screen.queryByRole('heading', { name: 'Guest library' }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    await renderSettings('/library?settings=account', buildUser());
+
+    expect(
+      await screen.findByRole('button', { name: 'Copy to my account' }),
+    ).toBeEnabled();
+  });
+});
+
 type UserEvent = ReturnType<typeof userEvent.setup>;
 
 // *** renderSettings ***
@@ -241,13 +264,23 @@ async function renderSettings(url: string, authUser: AuthUser | null = null) {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
 
-  render(
+  const { unmount } = render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
   await screen.findByText('Library');
-  return { router };
+  return { router, unmount };
+}
+
+// *** saveAsGuest ***
+async function saveAsGuest() {
+  const database = await openGuestDatabase();
+  const transaction = database.transaction(STORES.collections, 'readwrite');
+  transaction
+    .objectStore(STORES.collections)
+    .put({ id: 'guest-folder', name: 'Moodboard', parentId: null });
+  await toCompletion(transaction);
 }
 
 // *** tabNames ***

@@ -13,6 +13,7 @@ import type {
 } from '#/features/settings/settings.type';
 
 import { SettingsAuthForm } from './settings-auth-form';
+import { SettingsGuestLibrary } from './settings-guest-library';
 
 const NAME_FIELD_ID = 'settings-account-name';
 
@@ -32,6 +33,7 @@ export function SettingsAccountTab({
             <dd className="break-all">{authUser.email}</dd>
           </div>
         </dl>
+        <SettingsGuestLibrary />
       </div>
     );
   }

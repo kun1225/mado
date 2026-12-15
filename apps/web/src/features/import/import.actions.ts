@@ -17,6 +17,7 @@ import type {
   ImportExistingIds,
   ImportFile,
   ImportItem,
+  ImportMediaFile,
   ImportProgress,
   ImportResult,
   ImportTextFile,
@@ -143,17 +144,31 @@ async function saveItem(item: ImportItem): Promise<FontSourceResult> {
     ? { ...item.source, text: await readImportText(item.text) }
     : item.source;
   const faces = source.font?.faces ?? [];
+
+  await saveSourceWithFiles(source, [
+    ...(file && source.storageKey ? [{ key: source.storageKey, file }] : []),
+    ...faces.map((face, index) => ({
+      key: face.storageKey,
+      file: fontFiles[index],
+    })),
+  ]);
+
+  return { source, error: undefined };
+}
+
+// *** saveSourceWithFiles ***
+/** Files first, so a card never shows a missing file. A failed save leaves no file behind. */
+export async function saveSourceWithFiles(
+  source: Source,
+  files: ImportMediaFile[],
+): Promise<void> {
   const written: string[] = [];
 
   try {
-    // Tracked before each write, since a failed write can leave a partial file.
-    if (file && source.storageKey) {
-      written.push(source.storageKey);
-      await writeMediaFile(source.storageKey, file);
-    }
-    for (const [index, face] of faces.entries()) {
-      written.push(face.storageKey);
-      await writeMediaFile(face.storageKey, fontFiles[index]);
+    for (const { key, file } of files) {
+      // Tracked before each write, since a failed write can leave a partial file.
+      written.push(key);
+      await writeMediaFile(key, file);
     }
     // `addSource`, not a put: another tab may have saved this id since we checked.
     await getLibraryStore().addSource(source);
@@ -162,8 +177,6 @@ async function saveItem(item: ImportItem): Promise<FontSourceResult> {
     await Promise.allSettled(written.map((key) => deleteMediaFile(key)));
     throw new Error(`Failed to save "${source.name}".`, { cause: error });
   }
-
-  return { source, error: undefined };
 }
 
 // *** readImportText ***

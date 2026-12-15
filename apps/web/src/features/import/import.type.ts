@@ -10,6 +10,12 @@ export type ImportFile = {
   file: File;
 };
 
+/** A stored file of a source and the media key it is saved under. */
+export type ImportMediaFile = {
+  key: string;
+  file: File;
+};
+
 /** Trash included, so a trashed source is never brought back as a copy. */
 export type ImportExistingIds = {
   collectionIds: ReadonlySet<string>;

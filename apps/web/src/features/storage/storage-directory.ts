@@ -10,3 +10,8 @@ export async function getAccountDirectory(): Promise<FileSystemDirectoryHandle> 
     create: true,
   });
 }
+
+/** The guest's OPFS folder, also while an account is open. Only read from it. */
+export function getGuestDirectory(): Promise<FileSystemDirectoryHandle> {
+  return navigator.storage.getDirectory();
+}

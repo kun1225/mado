@@ -133,5 +133,5 @@ Each type gets its own card and detail view, the same facets and tags as other s
 - How the paid plan counts AI use (credits per action, or a monthly limit).
 - Is saving from the browser extension free? It needs an account and cloud storage, which breaks "Free is local, paid is cloud".
 - How the server decides which change is newer, and how deletes and moves sync: proposed in [`sync.spec.md`](../apps/web/src/features/sync/sync.spec.md) (D2 to D5), waiting for the owner to confirm.
-- Guest data: a guest library should move into the account on sign-up. It is a known gap in `auth.spec.md`, and sync makes it a must. Planned as step 5 in `sync.spec.md`.
+- Guest data: a button in Settings, Account copies the guest library into the account (see `import.spec.md`).
 - Native apps: macOS is Electron and iOS is SwiftUI (see Decisions). Does the Tauri spike change that? Sign in with Apple is required on iOS if Google sign-in is offered.

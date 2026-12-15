@@ -16,7 +16,16 @@ const LEGACY_SOURCES_COLLECTION_INDEX = 'collectionId';
 const databases = new Map<string, Promise<IDBDatabase>>();
 
 export function openDatabase(): Promise<IDBDatabase> {
-  const name = getDatabaseName();
+  return openDatabaseNamed(getDatabaseName());
+}
+
+/** The guest library, also while an account is open. Only read it: it is the guest's copy. */
+export function openGuestDatabase(): Promise<IDBDatabase> {
+  return openDatabaseNamed(DATABASE_NAME);
+}
+
+// *** openDatabaseNamed ***
+function openDatabaseNamed(name: string): Promise<IDBDatabase> {
   const existing = databases.get(name);
   if (existing) return existing;
 
