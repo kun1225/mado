@@ -43,6 +43,8 @@ globalThis.ResizeObserver = class {
   unobserve() {}
   disconnect() {}
 };
+// Sonner captures the pointer when a toast is pressed.
+Element.prototype.setPointerCapture = () => {};
 window.matchMedia = (query: string) => ({
   matches: false,
   media: query,

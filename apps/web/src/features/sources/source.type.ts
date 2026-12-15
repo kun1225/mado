@@ -188,6 +188,8 @@ export type Source = {
   suggestedTags?: string[];
   /** Main colors of the media, most used first. Missing until the detail panel first works them out. */
   palette?: string[];
+  /** When the user chose Keep in Review. Missing while it still waits for a review. */
+  reviewedAt?: string;
   collectionIds: string[];
   kind: SourceKind;
   site?: SiteSourcePreview;

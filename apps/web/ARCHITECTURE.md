@@ -69,6 +69,9 @@ graph LR
   sync -->|the user's plan| auth
   canvas -->|tags, palettes, card media, detail dialog| sources
   canvas -->|theme choice| settings
+  review -->|sources, delete with Undo, media, text and font views| sources
+  review -->|records| storage
+  review -->|keep and delete keys| shortcuts
 ```
 
 `pnpm lint` reads the arrows of this graph and fails when a domain imports a domain it has no arrow to. To add a dependency, add the arrow here and a row or a reason in the table below. Tests are exempt, so a test may wire several domains together.
@@ -91,6 +94,7 @@ graph LR
 | `shortcuts`   | none                                                                                                         | Decides what a key press means (one pure function) and holds the list shown in Settings. The action dock (search), the source grid (select all, delete) and the settings dialog (`?`) listen through `useShortcuts`; it reads no data                                                                                                                                                                                                                                                                                                                                                          |
 | `sync`        | `storage`, `sources`, `collections`, `flags`, `desktop`, `auth`                                              | Reads and writes records through `getLibraryStore()` and keeps `SyncState` in the account's `sync` store; a pulled tombstone goes through `hardDeleteSources`, so files go too; reads and writes media files with `readMediaFile` and `writeMediaFile` to move them through R2; refreshes the sources and collections queries through `invalidateAfterSourceChange`; skips the desktop app, whose folder syncs later, and free accounts (`AuthUser.plan`)                                                                                                                                      |
 | `canvas`      | `sources`, `settings`                                                                                        | The tag canvas reads every source through `useAllSources`, groups tags with `countTags` and `groupTagCounts`, works out missing palettes with `readSourcePalette` and `useSaveSourcePalette`, shows thumbnails with `useMediaObjectUrl` and opens `SourceDetailDialog`. It reads the theme choice from `settings` for React Flow's color mode. It stores nothing of its own                                                                                                                                                                                                                    |
+| `review`      | `sources`, `storage`, `shortcuts`                                                                            | Reads every source through `useAllSources`, deletes through `useDeleteSource` (trash and Undo), and shows media, text and fonts with the hooks and views from `sources`; writes `reviewedAt` on the record through `getLibraryStore()`; Keep and Delete listen through `useShortcuts`                                                                                                                                                                                                                                                                                                          |
 
 **Known coupling:** `collections` and `sources` import each other, in both actions and hooks. It works because nesting rules (`collectBranchIds`) live in `sources`. If this grows, move the shared nesting helpers into `collections` or a small shared module.
 
@@ -189,6 +193,17 @@ detail panel shows a source with no palette → readMediaFile → computePalette
 useFillMissingPalettes(tagged sources): one at a time → readSourcePalette → useSaveSourcePalette
   → sources refetch → the next missing one; unmount stops it
 card click → useSourceDetail ?source=id → SourceDetailDialog   ·   "+N" → /library?tags=<tag>
+```
+
+### Review
+
+```text
+/library/review → ReviewPanel → useReview
+  → useAllSources → keep those with no reviewedAt → pick one at random, hold it until it is decided
+  → Keep / K         → keepSource: set reviewedAt inside withLibraryLock
+  → Delete / ⌫       → useDeleteSource: trash + Undo toast
+  → sources refetch  → the decided one is out of the list → pick the next
+none left → "All reviewed" → Review everything again → restartReview: clear reviewedAt, one putSources
 ```
 
 ### Replace a source's file

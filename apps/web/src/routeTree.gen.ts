@@ -20,6 +20,7 @@ import { Route as appCollectionCollectionIdRouteImport } from './routes/(app)/co
 import { Route as appLibraryIndexRouteImport } from './routes/(app)/library/index'
 import { Route as appLibraryCanvasRouteImport } from './routes/(app)/library/canvas'
 import { Route as appLibraryDeletedRouteImport } from './routes/(app)/library/deleted'
+import { Route as appLibraryReviewRouteImport } from './routes/(app)/library/review'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const appLibraryDeletedRoute = appLibraryDeletedRouteImport.update({
   path: '/deleted',
   getParentRoute: () => appLibraryRouteRoute,
 } as any)
+const appLibraryReviewRoute = appLibraryReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => appLibraryRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/collection/$collectionId': typeof appCollectionCollectionIdRoute
   '/library/canvas': typeof appLibraryCanvasRoute
   '/library/deleted': typeof appLibraryDeletedRoute
+  '/library/review': typeof appLibraryReviewRoute
   '/library/': typeof appLibraryIndexRoute
 }
 export interface FileRoutesByTo {
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/collection/$collectionId': typeof appCollectionCollectionIdRoute
   '/library/canvas': typeof appLibraryCanvasRoute
   '/library/deleted': typeof appLibraryDeletedRoute
+  '/library/review': typeof appLibraryReviewRoute
   '/library': typeof appLibraryIndexRoute
 }
 export interface FileRoutesById {
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/(app)/collection/$collectionId': typeof appCollectionCollectionIdRoute
   '/(app)/library/canvas': typeof appLibraryCanvasRoute
   '/(app)/library/deleted': typeof appLibraryDeletedRoute
+  '/(app)/library/review': typeof appLibraryReviewRoute
   '/(app)/library/': typeof appLibraryIndexRoute
 }
 export interface FileRouteTypes {
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/collection/$collectionId'
     | '/library/canvas'
     | '/library/deleted'
+    | '/library/review'
     | '/library/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/collection/$collectionId'
     | '/library/canvas'
     | '/library/deleted'
+    | '/library/review'
     | '/library'
   id:
     | '__root__'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/(app)/collection/$collectionId'
     | '/(app)/library/canvas'
     | '/(app)/library/deleted'
+    | '/(app)/library/review'
     | '/(app)/library/'
   fileRoutesById: FileRoutesById
 }
@@ -240,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appLibraryDeletedRouteImport
       parentRoute: typeof appLibraryRouteRoute
     }
+    '/(app)/library/review': {
+      id: '/(app)/library/review'
+      path: '/review'
+      fullPath: '/library/review'
+      preLoaderRoute: typeof appLibraryReviewRouteImport
+      parentRoute: typeof appLibraryRouteRoute
+    }
   }
 }
 
@@ -257,12 +276,14 @@ const appCollectionRouteRouteWithChildren =
 interface appLibraryRouteRouteChildren {
   appLibraryCanvasRoute: typeof appLibraryCanvasRoute
   appLibraryDeletedRoute: typeof appLibraryDeletedRoute
+  appLibraryReviewRoute: typeof appLibraryReviewRoute
   appLibraryIndexRoute: typeof appLibraryIndexRoute
 }
 
 const appLibraryRouteRouteChildren: appLibraryRouteRouteChildren = {
   appLibraryCanvasRoute: appLibraryCanvasRoute,
   appLibraryDeletedRoute: appLibraryDeletedRoute,
+  appLibraryReviewRoute: appLibraryReviewRoute,
   appLibraryIndexRoute: appLibraryIndexRoute,
 }
 

@@ -113,6 +113,17 @@ describe('getShortcutAction', () => {
     });
   });
 
+  describe('keep', () => {
+    it('keeps the source in Review on K', () => {
+      const reviewing = { ...IDLE, hasSelection: true };
+
+      expect(getShortcutAction(press('k'), reviewing)).toBe('keep-selected');
+      expect(getShortcutAction(press('k', { metaKey: true }), reviewing)).toBe(
+        'focus-search',
+      );
+    });
+  });
+
   describe('while typing', () => {
     const typing = { ...IDLE, hasSelection: true, isTyping: true };
 

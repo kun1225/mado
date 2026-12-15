@@ -13,14 +13,15 @@ Playwright starts its own Vite on port 3299 and stops it at the end. It fails if
 
 ## Flows
 
-| File                   | What it proves                                                               |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `add-source.e2e.ts`    | An added PNG and JPG show as cards in the library grid                       |
-| `tags.e2e.ts`          | A tag added in the detail dialog filters the library through `?tags=`        |
-| `collections.e2e.ts`   | A new collection, renamed, holds a source added from the detail dialog       |
-| `search.e2e.ts`        | Search finds a source by its name, and Enter opens it                        |
-| `trash.e2e.ts`         | A deleted source goes to the trash and comes back with "Put back"            |
-| `export-import.e2e.ts` | An exported zip, unzipped, imports into an empty library with its collection |
+| File                   | What it proves                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `add-source.e2e.ts`    | An added PNG and JPG show as cards in the library grid                         |
+| `tags.e2e.ts`          | A tag added in the detail dialog filters the library through `?tags=`          |
+| `collections.e2e.ts`   | A new collection, renamed, holds a source added from the detail dialog         |
+| `search.e2e.ts`        | Search finds a source by its name, and Enter opens it                          |
+| `trash.e2e.ts`         | A deleted source goes to the trash and comes back with "Put back"              |
+| `review.e2e.ts`        | Review shows one source at a time; Keep stays in the library, Delete leaves it |
+| `export-import.e2e.ts` | An exported zip, unzipped, imports into an empty library with its collection   |
 
 ## Writing a test
 

@@ -45,6 +45,7 @@ function matchKey(
 
   const isDeleteKey = key === 'delete' || key === 'backspace';
   if (isDeleteKey && !event.shiftKey && hasSelection) return 'delete-selected';
+  if (key === 'k' && !event.shiftKey && hasSelection) return 'keep-selected';
 
   return null;
 }
@@ -85,6 +86,8 @@ export const SHORTCUT_LIST: readonly ShortcutListItem[] = [
   { label: 'Search', keys: ['/', 'Cmd/Ctrl + K'] },
   { label: 'Select all saves', keys: ['Cmd/Ctrl + A'] },
   { label: 'Delete selected saves', keys: ['Delete', 'Backspace'] },
+  { label: 'Keep the save in Review', keys: ['K'] },
+  { label: 'Delete the save in Review', keys: ['Delete', 'Backspace'] },
   { label: 'Clear the selection', keys: ['Esc'] },
   { label: 'Open the previous or next save', keys: ['←', '→'] },
   { label: 'Edit a text save', keys: ['E'] },

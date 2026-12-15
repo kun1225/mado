@@ -4,18 +4,19 @@
 
 Keyboard shortcuts for the library, so a user can search, select and delete without the mouse, and a list so the keys can be learned.
 
-**Depends on:** none. **Used by:** the action dock (search), the source grid (select all, delete) and the settings dialog (the list, and the `?` key). See `apps/web/ARCHITECTURE.md`.
+**Depends on:** none. **Used by:** the action dock (search), the source grid (select all, delete), the Review tab (keep, delete) and the settings dialog (the list, and the `?` key). See `apps/web/ARCHITECTURE.md`.
 
 ## Behavior
 
-| Keys                         | What it does                                                                                              |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `/` or `Cmd/Ctrl + K`        | Focuses the search bar in the dock                                                                        |
-| `Cmd/Ctrl + A`               | Selects every source in the grid                                                                          |
-| `Delete` or `Backspace`      | Deletes the selected sources: to the trash with an Undo toast, or in the trash, for good after a question |
-| `?`                          | Opens Settings on the Shortcuts tab                                                                       |
-| `Esc`                        | Clears the selection, or closes a panel (not part of this feature)                                        |
-| `←` `→`, `E`, `Cmd/Ctrl + V` | Already exist in the detail dialog and the library (see `sources.spec.md`)                                |
+| Keys                                   | What it does                                                                                              |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `/` or `Cmd/Ctrl + K`                  | Focuses the search bar in the dock                                                                        |
+| `Cmd/Ctrl + A`                         | Selects every source in the grid                                                                          |
+| `Delete` or `Backspace`                | Deletes the selected sources: to the trash with an Undo toast, or in the trash, for good after a question |
+| `K`, `Delete` or `Backspace` in Review | Keeps the source shown, or deletes it to the trash with an Undo toast (see `review.spec.md`)              |
+| `?`                                    | Opens Settings on the Shortcuts tab                                                                       |
+| `Esc`                                  | Clears the selection, or closes a panel (not part of this feature)                                        |
+| `←` `→`, `E`, `Cmd/Ctrl + V`           | Already exist in the detail dialog and the library (see `sources.spec.md`)                                |
 
 - Shortcuts are off while a dialog or a menu is open, while the focus is in a text field, while an IME is composing, and for a held key. `Cmd/Ctrl + K` is the one that still works in a text field.
 - `/` also works when scrolling has hidden the dock. The dock comes back, then the search bar takes focus.

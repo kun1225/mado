@@ -1,5 +1,9 @@
 export type ShortcutAction =
-  'focus-search' | 'show-shortcuts' | 'select-all' | 'delete-selected';
+  | 'focus-search'
+  | 'show-shortcuts'
+  | 'select-all'
+  | 'delete-selected'
+  | 'keep-selected';
 
 export type ShortcutKeyEvent = Pick<
   KeyboardEvent,

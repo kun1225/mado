@@ -164,6 +164,7 @@ In `apps/web`, `*.test.ts` runs in Node and `*.test.tsx` runs in jsdom with Test
 | [`apps/desktop/desktop.spec.md`](apps/desktop/desktop.spec.md)                                                   | The macOS Electron app: the library folder, files Finder and AI agents can edit, and the bridge               |
 | [`apps/web/src/features/projects/projects.spec.md`](apps/web/src/features/projects/projects.spec.md)             | (Planned) Brand projects: brief, picked sources, canvases                                                     |
 | [`apps/web/src/features/canvas/canvas.spec.md`](apps/web/src/features/canvas/canvas.spec.md)                     | The tag canvas (the library's Canvas tab), React Flow, and the planned project canvas                         |
+| [`apps/web/src/features/review/review.spec.md`](apps/web/src/features/review/review.spec.md)                     | The library's Review tab: one random source at a time, keep or delete, until all are done                     |
 | [`apps/web/src/features/sync/sync.spec.md`](apps/web/src/features/sync/sync.spec.md)                             | One library on every device: records sync now, files in R2 and the guest library move are planned             |
 
 ### Spec format

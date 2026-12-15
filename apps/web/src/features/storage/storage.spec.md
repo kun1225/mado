@@ -30,6 +30,7 @@ The local database under every feature. On the web, records go in IndexedDB and 
 - **2026-11 — `deletedAt` on collections added with no migration,** like `color`. No store or index changed, and old records read as `null`.
 - **2026-11 — `palette` on sources added with no migration.** It is optional and filled when the detail panel first shows a source. Tags made with the old fixed facets were not converted, because there were no users yet.
 - **2026-11 — `suggestedTags` on sources added with no migration.** It is optional, no store or index changed, and a missing value reads as `[]`. The desktop `SCHEMA_VERSION` stays 1 for the same reason.
+- **2026-12 — `reviewedAt` on sources added with no migration.** It is optional, and a missing value means the source still waits in Review (see `review.spec.md`).
 
 - **2026-12 — Ask for persistent storage once, after the first save** _(AI)_. A free library lives only in this browser, so the browser must not delete it by itself. Asking on page load would show Firefox's popup before the user has anything to keep, and asking on every save would show it again after a dismissed popup.
 
