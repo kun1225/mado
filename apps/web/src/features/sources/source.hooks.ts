@@ -43,6 +43,7 @@ import {
 } from './source.actions';
 import type { Source, UpdateSourceInput } from './source.type';
 import { isMediaStorageSupported, readMediaFile } from './source-media';
+import { createMediaUrl } from './source-media-url';
 
 export const sourceKeys = {
   all: ['sources'] as const,
@@ -468,10 +469,11 @@ export function useMediaObjectUrl(
     let isCancelled = false;
 
     readMediaFile(storageKey)
-      .then((file) => {
-        if (isCancelled) return;
-        createdUrl = URL.createObjectURL(file.slice(0, file.size, mimeType));
-        setObjectUrl(createdUrl);
+      .then((file) => createMediaUrl(file.slice(0, file.size, mimeType)))
+      .then((url) => {
+        createdUrl = url;
+        if (isCancelled) URL.revokeObjectURL(url);
+        else setObjectUrl(url);
       })
       .catch((error) => {
         console.error(`Failed to read media file: ${storageKey}`, error);

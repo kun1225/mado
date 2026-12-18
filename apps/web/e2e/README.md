@@ -13,16 +13,17 @@ Playwright starts its own Vite on port 3299 and stops it at the end. It fails if
 
 ## Flows
 
-| File                   | What it proves                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `add-source.e2e.ts`    | An added PNG and JPG show as cards in the library grid                         |
-| `tags.e2e.ts`          | A tag added in the detail dialog filters the library through `?tags=`          |
-| `collections.e2e.ts`   | A new collection, renamed, holds a source added from the detail dialog         |
-| `search.e2e.ts`        | Search finds a source by its name, and Enter opens it                          |
-| `copy-image.e2e.ts`    | Cmd/Ctrl+C and "Copy image" put a PNG on the clipboard, read back as pixels    |
-| `trash.e2e.ts`         | A deleted source goes to the trash and comes back with "Put back"              |
-| `review.e2e.ts`        | Review shows one source at a time; Keep stays in the library, Delete leaves it |
-| `export-import.e2e.ts` | An exported zip, unzipped, imports into an empty library with its collection   |
+| File                   | What it proves                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `add-source.e2e.ts`    | An added PNG and JPG show as cards in the library grid                                        |
+| `tags.e2e.ts`          | A tag added in the detail dialog filters the library through `?tags=`                         |
+| `collections.e2e.ts`   | A new collection, renamed, holds a source added from the detail dialog                        |
+| `search.e2e.ts`        | Search finds a source by its name, and Enter opens it                                         |
+| `copy-image.e2e.ts`    | Cmd/Ctrl+C and "Copy image" put a PNG on the clipboard, read back as pixels                   |
+| `trash.e2e.ts`         | A deleted source goes to the trash and comes back with "Put back"                             |
+| `review.e2e.ts`        | Review shows one source at a time; Keep stays in the library, Delete leaves it                |
+| `svg-safety.e2e.ts`    | An SVG with a script shows as a card, and opened in its own tab its script has no Mado origin |
+| `export-import.e2e.ts` | An exported zip, unzipped, imports into an empty library with its collection                  |
 
 ## Writing a test
 
@@ -30,7 +31,7 @@ Playwright starts its own Vite on port 3299 and stops it at the end. It fails if
 - Start with `openLibrary(page)` from `library.ts`. After a `reload` or `goto`, call `waitForHydration(page)`. The server renders buttons before React attaches handlers, and a file set before that is lost.
 - Add files with `addFiles(page, [...])`, which sets them on the hidden file input. The OS picker cannot be driven.
 - Find elements by role and accessible name. Use web-first assertions (`await expect(locator).toBeVisible()`), never `waitForTimeout`.
-- Fixtures in `fixtures/` are solid-color images drawn on a canvas for these tests. Add only files you made yourself.
+- Fixtures in `fixtures/` are solid-color images made for these tests; `script-badge.svg` is a blue box whose script records where it ran. Add only files you made yourself.
 
 ## Decisions
 

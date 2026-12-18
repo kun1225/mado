@@ -5,6 +5,7 @@ import {
   useSaveSourcePalette,
 } from '#/features/sources/source.hooks';
 import type { Source } from '#/features/sources/source.type';
+import { createMediaUrl } from '#/features/sources/source-media-url';
 import { readSourcePalette } from '#/features/sources/source-palette';
 
 import type { TagCanvasNode } from './tag-canvas.type';
@@ -130,10 +131,11 @@ export function useTagCanvasMediaUrl(source: Source): string | null {
     let isCancelled = false;
 
     loadTagCanvasImage({ storageKey, mimeType, sizeBytes, width, height })
-      .then((image) => {
-        if (isCancelled) return;
-        createdUrl = URL.createObjectURL(image);
-        setObjectUrl(createdUrl);
+      .then(createMediaUrl)
+      .then((url) => {
+        createdUrl = url;
+        if (isCancelled) URL.revokeObjectURL(url);
+        else setObjectUrl(url);
       })
       .catch((error: unknown) => {
         console.error(`Failed to read media file: ${storageKey}`, error);

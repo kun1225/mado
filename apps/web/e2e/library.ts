@@ -8,6 +8,8 @@ import { expect } from '@playwright/test';
 export const FIXTURES = {
   redSquare: { file: fixturePath('red-square.png'), name: 'red-square' },
   blueTall: { file: fixturePath('blue-tall.jpg'), name: 'blue-tall' },
+  // Its script writes the page origin on the root, so a test can see where it ran.
+  scriptBadge: { file: fixturePath('script-badge.svg'), name: 'script-badge' },
 } as const;
 
 export async function openLibrary(page: Page, url = '/library') {
