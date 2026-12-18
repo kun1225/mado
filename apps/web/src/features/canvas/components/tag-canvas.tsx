@@ -15,9 +15,9 @@ import type { TagCanvasEdge, TagCanvasNode } from '../tag-canvas.type';
 import { TAG_CANVAS_MAX_ZOOM } from '../tag-canvas-layout';
 
 import { TagCanvasEmpty } from './tag-canvas-empty';
-import { TagCanvasLabel } from './tag-canvas-label-node';
-import { TagCanvasMore } from './tag-canvas-more-node';
-import { TagCanvasSourceCard } from './tag-canvas-source-node';
+import { TagCanvasLabel } from './tag-canvas-label';
+import { TagCanvasMore } from './tag-canvas-more';
+import { TagCanvasSourceCard } from './tag-canvas-source-card';
 
 // Outside the component: React Flow warns and remounts every node when this object changes.
 const NODE_TYPES = {

@@ -12,7 +12,7 @@ const LIGHT =
   'linear-gradient(90deg, transparent, color-mix(in oklch, var(--color-accent-fg) 15%, transparent) 25%, color-mix(in oklch, var(--color-accent-fg) 15%, transparent) 75%, transparent)';
 
 /** Every main call to action opens the web app with the same button. The Mac app waits for an Apple developer account to be signed. */
-export function TryMado({ className }: LandingClassNameProps) {
+export function LandingTryMado({ className }: LandingClassNameProps) {
   return (
     <Link
       to={LANDING_APP_HREF}

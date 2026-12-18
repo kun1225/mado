@@ -52,6 +52,16 @@ export default [
     },
   },
   {
+    // Why: route files export TanStack's `Route`, not a component named after the file.
+    files: [
+      'src/components/**/*.tsx',
+      'src/features/**/*.tsx',
+      'src/routes/**/-components/**/*.tsx',
+    ],
+    ignores: ['**/*.test.tsx'],
+    rules: { 'conventions/component-name': 'error' },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     // Why: a test may wire several domains together to prove a flow across them.
     ignores: ['**/*.test.ts', '**/*.test.tsx'],

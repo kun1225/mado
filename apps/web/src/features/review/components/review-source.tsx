@@ -1,5 +1,5 @@
 import { SourceFontFooter } from '#/features/sources/components/source-font-footer';
-import { SourceTextDocument } from '#/features/sources/components/source-text';
+import { SourceTextDocument } from '#/features/sources/components/source-text-document';
 import { useFontFaces } from '#/features/sources/font.hooks';
 import {
   DEFAULT_FONT_SAMPLE,

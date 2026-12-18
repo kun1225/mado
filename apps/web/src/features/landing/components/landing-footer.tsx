@@ -13,7 +13,7 @@ import {
 } from '#/features/landing/landing-content';
 import { usePrefersReducedMotion } from '#/hooks/use-prefers-reduced-motion';
 
-import { TileMedia } from './landing-ui';
+import { LandingTileMedia } from './landing-tile-media';
 
 // The intro opens "Ma | do" onto the library. The footer closes that window again, so the page ends where it began.
 export function LandingFooter() {
@@ -107,7 +107,7 @@ function FooterWindow({ clipPath, clusterScale }: LandingFooterWindowProps) {
               }}
               className="absolute shadow-md"
             >
-              <TileMedia tile={tile} />
+              <LandingTileMedia tile={tile} />
             </div>
           ))}
         </div>

@@ -4,8 +4,8 @@ import { useImportLibrary } from '#/features/import/import.hooks';
 import { useStorageBreakdown } from '#/features/settings/settings-panel.hooks';
 import { useAllSources } from '#/features/sources/source.hooks';
 
-import { SettingsBackupSection } from './settings-backup-section';
-import { SettingsStorageSection } from './settings-storage-section';
+import { SettingsDataTabBackup } from './settings-data-tab-backup';
+import { SettingsDataTabStorage } from './settings-data-tab-storage';
 
 export function SettingsDataTab() {
   const { data: sources } = useAllSources();
@@ -23,8 +23,8 @@ export function SettingsDataTab() {
   // One at a time: an export mid-import would pack a library that is still changing.
   return (
     <div className="space-y-8">
-      {breakdown && <SettingsStorageSection breakdown={breakdown} />}
-      <SettingsBackupSection
+      {breakdown && <SettingsDataTabStorage breakdown={breakdown} />}
+      <SettingsDataTabBackup
         summary={
           sources && toLibrarySummary(sources.length, collections.length)
         }

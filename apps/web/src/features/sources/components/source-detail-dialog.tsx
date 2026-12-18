@@ -59,8 +59,8 @@ import {
 } from './source-detail-font-panel';
 import { SourceDetailPanel } from './source-detail-panel';
 import {
-  SourceDetailDiscardDialog,
-  SourceDetailTextViewer,
+  SourceDetailText,
+  SourceDetailTextDiscardDialog,
   useSourceTextEditor,
 } from './source-detail-text';
 
@@ -306,7 +306,7 @@ export function SourceDetailDialog({
                   mediaRef={setMedia}
                 />
               ) : source.text ? (
-                <SourceDetailTextViewer
+                <SourceDetailText
                   key={`text-${source.id}`}
                   text={source.text}
                   editor={editor}
@@ -351,7 +351,7 @@ export function SourceDetailDialog({
           </div>
         </DialogContent>
       </Dialog>
-      <SourceDetailDiscardDialog
+      <SourceDetailTextDiscardDialog
         open={pendingLeave !== null}
         onKeepEditing={() => setPendingLeave(null)}
         onDiscard={discardAndLeave}

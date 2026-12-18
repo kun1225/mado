@@ -21,19 +21,16 @@ import {
   pickActiveStep,
   stepProgress,
 } from '#/features/landing/landing-motion';
+import { LANDING_H2 } from '#/features/landing/landing-style';
 import { usePrefersReducedMotion } from '#/hooks/use-prefers-reduced-motion';
 
 import { usePauseOffscreen } from '../use-pause-offscreen';
 
-import { DemoAllTypes, DemoLocal, DemoSort } from './landing-feature-demos';
-import { Accent, LANDING_H2, StepBar } from './landing-ui';
+import { LandingAccent } from './landing-accent';
+import { LandingDemo } from './landing-demo';
+import { LandingStepBar } from './landing-step-bar';
 
 const STEP_COUNT = LANDING_FEATURES.length;
-const FEATURE_DEMOS = {
-  'all-types': DemoAllTypes,
-  sort: DemoSort,
-  local: DemoLocal,
-};
 const FADE_TRANSITION = {
   duration: 0.4,
   ease: [0.25, 1, 0.5, 1],
@@ -131,7 +128,8 @@ export function LandingFeatures() {
                 'max-md:text-[2rem] max-md:leading-[1.1]',
               )}
             >
-              One <Accent>calm</Accent> place for everything you save.
+              One <LandingAccent>calm</LandingAccent> place for everything you
+              save.
             </h2>
             {/* Phones show only the active step, so the stage fits one screen. */}
             <FeatureStepMobile
@@ -197,7 +195,7 @@ function PainWord({ word, index, progress }: LandingPainWordProps) {
       style={{ opacity: reveal, y, filter }}
       className="inline-block motion-reduce:transform-none! motion-reduce:filter-none!"
     >
-      {word === 'Finding' ? <Accent>{word}</Accent> : word}
+      {word === 'Finding' ? <LandingAccent>{word}</LandingAccent> : word}
     </motion.span>
   );
 }
@@ -291,7 +289,7 @@ function FeatureStepMobile({
 
       <div aria-hidden className="mt-3 flex gap-1.5">
         {LANDING_FEATURES.map((item, barIndex) => (
-          <StepBar
+          <LandingStepBar
             key={item.title}
             index={barIndex}
             count={STEP_COUNT}
@@ -320,6 +318,5 @@ function FeatureDemo({ demo, index, stepsProgress }: LandingFeatureDemoProps) {
     stepProgress(value, STEP_COUNT, index),
   );
 
-  const Demo = FEATURE_DEMOS[demo];
-  return <Demo progress={progress} />;
+  return <LandingDemo demo={demo} progress={progress} />;
 }

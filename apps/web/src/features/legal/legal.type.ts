@@ -6,7 +6,7 @@ export type LegalPageProps = {
   children: ReactNode;
 };
 
-export type LegalSectionProps = {
+export type LegalPageClauseProps = {
   title: string;
   children: ReactNode;
 };

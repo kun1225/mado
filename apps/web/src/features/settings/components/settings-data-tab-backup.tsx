@@ -10,7 +10,7 @@ import {
 } from '@repo/ui/accordion';
 import { Button } from '@repo/ui/button';
 
-import type { SettingsBackupSectionProps } from '#/features/settings/settings.type';
+import type { SettingsDataTabBackupProps } from '#/features/settings/settings.type';
 
 import { SettingsProgress } from './settings-progress';
 
@@ -19,7 +19,7 @@ const BACKUP_TITLE_ID = 'settings-backup-title';
 // React's input types don't list it yet, but every desktop browser supports it.
 const FOLDER_PICKER_ATTRIBUTES = { webkitdirectory: '' };
 
-export function SettingsBackupSection({
+export function SettingsDataTabBackup({
   summary,
   canExport,
   exporting,
@@ -28,7 +28,7 @@ export function SettingsBackupSection({
   importProgress,
   onExport,
   onImport,
-}: SettingsBackupSectionProps) {
+}: SettingsDataTabBackupProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const busy = exporting || importing;
 

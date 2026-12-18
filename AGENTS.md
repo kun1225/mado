@@ -72,6 +72,19 @@ Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers t
 | An API endpoint                               | `apps/api/src/<feature>/<topic>.route.ts`, mounted in `app.ts`                |
 | A database table                              | `apps/api/src/<feature>/<topic>.model.ts`, exported from `database/schema.ts` |
 
+### Page or domain?
+
+Ask this for every new component:
+
+| The component                                       | Put it in                                    |
+| --------------------------------------------------- | -------------------------------------------- |
+| Lays out one page, from several domains             | `routes/<page>/-components/`                 |
+| Shows or changes one domain's data                  | `features/<domain>/components/`, on any page |
+| Ties two or more domains together, or has no domain | `components/`                                |
+| Is a primitive with no app logic                    | `packages/ui/src/`                           |
+
+A component moves up only when a second user needs it. A page-only component stays next to its route until a second page needs it. Domain UI stays in its domain even when only one page shows it, so a change to a domain stays in one folder.
+
 ## File Names
 
 - Use kebab-case.
@@ -81,6 +94,36 @@ Plain JavaScript run by Electron. `main.js` opens the window, `ipc.js` answers t
 - A test sits next to its file and adds `.test`: `source.actions.test.ts`.
 - React components use `.tsx` and no role.
 - `pnpm lint` checks these names (see Checks).
+
+## Component Names
+
+We take the idea of BEM (block, element, modifier) for component names, not for CSS classes. Mado styles with Tailwind, so it has no class names to name.
+
+- The file name is the component name in kebab-case: `source-card.tsx` exports `SourceCard`. A file may also export parts that callers put together with it, as `packages/ui/src/dialog.tsx` does.
+- A name makes sense outside its folder and is unique in the app: `TagCanvasLabel` and `LandingLogo`, not `Label` and `Logo`. Only `packages/ui` uses plain names: `Button`, `Dialog`.
+- **Block:** the whole thing, named for its domain or page: `SourceDetailDialog`.
+- **Element:** a part takes the name of its whole: `SettingsDataTabStorage` in `settings-data-tab-storage.tsx`. Sorted by name, the files of one block sit together. Keep a short part in its block's file, below the block. Give it its own file when it grows or another component needs it.
+- **Modifier:** a variation is a prop, not a new name: `<LandingDemo demo="sort">`, not `LandingSortDemo`.
+- Never end a name with a word that says nothing: `Wrapper`, `Container`, `Content`, `Component`, `Section`, `Item`.
+- A part that stays private in its block's file may keep a short name, like `DemoPanel` in `landing-demo.tsx`.
+- `packages/ui` keeps the names of shadcn/ui and Base UI, such as `DialogContent` and `MorphContextMenuItem`.
+- Route files export TanStack's `Route`, so only their `-components/` are checked.
+- `pnpm lint` checks the file name and the endings of every exported component in `apps/web/src` (see Checks).
+
+When one of these endings fits, use it. Each one means one thing:
+
+| Ending   | Means                                                      | Example                    |
+| -------- | ---------------------------------------------------------- | -------------------------- |
+| `View`   | All the UI of one page, when the page needs its own layout | `LibraryView`              |
+| `Dialog` | A box on top of the page that asks or shows something      | `CollectionDeleteDialog`   |
+| `Tab`    | One tab of a dialog                                        | `SettingsDataTab`          |
+| `Panel`  | An area at the side of a page or a dialog                  | `SourceDetailPanel`        |
+| `Card`   | One thing in a box                                         | `SourceCard`               |
+| `Grid`   | Many cards in a grid                                       | `SourceGrid`               |
+| `Row`    | One line in a list                                         | `SettingsSwitchRow`        |
+| `Menu`   | A dropdown of actions on one thing                         | `CollectionMenu`           |
+| `Form`   | Fields and a submit                                        | `SettingsAuthForm`         |
+| `Notice` | A message shown in place of what cannot load               | `StorageUnsupportedNotice` |
 
 ## Adding a Feature
 
@@ -114,6 +157,7 @@ pnpm --filter web e2e
 | File names: kebab-case, and only the roles in "File Names" after a dot                      | `apps/web/src`, `apps/api/src`        | `conventions/file-name`         |
 | A domain imports only the domains it has an arrow to in the domain map of `ARCHITECTURE.md` | `apps/web/src/features`, except tests | `conventions/import-boundaries` |
 | `features/`, `components/` and `hooks/` never import `routes/`; `hooks/` imports no feature | `apps/web/src`                        | `conventions/import-boundaries` |
+| A `.tsx` file exports the component its name spells, and no export ends in a vague word     | `apps/web/src`, except route files    | `conventions/component-name`    |
 | `*.actions.ts` never imports React, React Query or a `.hooks` file                          | `apps/web/src`                        | `no-restricted-imports`         |
 | `packages/ui` never imports app code                                                        | `packages/ui/src`                     | `no-restricted-imports`         |
 
@@ -134,6 +178,18 @@ In `apps/web`, `*.test.ts` runs in Node and `*.test.tsx` runs in jsdom with Test
 - Keep feature-specific implementation details in the feature module when they have no independent reuse.
 - Extract feature types into a dedicated `<feature>.type.ts` file.
 - Prefix feature types with the feature name and use PascalCase, such as `SitePreviewHtmlMetadata`.
+
+## Comments
+
+- Write only "why" comments: a reason, a limit, a trap. Start them with `Why:` when the reason is not obvious from the line.
+- Do not write comments that say what the code does or how. Rename the code instead.
+- A doc comment (`/** */`) on an exported function says what it promises, in one line.
+
+## Fix the Cause
+
+- When something breaks, find why it breaks and fix that. Do not patch around it.
+- No `setTimeout` to "wait a bit", no retry loop that hides a race, no `try/catch` that swallows an error, no `as any` or `!` to quiet the types, no special case for one bad input.
+- If the real fix is too big for the task, stop and say so. Write the cause in the spec's "Known gaps".
 
 ## Feature Specs
 

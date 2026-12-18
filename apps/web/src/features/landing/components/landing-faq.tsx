@@ -7,15 +7,16 @@ import {
 
 import { Reveal, RevealText } from '#/components/reveal';
 import { LANDING_FAQ } from '#/features/landing/landing-content';
+import { LANDING_H2 } from '#/features/landing/landing-style';
 
-import { Accent, LANDING_H2 } from './landing-ui';
+import { LandingAccent } from './landing-accent';
 
 export function LandingFaq() {
   return (
     <section id="faq" className="scroll-mt-16 px-edge py-section">
       <div className="mx-auto max-w-3xl">
         <RevealText as="h2" className={LANDING_H2}>
-          Good <Accent>questions</Accent>.
+          Good <LandingAccent>questions</LandingAccent>.
         </RevealText>
 
         <Reveal className="mt-8">

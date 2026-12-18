@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { SourceTextDocument } from './source-text';
+import { SourceTextDocument } from './source-text-document';
 
 function render(body: string, format: 'markdown' | 'plain' = 'markdown') {
   return renderToStaticMarkup(

@@ -36,11 +36,15 @@ import {
   POCKET_SIZE,
   pocketPreviewSlot,
 } from '#/features/collections/components/collection-pocket';
-import type { LandingSortFolder } from '#/features/landing/landing.type';
+import type {
+  LandingFeatureDemo,
+  LandingSortFolder,
+} from '#/features/landing/landing.type';
 import { findLandingTile } from '#/features/landing/landing-content';
 import type {
   LandingAllTypesCardProps,
   LandingAllTypesItem,
+  LandingDemoKindProps,
   LandingDemoPanelProps,
   LandingDemoProps,
   LandingDropCardProps,
@@ -59,12 +63,24 @@ import {
 } from '#/features/landing/landing-motion';
 
 import {
+  LandingLaptop,
   LAPTOP,
-  Laptop,
   LAPTOP_FACE_CAMERA,
   LAPTOP_FACE_CAMERA_TURNS,
 } from './landing-laptop';
-import { TileMedia } from './landing-ui';
+import { LandingTileMedia } from './landing-tile-media';
+
+/** The demo of one feature step, played by that step's scroll progress. */
+export function LandingDemo({ demo, progress }: LandingDemoKindProps) {
+  const Demo = DEMOS[demo];
+  return <Demo progress={progress} />;
+}
+
+const DEMOS: Record<LandingFeatureDemo, typeof DemoAllTypes> = {
+  'all-types': DemoAllTypes,
+  sort: DemoSort,
+  local: DemoLocal,
+};
 
 // Lazy, because they import the collection schemas, and most visitors never right-click a demo folder.
 const CollectionRenameDialog = lazy(() =>
@@ -83,8 +99,9 @@ const LIFT = { y: -8, scale: 1.02 };
 const CLIP_ROOM = '-8px';
 const LIFT_SPRING = { type: 'spring', duration: 0.35, bounce: 0.15 } as const;
 
+// *** DemoAllTypes ***
 /** Four kinds of saves drop into one library, one after another, as the step scrolls. */
-export function DemoAllTypes({ progress }: LandingDemoProps) {
+function DemoAllTypes({ progress }: LandingDemoProps) {
   return (
     <DemoPanel>
       {/* Two columns like the library, so every card keeps its own aspect ratio. */}
@@ -119,8 +136,9 @@ const ALL_TYPE_COLUMNS = [0, 1].map((column) =>
   ),
 );
 
+// *** DemoSort ***
 /** Loose saves fly into their folders as the step scrolls, and each count goes up when one lands. */
-export function DemoSort({ progress }: LandingDemoProps) {
+function DemoSort({ progress }: LandingDemoProps) {
   // Seeded from the current value, because a jump into the step mounts the demo mid-way.
   const [landed, setLanded] = useState(() => countLanded(progress.get()));
   useMotionValueEvent(progress, 'change', (value) =>
@@ -229,8 +247,9 @@ const SORT_CARDS: LandingSortCard[] = [
   };
 });
 
+// *** DemoLocal ***
 /** A closed laptop opens as the step scrolls. The library lifts out of its screen and lands in a folder: your files, on your computer. */
-export function DemoLocal({ progress }: LandingDemoProps) {
+function DemoLocal({ progress }: LandingDemoProps) {
   const prefersReducedMotion = useReducedMotion();
   const lidAngle = useTransform(progress, (value): number =>
     prefersReducedMotion ? LAPTOP.openAngle : lidCurve(value),
@@ -253,7 +272,7 @@ export function DemoLocal({ progress }: LandingDemoProps) {
           style={{ x: panX }}
           whileHover={{ ...LIFT, transition: LIFT_SPRING }}
         >
-          <Laptop lidAngle={lidAngle}>
+          <LandingLaptop lidAngle={lidAngle}>
             {LOCAL_TILES.map((tile, index) => (
               <LocalTile
                 key={tile.id}
@@ -264,7 +283,7 @@ export function DemoLocal({ progress }: LandingDemoProps) {
               />
             ))}
             <LocalFolder progress={progress} landed={landed} />
-          </Laptop>
+          </LandingLaptop>
         </motion.div>
 
         <p className="mt-20 flex items-center gap-2 t-b-2 text-muted-fg">
@@ -443,7 +462,7 @@ function AllTypesCard({ item }: LandingAllTypesCardProps) {
       className="relative"
     >
       {tile ? (
-        <TileMedia tile={tile} />
+        <LandingTileMedia tile={tile} />
       ) : (
         // Padding sits outside the clamp, or the cut line shows through it. The extra bottom keeps the text clear of the badge.
         <div className="p-5 pb-14">
@@ -507,7 +526,7 @@ function SortCard({ card, index, progress, isLanded }: LandingSortCardProps) {
         style={prefersReducedMotion ? {} : { rotate, originY: 1 }}
         className="size-full overflow-hidden rounded-sm border bg-muted outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
       >
-        <TileMedia
+        <LandingTileMedia
           tile={findLandingTile(card.tileId)}
           className="rounded-none"
         />
@@ -657,7 +676,10 @@ function LocalTile({
         style={isStill ? {} : { rotate }}
         className="size-full overflow-hidden rounded-sm"
       >
-        <TileMedia tile={findLandingTile(tile.id)} className="rounded-sm" />
+        <LandingTileMedia
+          tile={findLandingTile(tile.id)}
+          className="rounded-sm"
+        />
       </motion.div>
     </motion.div>
   );
@@ -749,7 +771,9 @@ function folderPreview(id: string) {
     id,
     width: tile.width,
     height: tile.height,
-    media: <TileMedia tile={tile} loading="eager" className="rounded-none" />,
+    media: (
+      <LandingTileMedia tile={tile} loading="eager" className="rounded-none" />
+    ),
   };
 }
 

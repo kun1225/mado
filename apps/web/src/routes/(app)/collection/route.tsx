@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, useParams } from '@tanstack/react-router';
 
-import { ActionDock } from '#/components/action-dock';
+import { ActionDock } from '#/components/action-dock/action-dock';
 import { useIsSourceStorageSupported } from '#/features/sources/source.hooks';
 import { StorageUnsupportedNotice } from '#/features/storage/components/storage-unsupported-notice';
 

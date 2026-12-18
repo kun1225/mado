@@ -36,11 +36,14 @@ import {
   LANDING_SEARCH_TILE_IDS,
 } from '#/features/landing/landing-content';
 import { searchFrame } from '#/features/landing/landing-motion';
+import { LANDING_H2 } from '#/features/landing/landing-style';
 import { usePrefersReducedMotion } from '#/hooks/use-prefers-reduced-motion';
 
 import { usePauseOffscreen } from '../use-pause-offscreen';
 
-import { Accent, LANDING_H2, StepBar, TileMedia } from './landing-ui';
+import { LandingAccent } from './landing-accent';
+import { LandingStepBar } from './landing-step-bar';
+import { LandingTileMedia } from './landing-tile-media';
 
 const QUERY_COUNT = LANDING_SEARCH_QUERIES.length;
 const QUERY_LENGTHS = LANDING_SEARCH_QUERIES.map((query) => query.text.length);
@@ -71,7 +74,7 @@ export function LandingSearch() {
       <div className="sticky top-0 flex h-svh flex-col justify-center px-edge max-md:pt-16">
         <div className="flex flex-col items-center text-center">
           <RevealText as="h2" className={LANDING_H2}>
-            Find anything in <Accent>seconds</Accent>.
+            Find anything in <LandingAccent>seconds</LandingAccent>.
           </RevealText>
           <RevealText
             delay={150}
@@ -88,7 +91,7 @@ export function LandingSearch() {
             <div className="flex items-center gap-3">
               <div aria-hidden className="flex flex-1 gap-1.5">
                 {LANDING_SEARCH_QUERIES.map((item, index) => (
-                  <StepBar
+                  <LandingStepBar
                     key={item.text}
                     index={index}
                     count={QUERY_COUNT}
@@ -118,7 +121,7 @@ export function LandingSearch() {
                       isMatch ? 'opacity-100' : 'scale-[0.97] opacity-15',
                     )}
                   >
-                    <TileMedia tile={findLandingTile(id)} />
+                    <LandingTileMedia tile={findLandingTile(id)} />
                   </div>
                 );
               })}

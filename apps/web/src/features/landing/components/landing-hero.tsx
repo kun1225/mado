@@ -47,8 +47,9 @@ import { usePrefersReducedMotion } from '#/hooks/use-prefers-reduced-motion';
 import { isLandingIntroPending, useLandingIntro } from '../landing-intro';
 import { usePauseOffscreen } from '../use-pause-offscreen';
 
-import { TryMado } from './landing-try-mado';
-import { Accent, TileMedia } from './landing-ui';
+import { LandingAccent } from './landing-accent';
+import { LandingTileMedia } from './landing-tile-media';
+import { LandingTryMado } from './landing-try-mado';
 
 /**
  * Sources float behind the title. Scrolling pulls each one into its slot in the library, so the hero becomes the gallery.
@@ -344,7 +345,7 @@ function HeroTile({
           className="size-full animate-bob in-data-offscreen:paused motion-reduce:animate-none"
         >
           {/* Eager: every tile floats on the first screen, even if its grid slot is below it. */}
-          <TileMedia tile={tile} loading="eager" className="shadow-sm" />
+          <LandingTileMedia tile={tile} loading="eager" className="shadow-sm" />
         </motion.div>
       </motion.div>
     </div>
@@ -437,7 +438,7 @@ function HeroCopy({ isVeiled }: LandingHeroCopyProps) {
         )}
       />
       <RevealText as="h1" trigger="manual" className="t-h-1 text-balance">
-        Your <Accent>local</Accent> design library.
+        Your <LandingAccent>local</LandingAccent> design library.
       </RevealText>
       <RevealText
         trigger="manual"
@@ -448,7 +449,7 @@ function HeroCopy({ isVeiled }: LandingHeroCopyProps) {
         sites and notes, and keep them on your device.
       </RevealText>
       <Reveal trigger="manual" delay={650} className="mt-8 flex">
-        <TryMado />
+        <LandingTryMado />
       </Reveal>
     </div>
   );

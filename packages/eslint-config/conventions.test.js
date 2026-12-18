@@ -161,6 +161,48 @@ describe('readDomainMap', () => {
   });
 });
 
+ruleTester.run('component-name', conventionsPlugin.rules['component-name'], {
+  valid: [
+    componentCase('source-card.tsx', 'export function SourceCard() {}'),
+    componentCase(
+      'tag-canvas.tsx',
+      'export function TagCanvas() {}\nfunction Side() {}',
+    ),
+    componentCase(
+      'source-detail-text.tsx',
+      'export function SourceDetailText() {}\nexport function SourceDetailTextDiscardDialog() {}',
+    ),
+    componentCase(
+      'legal-page.tsx',
+      "export const LEGAL_CONTACT_EMAIL = 'a';\nexport function LegalPage() {}",
+    ),
+    componentCase('use-in-view.tsx', 'export function useInView() {}'),
+    componentCase('scroll-fade.ts', 'export function Anything() {}'),
+  ],
+  invalid: [
+    componentCase('landing-try-mado.tsx', 'export function TryMado() {}', [
+      'noMatch',
+    ]),
+    componentCase('index.tsx', 'export function ActionDock() {}', ['noMatch']),
+    componentCase('player-wrapper.tsx', 'export function PlayerWrapper() {}', [
+      'vague',
+    ]),
+    componentCase(
+      'legal-page.tsx',
+      'export function LegalPage() {}\nexport { LegalSection };\nfunction LegalSection() {}',
+      ['vague'],
+    ),
+  ],
+});
+
+// *** componentCase ***
+function componentCase(fileName, code, messageIds) {
+  const base = { code, filename: path.join(SRC, 'features/x', fileName) };
+  return messageIds
+    ? { ...base, errors: messageIds.map((messageId) => ({ messageId })) }
+    : base;
+}
+
 // *** boundaryCase ***
 function boundaryCase(fromFile, code, messageId) {
   const filename = path.join(SRC, fromFile);

@@ -33,7 +33,7 @@ import {
 } from '#/features/sources/source-media';
 import { toNoteFile } from '#/features/sources/text-source';
 
-import { MarkdownNoteDialog } from './action-dock-markdown-dialog';
+import { ActionDockMarkdownDialog } from './action-dock-markdown-dialog';
 import { FLOATING_SURFACE } from './action-dock-surface';
 
 const ACTIONS = [
@@ -277,7 +277,7 @@ export function ActionDockAddSource({
         />
       )}
       {markdownDialogOpen && (
-        <MarkdownNoteDialog
+        <ActionDockMarkdownDialog
           open={markdownDialogOpen}
           onOpenChange={setMarkdownDialogOpen}
           onSubmit={handleMarkdownSubmit}

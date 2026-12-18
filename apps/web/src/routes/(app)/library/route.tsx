@@ -19,7 +19,7 @@ import {
 } from '@repo/ui/liquid-tabs';
 import { Separator } from '@repo/ui/separator';
 
-import { ActionDock } from '#/components/action-dock';
+import { ActionDock } from '#/components/action-dock/action-dock';
 import { ScrollFade } from '#/components/scroll-fade';
 import { useIsSourceStorageSupported } from '#/features/sources/source.hooks';
 import { StorageUnsupportedNotice } from '#/features/storage/components/storage-unsupported-notice';

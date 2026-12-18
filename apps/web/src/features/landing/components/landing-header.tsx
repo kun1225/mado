@@ -10,8 +10,8 @@ import type {
 import { LANDING_NAV } from '#/features/landing/landing-content';
 import { pickActiveSection } from '#/features/landing/landing-motion';
 
-import { TryMado } from './landing-try-mado';
-import { Wordmark } from './landing-ui';
+import { LandingTryMado } from './landing-try-mado';
+import { LandingWordmark } from './landing-wordmark';
 
 // Hidden until the intro brings it in; see landing-intro.ts.
 const INTRO_HIDDEN = 'in-data-[landing-intro=pending]:opacity-0';
@@ -43,7 +43,7 @@ export function LandingHeader({ heroRef }: LandingHeaderProps) {
           isSolid ? 'bg-bg/85' : 'bg-bg/70',
         )}
       >
-        <Wordmark />
+        <LandingWordmark />
         <nav aria-label="Sections" className="ml-3 hidden items-center md:flex">
           {LANDING_NAV.map((item) => (
             <HeaderNavLink
@@ -54,7 +54,7 @@ export function LandingHeader({ heroRef }: LandingHeaderProps) {
           ))}
         </nav>
       </div>
-      <TryMado className="pointer-events-auto" />
+      <LandingTryMado className="pointer-events-auto" />
     </header>
   );
 }

@@ -8,7 +8,7 @@ import type {
   LandingLaptopProps,
 } from '#/features/landing/landing-demo.type';
 
-import { Logo } from './landing-ui';
+import { LandingLogo } from './landing-logo';
 
 /** Measures shared with the demo, so what flies out of the screen lands where the laptop's frame says. */
 export const LAPTOP = {
@@ -42,7 +42,7 @@ export const LAPTOP_FACE_CAMERA = LAPTOP_FACE_CAMERA_TURNS.map(
  * A laptop with real depth: the lid leans back and the keyboard lies flat.
  * `lidAngle` opens it. `children` sit in the lid's frame, so they ride the lid and can fly out of the screen.
  */
-export function Laptop({ lidAngle, children }: LandingLaptopProps) {
+export function LandingLaptop({ lidAngle, children }: LandingLaptopProps) {
   return (
     <div className="relative [perspective:1800px]">
       <div
@@ -119,7 +119,7 @@ function Lid({ angle, children }: LandingLaptopLidProps) {
           HIDE_BACK,
         )}
       >
-        <Logo className="size-6 text-black/20" />
+        <LandingLogo className="size-6 text-black/20" />
       </div>
 
       {/* The right edge and the top edge, so the lid has thickness. */}

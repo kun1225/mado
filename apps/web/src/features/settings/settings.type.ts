@@ -161,11 +161,11 @@ export type SettingsStorageBreakdown = {
   parts: SettingsStoragePart[];
 };
 
-export type SettingsStorageSectionProps = {
+export type SettingsDataTabStorageProps = {
   breakdown: SettingsStorageBreakdown;
 };
 
-export type SettingsBackupSectionProps = {
+export type SettingsDataTabBackupProps = {
   /** Missing while the library is still loading. */
   summary?: string;
   canExport: boolean;

@@ -16,8 +16,18 @@ const KEBAB_CASE = '^[a-z0-9]+(-[a-z0-9]+)*$';
 const SRC_ALIASES = ['#/', '@/'];
 const AREAS_BELOW_ROUTES = ['features', 'components', 'hooks'];
 const DOMAIN_MAP_ARROW = /^\s*([a-z-]+)\s*-->(?:\|[^|]*\|)?\s*([a-z-]+)\s*$/gm;
+// Why: an exported constant such as LANDING_H2 is not a component, and only PascalCase names are.
+const PASCAL_CASE = /^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)*$/;
+const VAGUE_ENDINGS = [
+  'Wrapper',
+  'Container',
+  'Content',
+  'Component',
+  'Section',
+  'Item',
+];
 
-/** The rules that turn "File Names" in AGENTS.md and the domain map in apps/web/ARCHITECTURE.md into lint errors. */
+/** The rules that turn "File Names" and "Component Names" in AGENTS.md and the domain map in apps/web/ARCHITECTURE.md into lint errors. */
 export const conventionsPlugin = {
   meta: { name: '@repo/conventions' },
   rules: {
@@ -74,6 +84,22 @@ export const conventionsPlugin = {
         },
       },
       create: createImportBoundaryCheck,
+    },
+    'component-name': {
+      meta: {
+        type: 'suggestion',
+        docs: {
+          description: 'Components follow "Component Names" in AGENTS.md',
+        },
+        schema: [],
+        messages: {
+          noMatch:
+            '"{{fileName}}" must export the component "{{expected}}": the file name is the component name in kebab-case. See "Component Names" in AGENTS.md.',
+          vague:
+            '"{{name}}" ends in "{{ending}}", which says nothing. Name what it is. See "Component Names" in AGENTS.md.',
+        },
+      },
+      create: createComponentNameCheck,
     },
   },
 };
@@ -177,4 +203,61 @@ function findBoundaryProblem(from, to, domains) {
     return { messageId: 'domain', data: { from: from.domain, to: to.domain } };
   }
   return undefined;
+}
+
+// *** createComponentNameCheck ***
+function createComponentNameCheck(context) {
+  const fileName = path.basename(context.filename);
+  if (!fileName.endsWith('.tsx')) return {};
+  const exported = [];
+  return {
+    ExportNamedDeclaration(node) {
+      exported.push(
+        ...exportedIds(node).filter(({ name }) => PASCAL_CASE.test(name)),
+      );
+    },
+    'Program:exit'(program) {
+      if (exported.length === 0) return;
+      const expected = toPascalCase(fileName.replace(/\.tsx$/, ''));
+      if (!exported.some(({ name }) => name === expected)) {
+        context.report({
+          node: program,
+          messageId: 'noMatch',
+          data: { fileName, expected },
+        });
+      }
+      for (const id of exported) {
+        const ending = VAGUE_ENDINGS.find((word) => id.name.endsWith(word));
+        if (ending) {
+          context.report({
+            node: id,
+            messageId: 'vague',
+            data: { name: id.name, ending },
+          });
+        }
+      }
+    },
+  };
+}
+
+// *** exportedIds ***
+function exportedIds({ declaration, specifiers }) {
+  if (declaration?.type === 'FunctionDeclaration' && declaration.id)
+    return [declaration.id];
+  if (declaration?.type === 'VariableDeclaration')
+    return declaration.declarations
+      .map(({ id }) => id)
+      .filter(({ type }) => type === 'Identifier');
+  return specifiers
+    .filter(({ exportKind }) => exportKind !== 'type')
+    .map(({ exported }) => exported)
+    .filter(({ type }) => type === 'Identifier');
+}
+
+// *** toPascalCase ***
+function toPascalCase(kebab) {
+  return kebab
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('');
 }

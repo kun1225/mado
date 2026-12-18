@@ -2,8 +2,8 @@ import { Link } from '@tanstack/react-router';
 
 import { LANDING_SITE_ORIGIN } from '#/features/landing/landing-content';
 import type {
+  LegalPageClauseProps,
   LegalPageProps,
-  LegalSectionProps,
 } from '#/features/legal/legal.type';
 
 export const LEGAL_CONTACT_EMAIL = 'the.kunyang@gmail.com';
@@ -63,8 +63,8 @@ function LegalNav() {
   );
 }
 
-// *** LegalSection ***
-export function LegalSection({ title, children }: LegalSectionProps) {
+// *** LegalPageClause ***
+export function LegalPageClause({ title, children }: LegalPageClauseProps) {
   return (
     <section>
       <h2 className="t-h-8">{title}</h2>

@@ -18,7 +18,7 @@ import type { Source } from '#/features/sources/source.type';
 import { textBodySchema } from '#/features/sources/text-source';
 import type { TextSourceContent } from '#/features/sources/text-source.type';
 
-import { SourceTextDocument } from './source-text';
+import { SourceTextDocument } from './source-text-document';
 
 /**
  * The draft belongs to one source, so moving to another source drops it
@@ -50,7 +50,7 @@ export function useSourceTextEditor(source: Source | undefined) {
 
 export type SourceTextEditor = ReturnType<typeof useSourceTextEditor>;
 
-export function SourceDetailTextViewer({
+export function SourceDetailText({
   text,
   editor,
   onCancel,
@@ -150,7 +150,7 @@ function SourceDetailTextEditor({
   );
 }
 
-export function SourceDetailDiscardDialog({
+export function SourceDetailTextDiscardDialog({
   open,
   onKeepEditing,
   onDiscard,

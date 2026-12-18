@@ -7,7 +7,7 @@ import {
   useDesktopBridge,
   useLibraryFolder,
 } from '#/features/desktop/desktop.hooks';
-import type { SettingsStorageSectionProps } from '#/features/settings/settings.type';
+import type { SettingsDataTabStorageProps } from '#/features/settings/settings.type';
 import { formatBytes } from '#/features/storage/storage-usage';
 
 const STORAGE_TITLE_ID = 'settings-storage-title';
@@ -18,9 +18,9 @@ const PART_COLORS = {
   other: 'bg-border',
 };
 
-export function SettingsStorageSection({
+export function SettingsDataTabStorage({
   breakdown,
-}: SettingsStorageSectionProps) {
+}: SettingsDataTabStorageProps) {
   const grown = useGrownAfterPaint();
   const isDesktop = useDesktopBridge() !== undefined;
   // On desktop every file is a source, so an empty "Other" row would only confuse.

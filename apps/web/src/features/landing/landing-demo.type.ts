@@ -2,10 +2,18 @@ import type { IconSvgElement } from '@hugeicons/react';
 import type { MotionValue } from 'motion/react';
 import type { ReactNode } from 'react';
 
-import type { LandingRect, LandingSortFolder } from './landing.type';
+import type {
+  LandingFeatureDemo,
+  LandingRect,
+  LandingSortFolder,
+} from './landing.type';
 
 export type LandingDemoProps = {
   progress: MotionValue<number>;
+};
+
+export type LandingDemoKindProps = LandingDemoProps & {
+  demo: LandingFeatureDemo;
 };
 
 export type LandingDemoPanelProps = {

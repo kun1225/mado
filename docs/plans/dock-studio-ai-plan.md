@@ -71,7 +71,7 @@ New files are kebab-case. Types go in their own `*.type.ts` file.
 | `features/search/search-query.type.ts`                           | New            | `SearchFilter`, `SearchDateFilter`, `ParsedSearchQuery`, `SearchState`                      |
 | `features/search/search-query.test.ts`                           | New            | A table of typed phrases → filters                                                          |
 | `features/search/hooks/search-state-hooks.ts`                    | New            | `useSearchState()` — reads and writes `q` and `filters` in the URL                          |
-| `components/action-dock/index.tsx`                               | Changed        | New layout: add button + one bar (folders, search, ✦ later). A `placement` prop for phase B |
+| `components/action-dock/action-dock.tsx`                         | Changed        | New layout: add button + one bar (folders, search, ✦ later). A `placement` prop for phase B |
 | `components/action-dock/action-dock-search.tsx`                  | Changed        | Becomes the input + chip count. The command-list results move out                           |
 | `components/action-dock/action-dock-sheet.tsx`                   | New            | The sheet above the dock. Shows one of: search, folders, (chat in phase C)                  |
 | `components/action-dock/action-dock-search-sheet.tsx`            | New            | "Understood", "Filter by", "Try typing", and "Go to folder" rows from `searchLibrary`       |
@@ -243,7 +243,7 @@ function ActionDockFolders({ currentId }) {
 | `components/studio/studio-board.tsx`                 | New            | React Flow board; source cards as nodes; drop target                          |
 | `components/source-card.tsx`                         | Changed        | Canvas preview body; open = navigate for canvases                             |
 | `features/sources/hooks/source-interaction-hooks.ts` | Changed        | `useSourceDetail` sends canvases to the Studio, not to `?source=`             |
-| `components/action-dock/index.tsx`                   | Changed        | `placement="pane"`: absolute inside the canvas pane, not fixed to the window  |
+| `components/action-dock/action-dock.tsx`             | Changed        | `placement="pane"`: absolute inside the canvas pane, not fixed to the window  |
 
 ### Storage
 

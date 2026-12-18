@@ -6,7 +6,7 @@ import { Input } from '@repo/ui/input';
 
 import { textBodySchema } from '#/features/sources/text-source';
 
-export function MarkdownNoteDialog({
+export function ActionDockMarkdownDialog({
   open,
   onOpenChange,
   onSubmit,

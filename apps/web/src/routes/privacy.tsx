@@ -4,7 +4,7 @@ import {
   buildLegalHead,
   LegalContactLink,
   LegalPage,
-  LegalSection,
+  LegalPageClause,
 } from '#/features/legal/components/legal-page';
 
 export const Route = createFileRoute('/privacy')({
@@ -20,15 +20,15 @@ export const Route = createFileRoute('/privacy')({
 function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updatedAt="29 November 2026">
-      <LegalSection title="The short version">
+      <LegalPageClause title="The short version">
         <p>
           Mado is a design library made and run by one independent developer
           (“we”, “us”). Your library lives on your device. We don’t sell your
           data, we don’t show ads, and we don’t use analytics or tracking tools.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="Your library stays on your device">
+      <LegalPageClause title="Your library stays on your device">
         <p>
           The images, videos, websites, collections and tags you save are stored
           in your browser (IndexedDB and the browser’s private file storage), or
@@ -36,9 +36,9 @@ function PrivacyPage() {
           you clear your browser’s site data, they are gone, so export your
           library to keep a copy.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="What we receive">
+      <LegalPageClause title="What we receive">
         <p>Some features need our server. This is all we get:</p>
         <ul>
           <li>
@@ -73,17 +73,17 @@ function PrivacyPage() {
             time and page) to keep the service running and to fix errors.
           </li>
         </ul>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="Cookies and local storage">
+      <LegalPageClause title="Cookies and local storage">
         <p>
           If you sign in, we set one cookie to keep you signed in. We also save
           your look choices, such as dark mode, in your browser. We use no
           advertising or tracking cookies.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="Services we use">
+      <LegalPageClause title="Services we use">
         <p>
           We share data only with services that help us run Mado, and only what
           they need:
@@ -104,46 +104,46 @@ function PrivacyPage() {
           These services may process data in countries other than yours. We may
           also share data if the law requires it.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="How long we keep it">
+      <LegalPageClause title="How long we keep it">
         <p>
           We keep your account and synced records until you ask us to delete
           them. We keep feedback for as long as it helps us improve Mado.
           Sign-in sessions end when they expire or when you sign out.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="Your choices">
+      <LegalPageClause title="Your choices">
         <p>
           You can use Mado without an account. You can export your library at
           any time from Settings. You can ask us to see, fix, or delete any data
           we hold about you, including your whole account, by emailing{' '}
           <LegalContactLink />. We reply within 30 days.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="Children">
+      <LegalPageClause title="Children">
         <p>
           Mado is not made for children under 13, and we don’t knowingly collect
           their data. If you think a child has given us data, email us and we
           will delete it.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="Changes">
+      <LegalPageClause title="Changes">
         <p>
           When Mado changes what it collects, we update this page and the date
           at the top. For big changes, we will tell signed-in users before they
           take effect.
         </p>
-      </LegalSection>
+      </LegalPageClause>
 
-      <LegalSection title="Contact">
+      <LegalPageClause title="Contact">
         <p>
           Questions about your privacy? Email <LegalContactLink />.
         </p>
-      </LegalSection>
+      </LegalPageClause>
     </LegalPage>
   );
 }
