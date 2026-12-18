@@ -20,6 +20,9 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Why: the migration check compares with the commit before this push or pull request.
+          fetch-depth: 0
 
       # Why: no version here, so the action reads `packageManager` from package.json.
       - uses: pnpm/action-setup@v4
@@ -30,6 +33,26 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      # Why: a database that ran a migration never runs it again, so an edit to an old one never reaches it.
+      - name: Old migrations stay as they are
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Why: the first push of a branch has no commit before it. Its pull request checks it.
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then exit 0; fi
+          changed=$(git diff --name-status --no-renames "$BASE" HEAD -- apps/api/drizzle \
+            | grep -vE $'^A\t' | grep -vE $'^M\tapps/api/drizzle/meta/_journal\.json$' || true)
+          if [ -n "$changed" ]; then
+            echo "::error::These migrations changed. Add a new migration instead:"
+            echo "$changed"
+            exit 1
+          fi
+          git show "$BASE:apps/api/drizzle/meta/_journal.json" > /tmp/old-journal.json
+          jq -e --slurpfile old /tmp/old-journal.json \
+            '.entries[:($old[0].entries | length)] == $old[0].entries' \
+            apps/api/drizzle/meta/_journal.json > /dev/null \
+            || { echo "::error::meta/_journal.json may only get new entries at its end."; exit 1; }
       - run: pnpm check-types
       - run: pnpm lint
       - run: pnpm --filter web test

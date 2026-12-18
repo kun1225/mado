@@ -131,7 +131,7 @@ When one of these endings fits, use it. Each one means one thing:
 2. Create `apps/web/src/features/<domain>/` with `<domain>.spec.md` in the format below, and add a row to the spec table.
 3. Add `<topic>.type.ts`, `<topic>.actions.ts` with its test, `<topic>.hooks.ts`, and the UI in `components/`.
 4. Add or change a route in `routes/`. A route only composes.
-5. If the feature needs the server, add `apps/api/src/<feature>/` with a route, a store and a model, mount it in `app.ts`, export the model from `database/schema.ts`, then run `pnpm --filter api db:generate`.
+5. If the feature needs the server, add `apps/api/src/<feature>/` with a route, a store and a model, mount it in `app.ts`, export the model from `database/schema.ts`, then run `pnpm --filter api db:generate --name <what-changed>`. See "Database".
 6. Update the domain map in `apps/web/ARCHITECTURE.md` when the feature depends on another domain.
 7. Run the checks below.
 
@@ -190,6 +190,50 @@ In `apps/web`, `*.test.ts` runs in Node and `*.test.tsx` runs in jsdom with Test
 - When something breaks, find why it breaks and fix that. Do not patch around it.
 - No `setTimeout` to "wait a bit", no retry loop that hides a race, no `try/catch` that swallows an error, no `as any` or `!` to quiet the types, no special case for one bad input.
 - If the real fix is too big for the task, stop and say so. Write the cause in the spec's "Known gaps".
+
+## Database
+
+The API uses Postgres on Neon, with Drizzle. Each table lives in the feature that owns it.
+
+```text
+apps/api/
+  src/<feature>/<topic>.model.ts   The tables of one feature. The truth about every column
+  src/<feature>/<topic>.store.ts   Reads and writes. Gets the database as an argument from app-deps.ts
+  src/database/database.ts         The one connection, made in app-deps.ts
+  src/database/schema.ts           Re-exports every *.model.ts, for drizzle-kit
+  drizzle/NNNN_<what-changed>.sql  The migrations, made by drizzle-kit
+  drizzle/meta/                    drizzle-kit's journal and snapshots
+```
+
+### Schema
+
+- A table name is singular snake_case: `library_record`. Its Drizzle export is the same name in camelCase: `libraryRecord`. Why: better-auth's adapter finds its tables by singular names, such as `user`.
+- An id is a `uuid` with `defaultRandom()`. Leave out the default only when the device makes the id, as in `library_record`. Use a text id only in the better-auth tables.
+- A foreign key column is `<table>_id`. Every `.references()` says its `onDelete`. Index a foreign key that a query filters by.
+- Save a time, not a flag: `unused_at`, `deleted_at`, never `is_unused`. better-auth's `email_verified` is the one exception. Every new table has `created_at`. `library_record` and `stored_file` came before this rule.
+- A set of values is a `text` column with `{ enum: VALUES }`, and `VALUES` is a const array in the feature's `.type.ts`, such as `AUTH_USER_PLANS`. Why: a Postgres enum needs a special migration for each new value.
+- A rule that must never break, such as unique or a check, goes in the database, not only in zod.
+- A column whose meaning is not clear from its name gets a comment.
+- `auth.model.ts` follows better-auth's schema. Change its tables only when better-auth needs it. Only `user.plan` is ours.
+
+### Migrations
+
+1. Change the `*.model.ts`.
+2. `pnpm --filter api db:generate --name <what-changed>`. Read the SQL it wrote.
+3. Commit the model, the SQL and `drizzle/meta/` together. One topic per migration.
+
+- Never edit or delete a migration that is on `main`. A database that ran it never runs it again. Fix it with a new migration.
+- SQL you write by hand starts with `-- Written by hand:` and why. Give it a test on PGlite: apply the migrations before it, add rows, apply it, check the rows.
+- **A migration never breaks the code that is live**, because it runs before the new code is deployed. Expand, then contract:
+  - A new `NOT NULL` column: add it with a default, or add it as null, fill it, and make it `NOT NULL` in a later migration.
+  - A rename: add the new column and copy the data. Deploy code that uses only the new one. Drop the old one in a later migration.
+  - A drop: only after a deploy that no longer reads it.
+- Migrations run only when the owner asks. In production: Neon snapshot, then `pnpm --filter api db:migrate`, then deploy.
+
+### What checks it
+
+- `pnpm --filter api test` fails when a `*.model.ts` is not in `schema.ts`, and when a model changed without a migration (`src/database/schema.test.ts`).
+- CI fails when a migration that was already on the branch changed, or when `drizzle/meta/_journal.json` changed other than at its end.
 
 ## Feature Specs
 

@@ -33,7 +33,7 @@ Code style: primary export first, `// *** Name ***` before each helper in call o
 - Add a row for the spec to the spec table in `AGENTS.md`.
 - For every domain the feature imports, add an arrow `<domain> -->|why| <other>` to the mermaid graph under "Domain map" in `apps/web/ARCHITECTURE.md`, and a row in the table under it. Lint reads these arrows; an import with no arrow fails.
 - Add or change a route in `apps/web/src/routes/`. A route only loads data and composes.
-- If it needs the server: `apps/api/src/<feature>/` with `<topic>.route.ts`, `<topic>.store.ts`, `<topic>.model.ts`; mount the route in `app.ts`; export the model from `database/schema.ts`; then `pnpm --filter api db:generate`. Do not run migrations.
+- If it needs the server: `apps/api/src/<feature>/` with `<topic>.route.ts`, `<topic>.store.ts`, `<topic>.model.ts`; mount the route in `app.ts`; export the model from `database/schema.ts`; then `pnpm --filter api db:generate --name <what-changed>` and follow "Database" in AGENTS.md. Do not run migrations.
 
 ## 4. Run the checks
 

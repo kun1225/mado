@@ -1,11 +1,13 @@
 import type { DB } from '@better-auth/drizzle-adapter';
 
 import type { createAuth } from './auth.js';
-import type { USER_PLANS } from './auth.model.js';
 
 export type AuthInstance = ReturnType<typeof createAuth>;
 
-export type AuthUserPlan = (typeof USER_PLANS)[number];
+// Why: only the paid plan may use cloud storage (sync), because it costs us money.
+export const AUTH_USER_PLANS = ['free', 'paid'] as const;
+
+export type AuthUserPlan = (typeof AUTH_USER_PLANS)[number];
 
 export type AuthConfig = {
   databaseUrl: string;
