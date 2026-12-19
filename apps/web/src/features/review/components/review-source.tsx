@@ -1,3 +1,5 @@
+import { TextLink } from '@repo/ui/text-link';
+
 import { SourceFontFooter } from '#/features/sources/components/source-font-footer';
 import { SourceTextDocument } from '#/features/sources/components/source-text-document';
 import { useFontFaces } from '#/features/sources/font.hooks';
@@ -25,14 +27,17 @@ export function ReviewSource({ source }: { source: Source }) {
       <figcaption className="max-w-full text-center">
         <p className="truncate t-l-2">{source.name}</p>
         {source.url && (
-          <a
+          <TextLink
             href={source.url}
             target="_blank"
             rel="noreferrer"
-            className="block truncate t-b-4 text-muted-fg underline-offset-4 hover:underline"
+            tone="muted"
+            underline="hover"
+            size="sm"
+            className="block truncate"
           >
             {source.site?.domain ?? source.url}
-          </a>
+          </TextLink>
         )}
       </figcaption>
     </figure>

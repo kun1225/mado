@@ -20,6 +20,7 @@ import {
   CommandSeparator,
 } from '@repo/ui/command';
 import { Separator } from '@repo/ui/separator';
+import { TextLink } from '@repo/ui/text-link';
 import {
   Tooltip,
   TooltipContent,
@@ -318,13 +319,14 @@ function ActionDockSearchRecent({
       {/* cmdk hides group headings from screen readers, so Clear lives outside the group. */}
       <div className="flex items-center justify-between px-2.5 pt-1.5 pb-1 t-b-4 text-muted-fg">
         <span>Recent</span>
-        <button
-          type="button"
+        <TextLink
+          render={<button type="button" />}
+          tone="muted"
+          underline="none"
           onClick={onClear}
-          className="rounded-sm outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           Clear
-        </button>
+        </TextLink>
       </div>
 
       <CommandGroup aria-label="Recent searches">
@@ -335,8 +337,9 @@ function ActionDockSearchRecent({
             onSelect={() => onPick(query)}
           >
             <span className="min-w-0 flex-1 truncate">{query}</span>
-            <button
-              type="button"
+            <Button
+              variant="muted"
+              size="icon-xs"
               // Arrow keys cannot reach a button inside an option, and it confuses screen readers.
               // So it is mouse-only. Keyboard users have Clear.
               tabIndex={-1}
@@ -346,10 +349,10 @@ function ActionDockSearchRecent({
                 event.stopPropagation();
                 onRemove(query);
               }}
-              className="-my-1 flex size-6 items-center justify-center rounded-full text-muted-fg outline-none hover:bg-border/60 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="-my-1"
             >
               <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2} />
-            </button>
+            </Button>
           </CommandItem>
         ))}
       </CommandGroup>

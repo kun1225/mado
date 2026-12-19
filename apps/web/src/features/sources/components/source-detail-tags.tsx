@@ -5,7 +5,9 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
+import { Button } from '@repo/ui/button';
 import { toast } from '@repo/ui/sonner';
+import { TextLink } from '@repo/ui/text-link';
 
 import { TagName, useTagText } from '#/features/sources/components/tag-name';
 import { useUpdateSource } from '#/features/sources/source.hooks';
@@ -60,14 +62,15 @@ function SuggestedTags({
           <HugeiconsIcon icon={SparklesIcon} size={12} strokeWidth={1.5} />
           Suggested
         </span>
-        <button
-          type="button"
+        <TextLink
+          render={<button type="button" />}
+          tone="muted"
+          underline="none"
           aria-label="Accept all suggested tags"
           onClick={() => onAccept(tags)}
-          className="hover:text-fg"
         >
           Accept all
-        </button>
+        </TextLink>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         {tags.map((tag) => (
@@ -101,22 +104,22 @@ function SuggestedChip({
       <span className="truncate">
         <TagName tag={tag} />
       </span>
-      <button
-        type="button"
+      <Button
+        variant="muted"
+        size="icon-2xs"
         aria-label={`Accept ${name}`}
         onClick={onAccept}
-        className="flex size-4 items-center justify-center rounded-full text-muted-fg hover:text-fg"
       >
         <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={1.5} />
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant="muted"
+        size="icon-2xs"
         aria-label={`Reject ${name}`}
         onClick={onReject}
-        className="flex size-4 items-center justify-center rounded-full text-muted-fg hover:text-fg"
       >
         <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={1.5} />
-      </button>
+      </Button>
     </span>
   );
 }

@@ -24,6 +24,7 @@ import {
   MorphDropdownMenuTrigger,
 } from '@repo/ui/morph-dropdown-menu';
 import { toast } from '@repo/ui/sonner';
+import { Textarea } from '@repo/ui/textarea';
 
 import { useFontFaces } from '#/features/sources/font.hooks';
 import {
@@ -65,7 +66,7 @@ export function SourceDetailFontPanel({
     <>
       <label className="flex flex-col gap-1.5 t-b-4 text-muted-fg">
         Cover sentence
-        <textarea
+        <Textarea
           rows={3}
           value={sample.draft}
           placeholder={DEFAULT_FONT_SAMPLE}
@@ -81,7 +82,7 @@ export function SourceDetailFontPanel({
             }
           }}
           aria-invalid={sample.error !== null}
-          className="resize-none rounded-md border border-border bg-transparent px-2.5 py-2 t-b-2 text-fg outline-none focus-visible:border-ring aria-invalid:border-danger md:t-b-3"
+          size="compact"
         />
         {sample.error && (
           <p role="alert" className="t-b-4 text-danger">
@@ -204,6 +205,7 @@ function SourceDetailFontStyles({
           type="button"
           disabled={isAddingStyles}
           onClick={onAddStyles}
+          // eslint-disable-next-line no-restricted-syntax -- Why: a row of the styles list, which has its own row look.
           className="px-3 py-2 text-center t-b-4 text-muted-fg hover:bg-muted hover:text-fg disabled:animate-pulse motion-reduce:disabled:animate-none"
         >
           + Add styles
@@ -258,6 +260,7 @@ function SourceDetailFontStyleRow({
         aria-checked={isCover}
         aria-label={`${name}, ${face.fileName}`}
         onClick={onPick}
+        // eslint-disable-next-line no-restricted-syntax -- Why: a row of the styles list, which has its own row look.
         className="flex min-w-0 flex-1 items-baseline justify-between gap-2 py-2 pr-1 pl-3 text-left hover:bg-muted"
       >
         <span

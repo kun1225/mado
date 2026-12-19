@@ -68,6 +68,43 @@ export default [
     rules: { 'conventions/import-boundaries': ['error', { srcDir, domains }] },
   },
   {
+    files: ['src/**/*.tsx'],
+    ignores: [
+      // Why: hidden file pickers, and the round add button that floats over the library. Nothing else looks like it.
+      'src/components/action-dock/action-dock-add-source.tsx',
+      // Why: the button is the whole canvas node, an image tile that fills it.
+      'src/features/canvas/components/tag-canvas-source-card.tsx',
+      // Why: the color radio is hidden (`sr-only`); its label draws the swatch.
+      'src/features/collections/components/collection-color-dialog.tsx',
+      // Why: the dashed "new collection" tile is the size and shape of a collection card.
+      'src/features/collections/components/collection-new-card.tsx',
+      // Why: the landing steps and the header nav pill are drawn for the landing page only.
+      'src/features/landing/components/landing-features.tsx',
+      'src/features/landing/components/landing-header.tsx',
+      // Why: the settings tabs slide a shared layer under the labels, like LiquidTabs.
+      'src/features/settings/components/settings-dialog.tsx',
+      // Why: the card's open and select areas cover the whole card, and its round checkbox sits on the image.
+      'src/features/sources/components/source-card.tsx',
+      // Why: the view switch sits on the font preview, in its inverted colors.
+      'src/features/sources/components/source-detail-font.tsx',
+      // Why: each swatch is painted with the color it copies.
+      'src/features/sources/components/source-detail-palette.tsx',
+      // Why: the text editor fills the dialog with no border, like a page.
+      'src/features/sources/components/source-detail-text.tsx',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "JSXOpeningElement[name.name=/^(a|button|input|select|textarea)$/] > JSXAttribute[name.name='className']",
+          message:
+            'Do not style a control by hand. Use a part of packages/ui, or add a variant to it. See "Reuse UI" in AGENTS.md.',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/**/*.actions.ts'],
     rules: {
       'no-restricted-imports': [

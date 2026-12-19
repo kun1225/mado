@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 
 import { Button } from '@repo/ui/button';
 import { Input } from '@repo/ui/input';
+import { TextLink } from '@repo/ui/text-link';
 
 import {
   googleSignInErrorMessage,
@@ -208,13 +209,12 @@ function SettingsEmailAuthForm({
           {invalidResetLink ? (
             <p role="alert" className="t-b-3">
               This reset link is missing or expired.{' '}
-              <button
-                type="button"
-                className="underline underline-offset-4"
+              <TextLink
+                render={<button type="button" />}
                 onClick={() => changeMode('forgot-password')}
               >
                 Request a new link
-              </button>
+              </TextLink>
               .
             </p>
           ) : (
@@ -457,14 +457,15 @@ function SettingsAuthModeLinks({
   return (
     <nav className="flex flex-wrap gap-x-5 gap-y-3 t-b-3" aria-label="Account">
       {links.map((link) => (
-        <button
+        <TextLink
           key={link.mode}
-          type="button"
-          className="py-1 text-muted-fg underline underline-offset-4 hover:text-fg"
+          render={<button type="button" />}
+          tone="muted"
+          className="py-1"
           onClick={() => onModeChange(link.mode)}
         >
           {link.label}
-        </button>
+        </TextLink>
       ))}
     </nav>
   );

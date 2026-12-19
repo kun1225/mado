@@ -18,6 +18,7 @@ import {
   MorphDropdownMenuSeparator,
   MorphDropdownMenuTrigger,
 } from '@repo/ui/morph-dropdown-menu';
+import { TextLink } from '@repo/ui/text-link';
 
 import type { SettingsTagDropTarget } from '#/features/settings/settings.type';
 import { TagName, useTagText } from '#/features/sources/components/tag-name';
@@ -181,13 +182,15 @@ function GroupBox({
               {group ?? 'No group'}
             </h3>
             {group && (
-              <button
-                type="button"
+              <TextLink
+                render={<button type="button" />}
+                tone="muted"
+                underline="none"
+                size="sm"
                 onClick={() => setIsRenaming(true)}
-                className="t-b-4 text-muted-fg hover:text-fg"
               >
                 Rename
-              </button>
+              </TextLink>
             )}
           </>
         )}

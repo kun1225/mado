@@ -3,6 +3,7 @@ import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { cn } from '@repo/ui/cn';
+import { TextLink } from '@repo/ui/text-link';
 
 import type { TextSourceContent } from '#/features/sources/text-source.type';
 
@@ -120,25 +121,15 @@ const COMPONENTS: Components = {
     <td className="border border-border px-3 py-1.5" {...props} />
   ),
   a: ({ node: _node, ...props }) => (
-    <a
-      target="_blank"
-      rel="noreferrer"
-      className="underline decoration-muted-fg underline-offset-4 hover:decoration-fg"
-      {...props}
-    />
+    <TextLink target="_blank" rel="noreferrer" underline="subtle" {...props} />
   ),
   // Loading a remote image would tell its server what the user opened, and Mado is local-first.
   img: ({ src, alt }) => {
     const label = alt || 'Image';
     return typeof src === 'string' && /^https?:\/\//i.test(src) ? (
-      <a
-        href={src}
-        target="_blank"
-        rel="noreferrer"
-        className="underline decoration-muted-fg underline-offset-4"
-      >
+      <TextLink href={src} target="_blank" rel="noreferrer" underline="subtle">
         {label}
-      </a>
+      </TextLink>
     ) : (
       <span className="text-muted-fg">{label}</span>
     );

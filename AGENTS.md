@@ -125,6 +125,17 @@ When one of these endings fits, use it. Each one means one thing:
 | `Form`   | Fields and a submit                                        | `SettingsAuthForm`         |
 | `Notice` | A message shown in place of what cannot load               | `StorageUnsupportedNotice` |
 
+## Reuse UI
+
+One look has one component. A new look of a basic part is a new variant of that part, not a new component.
+
+- The basic parts live in `packages/ui/src/`: shadcn/ui on Base UI, with variants from `cva`. Need a button, field or link that looks a little different? Add a variant to its file, such as `variant: { muted }` in `button.tsx`. Then use it: `<Button variant="muted">`. Never copy its classes into a page.
+- To give the look of a part to another element, use `render`: `<TextLink render={<button type="button" />}>` for a text action, `<TextLink render={<Link to="/terms" />}>` for a router link. The parts are built on Base UI, not Radix.
+- `className` on a part only places it: margin, width, `flex-1`, `self-start`. Its color, size and shape come from a variant.
+- Before you add a variant, look for one that fits. Before you add a part, look in `packages/ui/src/` and `apps/web/src/components/`.
+- When the same piece of UI shows up in two places, make it one component, in the folder "Page or domain?" names.
+- `pnpm lint` fails an `<a>`, `<button>`, `<input>`, `<select>` or `<textarea>` with a `className` in `apps/web/src`. A control that no part looks like, such as the card's open area or a color swatch, goes in the ignore list in `apps/web/eslint.config.js` with a `// Why:` line. When only one line of a file is like that, disable the rule on that line with `-- Why:`.
+
 ## Adding a Feature
 
 1. Read `apps/web/ARCHITECTURE.md` and the specs of the domains you touch.
@@ -152,14 +163,15 @@ pnpm --filter web e2e
 
 `pnpm lint` checks these conventions, so a break fails the lint, not the review. The rules live in `packages/eslint-config/conventions.js`.
 
-| Rule                                                                                        | Where                                 | ESLint rule                     |
-| ------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------- |
-| File names: kebab-case, and only the roles in "File Names" after a dot                      | `apps/web/src`, `apps/api/src`        | `conventions/file-name`         |
-| A domain imports only the domains it has an arrow to in the domain map of `ARCHITECTURE.md` | `apps/web/src/features`, except tests | `conventions/import-boundaries` |
-| `features/`, `components/` and `hooks/` never import `routes/`; `hooks/` imports no feature | `apps/web/src`                        | `conventions/import-boundaries` |
-| A `.tsx` file exports the component its name spells, and no export ends in a vague word     | `apps/web/src`, except route files    | `conventions/component-name`    |
-| `*.actions.ts` never imports React, React Query or a `.hooks` file                          | `apps/web/src`                        | `no-restricted-imports`         |
-| `packages/ui` never imports app code                                                        | `packages/ui/src`                     | `no-restricted-imports`         |
+| Rule                                                                                        | Where                                  | ESLint rule                     |
+| ------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------- |
+| File names: kebab-case, and only the roles in "File Names" after a dot                      | `apps/web/src`, `apps/api/src`         | `conventions/file-name`         |
+| A domain imports only the domains it has an arrow to in the domain map of `ARCHITECTURE.md` | `apps/web/src/features`, except tests  | `conventions/import-boundaries` |
+| `features/`, `components/` and `hooks/` never import `routes/`; `hooks/` imports no feature | `apps/web/src`                         | `conventions/import-boundaries` |
+| A `.tsx` file exports the component its name spells, and no export ends in a vague word     | `apps/web/src`, except route files     | `conventions/component-name`    |
+| `*.actions.ts` never imports React, React Query or a `.hooks` file                          | `apps/web/src`                         | `no-restricted-imports`         |
+| An `<a>`, `<button>`, `<input>`, `<select>` or `<textarea>` has no `className` (Reuse UI)   | `apps/web/src`, except the ignore list | `no-restricted-syntax`          |
+| `packages/ui` never imports app code                                                        | `packages/ui/src`                      | `no-restricted-imports`         |
 
 Generated files (`routeTree.gen.ts`) are exempt, and route files may use TanStack Router names (`__root.tsx`, `$collectionId.tsx`). In `apps/api` and `packages/ui`, ESLint parses TypeScript with `typescript-eslint` and runs the base rules, import sorting and, in `packages/ui`, the React hooks rules on it, next to these rules.
 

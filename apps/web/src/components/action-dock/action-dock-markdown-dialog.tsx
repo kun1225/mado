@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@repo/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@repo/ui/dialog';
 import { Input } from '@repo/ui/input';
+import { Textarea } from '@repo/ui/textarea';
 
 import { textBodySchema } from '#/features/sources/text-source';
 
@@ -67,7 +68,7 @@ export function ActionDockMarkdownDialog({
           </label>
           <label className="mt-4 flex flex-col gap-2 t-b-3">
             Note
-            <textarea
+            <Textarea
               autoFocus
               spellCheck
               value={body}
@@ -75,7 +76,8 @@ export function ActionDockMarkdownDialog({
               onKeyDown={handleKeyDown}
               aria-invalid={error !== null}
               placeholder="# A heading&#10;&#10;Some thoughts…"
-              className="h-64 w-full resize-none rounded-md border border-border bg-transparent px-2.5 py-2 t-b-2 font-mono transition-colors outline-none placeholder:text-muted-fg focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger/20"
+              font="mono"
+              className="h-64"
             />
           </label>
           {error && (

@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { motion, transform, useScroll, useTransform } from 'motion/react';
 
+import { TextLink } from '@repo/ui/text-link';
+
 import type {
   LandingFooterWindowProps,
   LandingFooterWordmarkProps,
@@ -141,26 +143,25 @@ function FooterWordmark({ opacity, maX, doX }: LandingFooterWordmarkProps) {
 function FooterLinks() {
   return (
     <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-      <Link to={LANDING_APP_HREF} className={LINK_CLASS}>
+      <TextLink {...LINK_LOOK} render={<Link to={LANDING_APP_HREF} />}>
         Library
-      </Link>
+      </TextLink>
       {LANDING_NAV.map((item) => (
-        <a key={item.id} href={`#${item.id}`} className={LINK_CLASS}>
+        <TextLink key={item.id} {...LINK_LOOK} href={`#${item.id}`}>
           {item.label}
-        </a>
+        </TextLink>
       ))}
-      <Link to="/privacy" className={LINK_CLASS}>
+      <TextLink {...LINK_LOOK} render={<Link to="/privacy" />}>
         Privacy
-      </Link>
-      <Link to="/terms" className={LINK_CLASS}>
+      </TextLink>
+      <TextLink {...LINK_LOOK} render={<Link to="/terms" />}>
         Terms
-      </Link>
+      </TextLink>
     </nav>
   );
 }
 
-const LINK_CLASS =
-  'rounded-xs text-muted-fg transition-colors duration-150 ease-out outline-none hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg/40';
+const LINK_LOOK = { tone: 'muted', underline: 'none' } as const;
 
 // Offsets are from the window's center, in px.
 const CLUSTER = [

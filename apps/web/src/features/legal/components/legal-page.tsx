@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router';
 
+import { TextLink } from '@repo/ui/text-link';
+
 import { LANDING_SITE_ORIGIN } from '#/features/landing/landing-content';
 import type {
   LegalPageClauseProps,
@@ -78,9 +80,9 @@ export function LegalPageClause({ title, children }: LegalPageClauseProps) {
 // *** LegalContactLink ***
 export function LegalContactLink() {
   return (
-    <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="underline">
+    <TextLink href={`mailto:${LEGAL_CONTACT_EMAIL}`}>
       {LEGAL_CONTACT_EMAIL}
-    </a>
+    </TextLink>
   );
 }
 

@@ -3,6 +3,7 @@ import type { FormEvent, KeyboardEvent } from 'react';
 
 import { Button } from '@repo/ui/button';
 import { Input } from '@repo/ui/input';
+import { Textarea } from '@repo/ui/textarea';
 
 import { FEEDBACK_MAX_LENGTH } from '#/features/feedback/feedback.actions';
 import { useSendFeedback } from '#/features/feedback/feedback.hooks';
@@ -76,7 +77,7 @@ export function SettingsFeedbackTab({ authUser }: SettingsFeedbackTabProps) {
           <label htmlFor={MESSAGE_ID} className="t-b-3">
             Message
           </label>
-          <textarea
+          <Textarea
             id={MESSAGE_ID}
             required
             rows={6}
@@ -84,7 +85,7 @@ export function SettingsFeedbackTab({ authUser }: SettingsFeedbackTabProps) {
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             onKeyDown={handleMessageKeyDown}
-            className="w-full resize-y rounded-md border border-border bg-transparent px-2.5 py-2 t-b-2 transition-colors outline-none placeholder:text-muted-fg focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="resize-y"
           />
         </div>
         <Button type="submit" disabled={!canSend} className="h-11 w-full">

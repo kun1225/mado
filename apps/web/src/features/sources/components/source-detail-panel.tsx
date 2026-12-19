@@ -18,6 +18,8 @@ import {
   MorphDropdownMenuSubTrigger,
   MorphDropdownMenuTrigger,
 } from '@repo/ui/morph-dropdown-menu';
+import { TextLink } from '@repo/ui/text-link';
+import { Textarea } from '@repo/ui/textarea';
 
 import { useCollections } from '#/features/collections/collection.hooks';
 import type { Collection } from '#/features/collections/collection.type';
@@ -150,6 +152,7 @@ function SourceDetailThumbnail({
           aria-label={label}
           disabled={replace.isBusy}
           onClick={replace.open}
+          // eslint-disable-next-line no-restricted-syntax -- Why: the whole preview is the button that replaces the file.
           className="group flex size-full items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {objectUrl &&
@@ -269,6 +272,7 @@ function SourceDetailUrlField({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open ${href}`}
+              // eslint-disable-next-line no-restricted-syntax -- Why: an invisible link over the URL field, so a click opens it.
               className="absolute inset-y-0 right-10 left-0"
             />
             <Button
@@ -436,24 +440,27 @@ function SourceDetailNote({ source }: { source: Source }) {
   return isNoteOpen || note.draft !== '' ? (
     <label className="flex flex-col gap-1.5 t-b-4 text-muted-fg">
       Note
-      <textarea
+      <Textarea
         autoFocus={isNoteOpen}
         rows={4}
         value={note.draft}
         onChange={(event) => note.setDraft(event.target.value)}
         onBlur={note.commit}
         aria-invalid={note.error !== null}
-        className="resize-none rounded-md border border-border bg-transparent px-2.5 py-2 t-b-2 text-fg outline-none focus-visible:border-ring aria-invalid:border-danger md:t-b-3"
+        size="compact"
       />
       <FieldError message={note.error} />
     </label>
   ) : (
-    <button
-      type="button"
+    <TextLink
+      render={<button type="button" />}
+      tone="muted"
+      underline="none"
+      size="sm"
       onClick={() => setIsNoteOpen(true)}
-      className="self-start t-b-3 text-muted-fg hover:text-fg"
+      className="self-start"
     >
       + Add a note
-    </button>
+    </TextLink>
   );
 }
